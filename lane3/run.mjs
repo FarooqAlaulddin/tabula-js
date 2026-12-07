@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-// usage: node lane3/run.mjs barrier
+// usage: node lane3/run.mjs barrier | suite [id-filter...] | all
 // Starts a static server (127.0.0.1, free port in 54200-54299) and a headless Chrome,
 // runs the lane 3 matrix, and always cleans up what it started.
 import { createServer } from 'node:http'
@@ -8,9 +8,12 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { runBarrier } from './barrier.mjs'
 import { Chrome } from './lib.mjs'
+import { createSse } from './sse.mjs'
+import { runSuite } from './suite.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const which = process.argv[2] ?? 'barrier'
+const sse = createSse()
 
 async function startServer() {
 	const bundle = await build({
@@ -25,6 +28,7 @@ async function startServer() {
 	const html = readFileSync(join(here, 'harness/harness.html'), 'utf8')
 	const server = createServer((req, res) => {
 		const url = new URL(req.url, 'http://127.0.0.1')
+		if (sse.handle(req, res, url)) return
 		if (url.pathname === '/harness.js') {
 			res.setHeader('content-type', 'text/javascript')
 			res.end(js)
@@ -70,6 +74,7 @@ async function cleanup() {
 	}
 	await new Promise((resolve) => {
 		if (!server) return resolve()
+		sse.stop()
 		server.closeAllConnections?.()
 		server.close(() => resolve())
 		setTimeout(resolve, 1500)
@@ -84,13 +89,21 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
 
 let code = 1
 try {
-	if (which !== 'barrier') throw new Error(`unknown lane: ${which}`)
+	if (!['barrier', 'suite', 'all'].includes(which)) throw new Error(`unknown lane: ${which}`)
 	const started = await startServer()
 	server = started.server
 	chrome = await new Chrome().launch()
 	console.log(`chrome ${chrome.version} pid ${chrome.pid} server 127.0.0.1:${started.port}`)
-	const summary = await runBarrier({ chrome, base: `http://127.0.0.1:${started.port}` })
-	code = summary.failed === 0 ? 0 : 1
+	const base = `http://127.0.0.1:${started.port}`
+	code = 0
+	if (which === 'suite' || which === 'all') {
+		const summary = await runSuite({ chrome, base })
+		if (summary.failed > 0) code = 1
+	}
+	if (which === 'barrier' || which === 'all') {
+		const summary = await runBarrier({ chrome, base })
+		if (summary.failed > 0) code = 1
+	}
 } catch (error) {
 	console.error('lane3 run failed:', error)
 } finally {

@@ -9,7 +9,7 @@
 		"changeset:pre": "changeset pre",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"typecheck": "pnpm -r typecheck",
+		"typecheck": "pnpm -r typecheck && tsc -p docs/recipes/tsconfig.json",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"docs:check": "node scripts/verify-docs.mjs && node scripts/verify-docs.mjs --legacy",

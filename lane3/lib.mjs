@@ -20,7 +20,7 @@ export class Chrome {
 		this.ws = null
 	}
 
-	async launch() {
+	async launch(extraArgs = []) {
 		this.profile = mkdtempSync(join(tmpdir(), 'lane3-chrome-'))
 		this.args = [
 			'--headless=new',
@@ -29,6 +29,7 @@ export class Chrome {
 			`--user-data-dir=${this.profile}`,
 			'--no-first-run',
 			'--no-default-browser-check',
+			...extraArgs,
 			'about:blank',
 		]
 		this.proc = spawn(CHROME, this.args, { stdio: 'ignore', detached: true })

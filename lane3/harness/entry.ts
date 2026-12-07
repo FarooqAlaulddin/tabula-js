@@ -1,6 +1,7 @@
 // Lane 3 page entry: the real core on the real browser runtime, behind a gating proxy.
 // The test drives it from CDP through window.l3 (Runtime.evaluate). Every value that
 // crosses the boundary is JSON.
+import { startFeed } from '../../docs/recipes/leader-connection'
 import { type Tabula, createTabulaOn } from '../../packages/tabula/src/core'
 import { type Port, type Runtime, browserRuntime } from '../../packages/tabula/src/runtime'
 
@@ -15,9 +16,19 @@ interface Entry {
 const params = new URLSearchParams(location.search)
 const noChannel = params.get('nochan') === '1'
 const log: Entry[] = []
+const pageErrors: string[] = []
+addEventListener('error', (e) => pageErrors.push(`error: ${e.message}`))
+addEventListener('unhandledrejection', (e) => pageErrors.push(`rejection: ${String(e.reason)}`))
 const incoming: Entry[] = []
-const ticks: number[] = []
-setInterval(() => ticks.push(Date.now()), 50)
+const ticks1s: number[] = []
+let tickCount = 0
+setInterval(() => {
+	tickCount += 1
+}, 50)
+setInterval(() => {
+	ticks1s.push(Date.now())
+	if (ticks1s.length > 4000) ticks1s.shift()
+}, 1000)
 
 let tabula: Tabula<any, any> | null = null
 const epochNow = (): string | null => {
@@ -139,7 +150,16 @@ let leaderRunning = false
 let openPromise: Promise<unknown> | null = null
 let openResult: unknown = null
 let openConfig: { role: string; url: string; timeoutMs: number } | null = null
+const opens: Entry[] = []
 let claimResult: unknown = null
+const roleNames = new Set<string>()
+let frozenNow = false
+let pingCount = 0
+const applied: number[] = []
+const appliedVia: string[] = []
+let lastApplied = 0
+let dropped = 0
+let streamOpen = false
 
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value ?? null))
 
@@ -155,6 +175,18 @@ function create(options: { namespace: string; freeze?: 'keep' | 'release-leader'
 	t.on('restored', () => note('restored'))
 	t.leader.on('change', (owner) => note('leader-change', { owner }))
 	t.roles.on('change', (change) => note('role-change', { change }))
+	const probe = (kind: string) => note(kind, { reads: plain(readsOf(t)) })
+	// Registered after the core's own listeners, so they run once the core has handled the event.
+	document.addEventListener('freeze', () => probe('freeze-reads'))
+	document.addEventListener('resume', () => probe('resume-reads'))
+	t.channel.on('ping', (_data: unknown, meta: { from: string }) => {
+		note('ping-in', { from: meta.from, frozen: frozenNow, reads: plain(readsOf(t)) })
+		if (frozenNow)
+			void t.roles.claim('probe-role').then((r) => {
+				note('ping-claim', { status: r.status })
+				if (r.status === 'claimed') void r.handle.release()
+			})
+	})
 	t.members.on('change', (members) =>
 		note('members', { ids: (members ?? []).map((m) => m.epochId) }),
 	)
@@ -166,16 +198,36 @@ const need = (): Tabula<any, any> => {
 	return tabula
 }
 
+const readsOf = (t: Tabula<any, any>) => ({
+	leader: t.leader.owner(),
+	members: t.members.list(),
+	roles: Object.fromEntries([...roleNames].map((r) => [r, t.roles.owner(r)])),
+})
+
+/** Applies an event id once, in order: ids at or below the last applied are dropped. */
+function apply(id: number, via: string): boolean {
+	if (id <= lastApplied) {
+		dropped += 1
+		return false
+	}
+	lastApplied = id
+	applied.push(id)
+	appliedVia.push(via)
+	return true
+}
+
 const api = {
 	create,
+	/** Timer evidence: the count of 50 ms ticks and the wall times of a 1 s interval. */
+	tickInfo: () => ({ now: Date.now(), count: tickCount, ticks1s: [...ticks1s] }),
 	async ready() {
 		return plain(await need().ready)
 	},
 	runLeader() {
 		const t = need()
-		const reg = t.leader.run((signal) => {
+		const reg = t.leader.run((signal, lease) => {
 			leaderRunning = true
-			note('leader-start')
+			note('leader-start', { claimId: lease.claimId })
 			return new Promise<void>((resolve) => {
 				signal.addEventListener(
 					'abort',
@@ -191,14 +243,20 @@ const api = {
 		registration = reg
 		void reg.done.then((end) => note('leader-done', { reason: end.reason }))
 	},
+	async stopLeader() {
+		await registration?.stop()
+		note('leader-stopped')
+	},
 	/** Starts a claim and returns at once; the result lands in state().claim. */
 	claim(role: string) {
 		const t = need()
+		roleNames.add(role)
 		claimResult = 'pending'
 		void t.roles.claim(role).then(
 			(result) => {
 				if (result.status === 'claimed') {
 					const handle = result.handle
+					handle.on('focus-request', () => note('focus-request', { role }))
 					handles.set(role, {
 						get reason() {
 							return handle.reason
@@ -220,6 +278,7 @@ const api = {
 		void handles.get(role)?.release()
 	},
 	configureOpen(role: string, url: string, timeoutMs: number) {
+		roleNames.add(role)
 		openConfig = { role, url, timeoutMs }
 		openResult = 'idle'
 	},
@@ -228,7 +287,12 @@ const api = {
 		if (!openConfig) throw new Error('configureOpen first')
 		const t = need()
 		openResult = 'pending'
-		note('open-call', { role: openConfig.role })
+		const activation = {
+			isActive: navigator.userActivation.isActive,
+			hasBeenActive: navigator.userActivation.hasBeenActive,
+		}
+		note('open-call', { role: openConfig.role, activation })
+		const callAt = Date.now()
 		const target = new URL(openConfig.url, location.href)
 		if (noChannel) target.searchParams.set('nochan', '1')
 		openPromise = t.roles
@@ -237,11 +301,89 @@ const api = {
 				(result) => {
 					openResult = { status: result.status, owner: plain((result as any).owner) }
 					note('open-result', { status: result.status })
+					opens.push({
+						t: Date.now(),
+						k: 'open',
+						ep: epochNow(),
+						status: result.status,
+						activation,
+						ms: Date.now() - callAt,
+						owner: plain((result as any).owner),
+					})
 				},
 				(error) => {
 					openResult = { error: String(error) }
 				},
 			)
+	},
+	sendPing() {
+		pingCount += 1
+		return need().channel.send('ping', { n: pingCount })
+	},
+	/** The T5f consumer: the leader streams SSE ids and relays them; every tab applies by last id. */
+	streamStart() {
+		const t = need()
+		t.channel.on('ev', (data: { id: number }) => {
+			apply(data.id, 'relay')
+		})
+		const reg = t.leader.run((signal, lease) => {
+			leaderRunning = true
+			const after = lastApplied
+			const es = new EventSource(`/sse?after=${after}&c=${t.epochId()}-${lease.claimId}`)
+			streamOpen = true
+			note('stream-open', { claimId: lease.claimId, after })
+			return new Promise<void>((resolve) => {
+				signal.addEventListener(
+					'abort',
+					() => {
+						es.close()
+						streamOpen = false
+						leaderRunning = false
+						note('stream-closed', { claimId: lease.claimId, reason: String(signal.reason) })
+						resolve()
+					},
+					{ once: true },
+				)
+				es.onmessage = (e) => {
+					const id = Number(e.data)
+					if (apply(id, 'sse')) t.channel.send('ev', { id })
+				}
+			})
+		})
+		registration = reg
+	},
+	/** T5f on the recipe: docs/recipes/leader-connection.ts, unchanged, over the same server. */
+	async recipeStart() {
+		const t = need()
+		let connections = 0
+		const feed = await startFeed(t, {
+			transport: {
+				connect(cursor, onEvent) {
+					connections += 1
+					const after = cursor ?? ''
+					const es = new EventSource(`/sse?after=${after}&c=${t.epochId()}-recipe-${connections}`)
+					streamOpen = true
+					leaderRunning = true
+					note('stream-open', { after })
+					es.onmessage = (e) => onEvent({ id: Number(e.data), data: e.data })
+					return () => {
+						es.close()
+						streamOpen = false
+						leaderRunning = false
+						note('stream-closed', { frozen: frozenNow })
+					}
+				},
+			},
+			apply: (event) => {
+				apply(event.id, 'recipe')
+			},
+		})
+		return feed.mode
+	},
+	streamState: () => ({ applied: [...applied], via: [...appliedVia], dropped, streamOpen }),
+	/** open() from a timer, so no user activation is current when it runs. */
+	openAfter(ms: number) {
+		setTimeout(() => (window as any).l3.open(), ms)
 	},
 	async destroy() {
 		note('destroy-call')
@@ -284,9 +426,13 @@ const api = {
 			leaderRunning,
 			claim: claimResult,
 			open: openResult,
+			opens,
+			hasFocus: document.hasFocus(),
+			wasDiscarded: (document as any).wasDiscarded ?? null,
 			log,
+			pageErrors,
 			incoming,
-			ticks: ticks.length,
+			ticks: tickCount,
 			hidden: document.visibilityState,
 			href: location.href,
 		})
@@ -302,8 +448,19 @@ button.style.cssText = 'position:fixed;left:20px;top:20px;width:160px;height:60p
 button.addEventListener('click', () => api.open())
 document.body.append(button)
 
+document.addEventListener('freeze', () => {
+	frozenNow = true
+})
+document.addEventListener('resume', () => {
+	frozenNow = false
+})
+addEventListener('focus', () => note('win-focus'))
+addEventListener('blur', () => note('win-blur'))
+document.addEventListener('visibilitychange', () =>
+	note('visibility', { v: document.visibilityState }),
+)
 for (const type of ['freeze', 'resume'] as const)
-	document.addEventListener(type, () => note(type, { ticks: ticks.length }))
+	document.addEventListener(type, () => note(type, { ticks: tickCount }))
 addEventListener('pagehide', (e) => note('pagehide', { persisted: e.persisted }))
 addEventListener('pageshow', (e) => note('pageshow', { persisted: e.persisted }))
 

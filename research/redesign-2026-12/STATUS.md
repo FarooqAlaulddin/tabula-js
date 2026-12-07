@@ -323,6 +323,51 @@ Exit (2026-12-07, commit `fix: core review findings C1-C25`):
 | Whole repository tests | PASS | `pnpm test` -> `Test Files 39 passed (39)`, `Tests 755 passed (755)` |
 | Budget | OWNER DECISION | 1,680 lines (limit 1,500), 7,835 B (limit 8,192); see Budget |
 
+## Phase 5: real-browser hardening
+
+Lane 3 runs the real core, unbundled from `packages/tabula/src`, in real Chrome headless over raw CDP (`lane3/run.mjs`, server 127.0.0.1:54200, Chrome for Testing 158.0.8127.108). Each scenario asserts its precondition in the page before its outcome. Run on the hardened core (commit `fix: core review findings C1-C25`), 2026-12-07: `node lane3/run.mjs all` -> `SUITE 9 passed, 0 failed, 0 not produced of 9`, `SUMMARY 24 passed, 0 failed of 24`, exit 0.
+
+| Step | State | Scenario | Precondition asserted | Outcome (from the run) |
+|---|---|---|---|---|
+| Hidden 8 minutes or more | PASS | `hidden-8min` | `visibilityState === 'hidden'` in A and B (made hidden by activating a third tab); 50 ms interval throttled to 0.60/s, 1 s interval at about 60 s after 5.5 min | held 510,081 ms, 17 samples: leader A, members A+B, role owner A at every sample, 0 change events |
+| Real freeze | PASS | `freeze` (keep and release-leader) | the page's `freeze` event fired; 20,050 ms gap; 50 ms ticks unchanged across the freeze | keep: A held the leader at 2, 8 and 19 s; release-leader: B led, A aborted `frozen`, three distinct claimIds; frozen reads unknown and `claim` not-ready |
+| bfcache release and a new epoch | PASS | `bfcache` (with a peer and alone) | `pagehide.persisted` and `pageshow.persisted` true, `notRestoredReasons` null; 3 locks and 1 pending watcher at navigation | 0 locks while cached; B led 57 ms after navigation; new epochId; suspended > initializing > active, `restored` after active; no old-epoch message after pagehide |
+| Discard | PASS | `discard` | forced through `chrome://discards` (CDP cannot discard headless); row shows `discarded`, the tab reports `document.wasDiscarded` | B led 22 ms after the discard click; 0 locks left |
+| Crash (G4) | PASS | `crash` | `Target.targetCrashed` | peers dropped A and B led about 230 ms after `Page.crash` |
+| Popup inside a gesture | PASS | `popup-gesture` | `navigator.userActivation.isActive` true at the call inside a real `Input.dispatchMouseEvent` click | `opened` in 24 ms and the popup claimed the role; control: a timer call 7.5 s later, `isActive` false, returned `blocked` with no popup target |
+| Focus | PASS | `focus` | popup `hidden` and unfocused before the second open, inside a real click | `focused`: popup visible and `hasFocus`; a tab without the `WindowProxy` got `already-open` and the owner one `focus-request` |
+| Barrier test on the real core | PASS | `lane3/run.mjs barrier` | each cell pauses the real core at its barrier (grant, nudge, release) and fires its event (freeze, bfcache, destroy, crash), channel on and off | 24 of 24: every open settles, the lock table converges, no lock leaks, no old-epoch action |
+| Insecure origin (G2, peer request) | PASS | `insecure-origin` | `isSecureContext === false`, no `navigator.locks`, `crypto.randomUUID` undefined, host `insecure.test` mapped to 127.0.0.1 | `createTabula` did not throw; locks and query unsupported; claim and leader `unsupported`; reads unknown; send `sent`; destroy resolved |
+| Consumer T5f, harness and recipe consumers | PASS | `t5f-handover`, `t5f-recipe` | `freeze` event fired, ticks unchanged for 6 s while the server went from event 15 to 74 | the frozen leader's stream closed 0 ms after the freeze; B took it 2-3 ms later from cursor 15; A, B and C each applied ids 1..150, no gap, no duplicate |
+| Lane 4 run | OWNER ACTION | Safari | see Owner actions 4 | not run: remote automation must be enabled by the owner |
+
+Lane 2 on the same core also covers the insecure origin on all three engines (each engine launched with a proxy on 127.0.0.1 that sends `insecure.test` to the vite server; `isSecureContext === false` asserted first): `pnpm test:conformance` -> `63 passed`.
+
+### Exit: every guarantee has a passing test in its named lane
+
+A read-only audit (haiku) mapped G1-G22 against every test in lanes 1-3: every lane a guarantee names has at least one test that targets it, and section 5 of the contract agrees with every Lane line. Two contract corrections came out of it: G12 named a guarded-edit recipe that 1.0 does not ship (now a stated limit: server fencing has no browser lane, S4 A21), and G22 now states that a 0.5 release is read at the next refresh. Weaker cells, recorded: G3's "throttled profile" is the memory runtime's hidden-timer throttle; G5's L2 "watcher grants" is shown by departures discovered under an 8 s bound, below the 15 s backstop; G18 rests on headless Chrome exposing focus, which it did. Guarantees whose remaining risk is in Safari or Firefox are listed under lanes 4 and 5 in contract section 5 and in Owner actions.
+
+| Check | State | Command and result (2026-12-07) |
+|---|---|---|
+| Lane 3 suite and barrier | PASS | `node lane3/run.mjs all` -> suite 9 of 9, barrier 24 of 24, exit 0 |
+| Lane 3 T5f on the recipe | PASS | `node lane3/run.mjs suite t5f` -> `SUITE 2 passed, 0 failed, 0 not produced of 2` |
+| Lane 2 browsers | PASS | `pnpm test:conformance` -> `63 passed` |
+| Coverage | PASS | G1-G22: no gap in any named lane (audit above) |
+| Lane 4 | OWNER ACTION | Safari remote automation |
+
+## Phase 6: modules the consumer needs
+
+Phase 1 required recipes 1, 3 and 4 for Thread and no `state` module (`CONSUMER-THREAD.md`, "Jobs Thread needs": the server owns all state). Recipe 2 (guarded edit) is not required by the consumer and is not written; G12 says so.
+
+| Module | Lane 1 | Lane 2 | Lane 3 | State |
+|---|---|---|---|---|
+| Recipe 1, one server connection through the leader (`docs/recipes/leader-connection.ts`) | `docs/recipes/recipes.test.ts`: one connection and every event applied once (T4); handover on close with the cursor (T5); a late joiner learns the cursor from a peer (T5); a frozen leader under release-leader hands over; direct mode without locks or channel (T9); stop hands over | `conformance/recipes.spec.ts` on Chromium, Firefox, WebKit with a real event stream from 127.0.0.1: three tabs hold one stream and apply each event once, closing the leader hands over with cursor 3; yield hands over to a late joiner with cursor 2 | `t5f-recipe`: real freeze, gap-free ids 1..150 in every tab | PASS |
+| Recipe 3, version skew (`version-skew.ts`) | report reaches others once, a cached tab learns on restore; a late tab learns at start | a report reaches every other tab once; a tab started after the deploy learns at start | none named: no freeze or bfcache-specific path beyond lane 1's restore case | PASS |
+| Recipe 4, logout everywhere (`logout-everywhere.ts`) | reaches others and a cached tab on restore | reaches every other tab once; a tab started after it is logged out at start | none named, as recipe 3 | PASS |
+| `state` | not built: no consumer asked for it (contract section 4) | | | n/a |
+
+Exit (2026-12-07, hardened core): `pnpm exec vitest run docs/recipes` -> `Tests 9 passed (9)`; `pnpm exec playwright test --config conformance/playwright.config.ts recipes` -> part of `63 passed`; `node lane3/run.mjs suite t5f` -> 2 of 2; `pnpm typecheck` (includes `tsc -p docs/recipes/tsconfig.json`) exit 0; `pnpm docs:check` compiles the three recipes strict against the packed tarball (`"recipes":3`). Recipes 3 and 4 have no lane 3 scenario: their behaviour across bfcache is the `restored` re-check, proved in lane 1 and by the core's G9 lane 3 run; a real-bfcache run of the recipe is part of Thread's T6 in Phase 7.
+
 ## Owner actions
 
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
