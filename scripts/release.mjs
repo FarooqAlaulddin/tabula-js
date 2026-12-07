@@ -4,7 +4,12 @@ import { existsSync } from 'node:fs'
 import { appendFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertDistTag, validateReleaseManifest } from './release-policy.mjs'
+import {
+	assertDistTag,
+	classifyPublishedState,
+	decidePublishAction,
+	validateReleaseManifest,
+} from './release-policy.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packageDir = path.join(root, 'packages/tabula')
@@ -34,6 +39,22 @@ function run(executable, args, options = {}) {
 		)
 	}
 	return (result.stdout ?? '').trim()
+}
+
+function publishedState() {
+	const result = spawnSync(
+		'npm',
+		['view', `${packageManifest.name}@${packageManifest.version}`, 'version'],
+		{ cwd: root, encoding: 'utf8' },
+	)
+	if (result.error) throw result.error
+	return classifyPublishedState({
+		name: packageManifest.name,
+		version: packageManifest.version,
+		status: result.status,
+		stdout: result.stdout,
+		stderr: result.stderr,
+	})
 }
 
 function changelogNotes(changelog, version) {
@@ -155,16 +176,26 @@ if (command === 'prepare') {
 	console.log(`verified ${manifest.artifact.file} (${manifest.artifact.sha256})`)
 } else if (command === 'dry-run') {
 	const manifest = await loadAndVerify()
-	run('npm', [
-		'publish',
-		tarballPath,
-		'--dry-run',
-		'--access',
-		'public',
-		'--tag',
-		distTag,
-		'--provenance',
-	])
+	const decision = decidePublishAction({
+		mode: 'dry-run',
+		name: packageManifest.name,
+		version: packageManifest.version,
+		published: publishedState(),
+	})
+	if (decision.action === 'skip') {
+		console.log(`publish dry-run skipped: ${decision.reason}; artifact verification passed`)
+	} else {
+		run('npm', [
+			'publish',
+			tarballPath,
+			'--dry-run',
+			'--access',
+			'public',
+			'--tag',
+			distTag,
+			'--provenance',
+		])
+	}
 	console.log(
 		`dry-run complete for ${manifest.package.name}@${manifest.package.version}; OIDC exchange and provenance publication remain unproven`,
 	)
@@ -179,6 +210,12 @@ if (command === 'prepare') {
 	if (process.env.GITHUB_REF !== 'refs/heads/main') {
 		throw new Error('npm publish is restricted to the main branch')
 	}
+	decidePublishAction({
+		mode: 'publish',
+		name: packageManifest.name,
+		version: packageManifest.version,
+		published: publishedState(),
+	})
 	run('npm', ['publish', tarballPath, '--access', 'public', '--tag', distTag, '--provenance'])
 } else {
 	throw new Error('usage: node scripts/release.mjs <prepare|verify|dry-run|publish> --tag <tag>')

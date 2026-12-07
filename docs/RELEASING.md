@@ -94,7 +94,13 @@ Pushes to `main` create or update the Changesets version pull request. Pull requ
 that change release inputs run the complete unprivileged candidate pipeline. A manual
 dispatch defaults to dry-run and performs lint, build, typecheck, unit, three-engine
 browser, packed demo, compatibility, and package gates before running the exact
-`npm publish` command with `--dry-run` against one retained tarball.
+`npm publish` command with `--dry-run` against one retained tarball. When
+`npm view <name>@<version>` shows that exact version is already published (the normal
+state for a pull request that does not bump the version), only the `npm publish
+--dry-run` step is skipped, because npm refuses an already-published version; packing
+and every artifact check still run. An E404 means unpublished and the dry run executes;
+any other `npm view` failure fails the job, and a real publish of a published version
+always fails.
 Superseded pull-request runs cancel automatically; `main` pushes and manual release
 dispatches never cancel an in-progress publish or deployment.
 
