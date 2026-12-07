@@ -1,0 +1,2894 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "args": [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  "--user-data-dir=/var/folders/sw/58kq1_l51_91cltcypr_d_nm0000gn/T/s7-chrome-R7RSjP",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "about:blank"
+ ],
+ "t": "2026-12-06T13:58:31.273Z",
+ "rows": [
+  {
+   "trial": 1,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565620071,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565623074,
+   "A": [
+    {
+     "t": 1796565619693,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565619693,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565619694,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565619698,
+     "ev": "held",
+     "n": "x1b1-t/id1"
+    },
+    {
+     "t": 1796565619698,
+     "ev": "held",
+     "n": "x1b1-l"
+    },
+    {
+     "t": 1796565619698,
+     "ev": "held",
+     "n": "x1b1-r/x"
+    },
+    {
+     "t": 1796565619756,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565619766,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565620074,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565620074,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565620074,
+     "ev": "released",
+     "n": "x1b1-t/id1"
+    },
+    {
+     "t": 1796565620074,
+     "ev": "released",
+     "n": "x1b1-l"
+    },
+    {
+     "t": 1796565620074,
+     "ev": "released",
+     "n": "x1b1-r/x"
+    },
+    {
+     "t": 1796565620074,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565620075,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565623075,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565623075,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565623075,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565623075,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565623077,
+     "ev": "held",
+     "n": "x1b1-t/id1"
+    },
+    {
+     "t": 1796565623078,
+     "ev": "held",
+     "n": "x1b1-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565619760,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565619760,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565619766,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565620074,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565625280,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565628282,
+   "A": [
+    {
+     "t": 1796565624902,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565624903,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565624903,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565624907,
+     "ev": "held",
+     "n": "x1b2-t/id1"
+    },
+    {
+     "t": 1796565624907,
+     "ev": "held",
+     "n": "x1b2-l"
+    },
+    {
+     "t": 1796565624907,
+     "ev": "held",
+     "n": "x1b2-r/x"
+    },
+    {
+     "t": 1796565624965,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565624977,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565625283,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565625283,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565625283,
+     "ev": "released",
+     "n": "x1b2-t/id1"
+    },
+    {
+     "t": 1796565625283,
+     "ev": "released",
+     "n": "x1b2-l"
+    },
+    {
+     "t": 1796565625283,
+     "ev": "released",
+     "n": "x1b2-r/x"
+    },
+    {
+     "t": 1796565625283,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565625284,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565628283,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565628283,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565628283,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565628283,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565628285,
+     "ev": "held",
+     "n": "x1b2-t/id1"
+    },
+    {
+     "t": 1796565628286,
+     "ev": "held",
+     "n": "x1b2-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565624970,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565624970,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565624976,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565625283,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 3,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565630536,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565633539,
+   "A": [
+    {
+     "t": 1796565630109,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565630109,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565630110,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565630114,
+     "ev": "held",
+     "n": "x1b3-t/id1"
+    },
+    {
+     "t": 1796565630114,
+     "ev": "held",
+     "n": "x1b3-l"
+    },
+    {
+     "t": 1796565630114,
+     "ev": "held",
+     "n": "x1b3-r/x"
+    },
+    {
+     "t": 1796565630119,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565630232,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565630539,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565630539,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565630539,
+     "ev": "released",
+     "n": "x1b3-t/id1"
+    },
+    {
+     "t": 1796565630539,
+     "ev": "released",
+     "n": "x1b3-l"
+    },
+    {
+     "t": 1796565630539,
+     "ev": "released",
+     "n": "x1b3-r/x"
+    },
+    {
+     "t": 1796565630539,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565630540,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565633541,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565633541,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565633541,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565633541,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565633543,
+     "ev": "held",
+     "n": "x1b3-t/id1"
+    },
+    {
+     "t": 1796565633543,
+     "ev": "held",
+     "n": "x1b3-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565630129,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565630129,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565630231,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565630539,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 4,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565635796,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565638799,
+   "A": [
+    {
+     "t": 1796565635367,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565635367,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565635368,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565635372,
+     "ev": "held",
+     "n": "x1b4-t/id1"
+    },
+    {
+     "t": 1796565635372,
+     "ev": "held",
+     "n": "x1b4-l"
+    },
+    {
+     "t": 1796565635372,
+     "ev": "held",
+     "n": "x1b4-r/x"
+    },
+    {
+     "t": 1796565635377,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565635492,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565635799,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565635799,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565635799,
+     "ev": "released",
+     "n": "x1b4-t/id1"
+    },
+    {
+     "t": 1796565635799,
+     "ev": "released",
+     "n": "x1b4-l"
+    },
+    {
+     "t": 1796565635799,
+     "ev": "released",
+     "n": "x1b4-r/x"
+    },
+    {
+     "t": 1796565635799,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565635800,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565638801,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565638801,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565638801,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565638801,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565638803,
+     "ev": "held",
+     "n": "x1b4-t/id1"
+    },
+    {
+     "t": 1796565638803,
+     "ev": "held",
+     "n": "x1b4-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565635388,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565635388,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565635491,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565635799,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 5,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565641059,
+   "bGrantLatencyMs": 4,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565644062,
+   "A": [
+    {
+     "t": 1796565640628,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565640628,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565640628,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565640633,
+     "ev": "held",
+     "n": "x1b5-t/id1"
+    },
+    {
+     "t": 1796565640633,
+     "ev": "held",
+     "n": "x1b5-l"
+    },
+    {
+     "t": 1796565640633,
+     "ev": "held",
+     "n": "x1b5-r/x"
+    },
+    {
+     "t": 1796565640638,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565640755,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565641063,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565641063,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565641063,
+     "ev": "released",
+     "n": "x1b5-t/id1"
+    },
+    {
+     "t": 1796565641063,
+     "ev": "released",
+     "n": "x1b5-l"
+    },
+    {
+     "t": 1796565641063,
+     "ev": "released",
+     "n": "x1b5-r/x"
+    },
+    {
+     "t": 1796565641063,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565641064,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565644064,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565644064,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565644064,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565644064,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565644066,
+     "ev": "held",
+     "n": "x1b5-t/id1"
+    },
+    {
+     "t": 1796565644067,
+     "ev": "held",
+     "n": "x1b5-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565640652,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565640652,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565640754,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565641063,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 6,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565646318,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565649320,
+   "A": [
+    {
+     "t": 1796565645890,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565645891,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565645891,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565645895,
+     "ev": "held",
+     "n": "x1b6-t/id1"
+    },
+    {
+     "t": 1796565645895,
+     "ev": "held",
+     "n": "x1b6-l"
+    },
+    {
+     "t": 1796565645895,
+     "ev": "held",
+     "n": "x1b6-r/x"
+    },
+    {
+     "t": 1796565645901,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565646013,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565646321,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565646321,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565646321,
+     "ev": "released",
+     "n": "x1b6-t/id1"
+    },
+    {
+     "t": 1796565646321,
+     "ev": "released",
+     "n": "x1b6-l"
+    },
+    {
+     "t": 1796565646321,
+     "ev": "released",
+     "n": "x1b6-r/x"
+    },
+    {
+     "t": 1796565646321,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565646322,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565649322,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565649322,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565649322,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565649322,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565649324,
+     "ev": "held",
+     "n": "x1b6-t/id1"
+    },
+    {
+     "t": 1796565649324,
+     "ev": "held",
+     "n": "x1b6-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565645910,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565645910,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565646013,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565646321,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 7,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565651528,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565654530,
+   "A": [
+    {
+     "t": 1796565651150,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565651150,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565651151,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565651155,
+     "ev": "held",
+     "n": "x1b7-t/id1"
+    },
+    {
+     "t": 1796565651155,
+     "ev": "held",
+     "n": "x1b7-l"
+    },
+    {
+     "t": 1796565651155,
+     "ev": "held",
+     "n": "x1b7-r/x"
+    },
+    {
+     "t": 1796565651213,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565651224,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565651531,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565651531,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565651531,
+     "ev": "released",
+     "n": "x1b7-t/id1"
+    },
+    {
+     "t": 1796565651531,
+     "ev": "released",
+     "n": "x1b7-l"
+    },
+    {
+     "t": 1796565651531,
+     "ev": "released",
+     "n": "x1b7-r/x"
+    },
+    {
+     "t": 1796565651531,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565651532,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565654532,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565654532,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565654532,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565654532,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565654534,
+     "ev": "held",
+     "n": "x1b7-t/id1"
+    },
+    {
+     "t": 1796565654535,
+     "ev": "held",
+     "n": "x1b7-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565651217,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565651217,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565651223,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565651531,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 8,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565656733,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565659736,
+   "A": [
+    {
+     "t": 1796565656354,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565656355,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565656355,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565656360,
+     "ev": "held",
+     "n": "x1b8-t/id1"
+    },
+    {
+     "t": 1796565656360,
+     "ev": "held",
+     "n": "x1b8-l"
+    },
+    {
+     "t": 1796565656360,
+     "ev": "held",
+     "n": "x1b8-r/x"
+    },
+    {
+     "t": 1796565656418,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565656428,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565656735,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565656736,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565656736,
+     "ev": "released",
+     "n": "x1b8-t/id1"
+    },
+    {
+     "t": 1796565656736,
+     "ev": "released",
+     "n": "x1b8-l"
+    },
+    {
+     "t": 1796565656736,
+     "ev": "released",
+     "n": "x1b8-r/x"
+    },
+    {
+     "t": 1796565656736,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565656737,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565659738,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565659738,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565659738,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565659738,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565659740,
+     "ev": "held",
+     "n": "x1b8-t/id1"
+    },
+    {
+     "t": 1796565659741,
+     "ev": "held",
+     "n": "x1b8-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565656422,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565656422,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565656428,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565656736,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 9,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565661994,
+   "bGrantLatencyMs": 4,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565664996,
+   "A": [
+    {
+     "t": 1796565661565,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565661565,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565661566,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565661570,
+     "ev": "held",
+     "n": "x1b9-t/id1"
+    },
+    {
+     "t": 1796565661570,
+     "ev": "held",
+     "n": "x1b9-l"
+    },
+    {
+     "t": 1796565661570,
+     "ev": "held",
+     "n": "x1b9-r/x"
+    },
+    {
+     "t": 1796565661575,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565661690,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565661997,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565661997,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565661997,
+     "ev": "released",
+     "n": "x1b9-t/id1"
+    },
+    {
+     "t": 1796565661997,
+     "ev": "released",
+     "n": "x1b9-l"
+    },
+    {
+     "t": 1796565661997,
+     "ev": "released",
+     "n": "x1b9-r/x"
+    },
+    {
+     "t": 1796565661997,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565661998,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565664998,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565664998,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565664998,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565664998,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565665002,
+     "ev": "held",
+     "n": "x1b9-t/id1"
+    },
+    {
+     "t": 1796565665003,
+     "ev": "held",
+     "n": "x1b9-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565661586,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565661586,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565661689,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565661998,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 10,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565667202,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565670205,
+   "A": [
+    {
+     "t": 1796565666824,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565666825,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565666825,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565666829,
+     "ev": "held",
+     "n": "x1b10-t/id1"
+    },
+    {
+     "t": 1796565666829,
+     "ev": "held",
+     "n": "x1b10-l"
+    },
+    {
+     "t": 1796565666829,
+     "ev": "held",
+     "n": "x1b10-r/x"
+    },
+    {
+     "t": 1796565666887,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565666898,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565667205,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565667205,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565667205,
+     "ev": "released",
+     "n": "x1b10-t/id1"
+    },
+    {
+     "t": 1796565667205,
+     "ev": "released",
+     "n": "x1b10-l"
+    },
+    {
+     "t": 1796565667205,
+     "ev": "released",
+     "n": "x1b10-r/x"
+    },
+    {
+     "t": 1796565667205,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565667206,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565670207,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565670207,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565670207,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565670207,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565670209,
+     "ev": "held",
+     "n": "x1b10-t/id1"
+    },
+    {
+     "t": 1796565670210,
+     "ev": "held",
+     "n": "x1b10-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565666892,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565666892,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565666897,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565667205,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 11,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565672461,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565675464,
+   "A": [
+    {
+     "t": 1796565672034,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565672035,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565672035,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565672039,
+     "ev": "held",
+     "n": "x1b11-t/id1"
+    },
+    {
+     "t": 1796565672039,
+     "ev": "held",
+     "n": "x1b11-l"
+    },
+    {
+     "t": 1796565672039,
+     "ev": "held",
+     "n": "x1b11-r/x"
+    },
+    {
+     "t": 1796565672045,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565672157,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565672464,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565672464,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565672464,
+     "ev": "released",
+     "n": "x1b11-t/id1"
+    },
+    {
+     "t": 1796565672464,
+     "ev": "released",
+     "n": "x1b11-l"
+    },
+    {
+     "t": 1796565672464,
+     "ev": "released",
+     "n": "x1b11-r/x"
+    },
+    {
+     "t": 1796565672464,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565672465,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565675466,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565675466,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565675466,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565675466,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565675468,
+     "ev": "held",
+     "n": "x1b11-t/id1"
+    },
+    {
+     "t": 1796565675469,
+     "ev": "held",
+     "n": "x1b11-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565672054,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565672054,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565672156,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565672464,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 12,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565677670,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565680673,
+   "A": [
+    {
+     "t": 1796565677293,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565677293,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565677293,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565677297,
+     "ev": "held",
+     "n": "x1b12-t/id1"
+    },
+    {
+     "t": 1796565677298,
+     "ev": "held",
+     "n": "x1b12-l"
+    },
+    {
+     "t": 1796565677298,
+     "ev": "held",
+     "n": "x1b12-r/x"
+    },
+    {
+     "t": 1796565677356,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565677366,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565677673,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565677673,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565677673,
+     "ev": "released",
+     "n": "x1b12-t/id1"
+    },
+    {
+     "t": 1796565677673,
+     "ev": "released",
+     "n": "x1b12-l"
+    },
+    {
+     "t": 1796565677673,
+     "ev": "released",
+     "n": "x1b12-r/x"
+    },
+    {
+     "t": 1796565677673,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565677674,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565680675,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565680675,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565680675,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565680675,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565680677,
+     "ev": "held",
+     "n": "x1b12-t/id1"
+    },
+    {
+     "t": 1796565680678,
+     "ev": "held",
+     "n": "x1b12-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565677360,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565677360,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565677365,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565677673,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 13,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565682881,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565685884,
+   "A": [
+    {
+     "t": 1796565682502,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565682502,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565682503,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565682507,
+     "ev": "held",
+     "n": "x1b13-t/id1"
+    },
+    {
+     "t": 1796565682508,
+     "ev": "held",
+     "n": "x1b13-l"
+    },
+    {
+     "t": 1796565682508,
+     "ev": "held",
+     "n": "x1b13-r/x"
+    },
+    {
+     "t": 1796565682566,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565682577,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565682884,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565682884,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565682884,
+     "ev": "released",
+     "n": "x1b13-t/id1"
+    },
+    {
+     "t": 1796565682884,
+     "ev": "released",
+     "n": "x1b13-l"
+    },
+    {
+     "t": 1796565682884,
+     "ev": "released",
+     "n": "x1b13-r/x"
+    },
+    {
+     "t": 1796565682884,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565682885,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565685885,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565685885,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565685885,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565685886,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565685887,
+     "ev": "held",
+     "n": "x1b13-t/id1"
+    },
+    {
+     "t": 1796565685888,
+     "ev": "held",
+     "n": "x1b13-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565682570,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565682570,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565682576,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565682884,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 14,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565688138,
+   "bGrantLatencyMs": 4,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565691140,
+   "A": [
+    {
+     "t": 1796565687712,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565687712,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565687712,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565687716,
+     "ev": "held",
+     "n": "x1b14-t/id1"
+    },
+    {
+     "t": 1796565687717,
+     "ev": "held",
+     "n": "x1b14-l"
+    },
+    {
+     "t": 1796565687717,
+     "ev": "held",
+     "n": "x1b14-r/x"
+    },
+    {
+     "t": 1796565687722,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565687834,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565688142,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565688142,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565688142,
+     "ev": "released",
+     "n": "x1b14-t/id1"
+    },
+    {
+     "t": 1796565688142,
+     "ev": "released",
+     "n": "x1b14-l"
+    },
+    {
+     "t": 1796565688142,
+     "ev": "released",
+     "n": "x1b14-r/x"
+    },
+    {
+     "t": 1796565688142,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565688143,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565691142,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565691142,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565691142,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565691142,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565691144,
+     "ev": "held",
+     "n": "x1b14-t/id1"
+    },
+    {
+     "t": 1796565691145,
+     "ev": "held",
+     "n": "x1b14-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565687731,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565687731,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565687834,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565688142,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 15,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565693347,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565696351,
+   "A": [
+    {
+     "t": 1796565692969,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565692970,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565692970,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565692975,
+     "ev": "held",
+     "n": "x1b15-t/id1"
+    },
+    {
+     "t": 1796565692975,
+     "ev": "held",
+     "n": "x1b15-l"
+    },
+    {
+     "t": 1796565692975,
+     "ev": "held",
+     "n": "x1b15-r/x"
+    },
+    {
+     "t": 1796565693032,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565693043,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565693350,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565693350,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565693350,
+     "ev": "released",
+     "n": "x1b15-t/id1"
+    },
+    {
+     "t": 1796565693350,
+     "ev": "released",
+     "n": "x1b15-l"
+    },
+    {
+     "t": 1796565693350,
+     "ev": "released",
+     "n": "x1b15-r/x"
+    },
+    {
+     "t": 1796565693350,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565693351,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565696353,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565696353,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565696353,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565696353,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565696355,
+     "ev": "held",
+     "n": "x1b15-t/id1"
+    },
+    {
+     "t": 1796565696355,
+     "ev": "held",
+     "n": "x1b15-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565693036,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565693036,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565693042,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565693350,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 16,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565698608,
+   "bGrantLatencyMs": 3,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565701612,
+   "A": [
+    {
+     "t": 1796565698178,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565698178,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565698178,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565698183,
+     "ev": "held",
+     "n": "x1b16-t/id1"
+    },
+    {
+     "t": 1796565698183,
+     "ev": "held",
+     "n": "x1b16-l"
+    },
+    {
+     "t": 1796565698183,
+     "ev": "held",
+     "n": "x1b16-r/x"
+    },
+    {
+     "t": 1796565698292,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565698303,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565698610,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565698610,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565698610,
+     "ev": "released",
+     "n": "x1b16-t/id1"
+    },
+    {
+     "t": 1796565698610,
+     "ev": "released",
+     "n": "x1b16-l"
+    },
+    {
+     "t": 1796565698610,
+     "ev": "released",
+     "n": "x1b16-r/x"
+    },
+    {
+     "t": 1796565698610,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565698612,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565701615,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565701615,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565701615,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565701615,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565701619,
+     "ev": "held",
+     "n": "x1b16-t/id1"
+    },
+    {
+     "t": 1796565701619,
+     "ev": "held",
+     "n": "x1b16-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565698297,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565698297,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565698303,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565698611,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 17,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565703840,
+   "bGrantLatencyMs": 8,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565706843,
+   "A": [
+    {
+     "t": 1796565703456,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565703457,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565703457,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565703463,
+     "ev": "held",
+     "n": "x1b17-t/id1"
+    },
+    {
+     "t": 1796565703463,
+     "ev": "held",
+     "n": "x1b17-l"
+    },
+    {
+     "t": 1796565703463,
+     "ev": "held",
+     "n": "x1b17-r/x"
+    },
+    {
+     "t": 1796565703523,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565703535,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565703847,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565703847,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565703847,
+     "ev": "released",
+     "n": "x1b17-t/id1"
+    },
+    {
+     "t": 1796565703847,
+     "ev": "released",
+     "n": "x1b17-l"
+    },
+    {
+     "t": 1796565703847,
+     "ev": "released",
+     "n": "x1b17-r/x"
+    },
+    {
+     "t": 1796565703847,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565703850,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565706845,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565706845,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565706845,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565706845,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565706848,
+     "ev": "held",
+     "n": "x1b17-t/id1"
+    },
+    {
+     "t": 1796565706849,
+     "ev": "held",
+     "n": "x1b17-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565703528,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565703528,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565703534,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565703848,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 18,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565709066,
+   "bGrantLatencyMs": 4,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565712068,
+   "A": [
+    {
+     "t": 1796565708681,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565708682,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565708682,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565708690,
+     "ev": "held",
+     "n": "x1b18-t/id1"
+    },
+    {
+     "t": 1796565708690,
+     "ev": "held",
+     "n": "x1b18-l"
+    },
+    {
+     "t": 1796565708690,
+     "ev": "held",
+     "n": "x1b18-r/x"
+    },
+    {
+     "t": 1796565708749,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565708761,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565709069,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565709069,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565709069,
+     "ev": "released",
+     "n": "x1b18-t/id1"
+    },
+    {
+     "t": 1796565709069,
+     "ev": "released",
+     "n": "x1b18-l"
+    },
+    {
+     "t": 1796565709069,
+     "ev": "released",
+     "n": "x1b18-r/x"
+    },
+    {
+     "t": 1796565709069,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565709071,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565712070,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565712070,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565712070,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565712070,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565712072,
+     "ev": "held",
+     "n": "x1b18-t/id1"
+    },
+    {
+     "t": 1796565712073,
+     "ev": "held",
+     "n": "x1b18-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565708754,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565708754,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565708760,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565709070,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 19,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565714288,
+   "bGrantLatencyMs": 9,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565717292,
+   "A": [
+    {
+     "t": 1796565713905,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565713905,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565713906,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565713911,
+     "ev": "held",
+     "n": "x1b19-t/id1"
+    },
+    {
+     "t": 1796565713911,
+     "ev": "held",
+     "n": "x1b19-l"
+    },
+    {
+     "t": 1796565713911,
+     "ev": "held",
+     "n": "x1b19-r/x"
+    },
+    {
+     "t": 1796565713971,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565713983,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565714296,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565714297,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565714297,
+     "ev": "released",
+     "n": "x1b19-t/id1"
+    },
+    {
+     "t": 1796565714297,
+     "ev": "released",
+     "n": "x1b19-l"
+    },
+    {
+     "t": 1796565714297,
+     "ev": "released",
+     "n": "x1b19-r/x"
+    },
+    {
+     "t": 1796565714297,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565714299,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565717298,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565717298,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565717298,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565717298,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565717305,
+     "ev": "held",
+     "n": "x1b19-t/id1"
+    },
+    {
+     "t": 1796565717306,
+     "ev": "held",
+     "n": "x1b19-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565713976,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565713976,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565713982,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565714297,
+     "ev": "granted"
+    }
+   ]
+  },
+  {
+   "trial": 20,
+   "control": false,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565719520,
+   "bGrantLatencyMs": 4,
+   "bGrantedWithin3s": true,
+   "bGrantedAfter3s": true,
+   "tBack": 1796565722524,
+   "A": [
+    {
+     "t": 1796565719136,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565719136,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565719137,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565719143,
+     "ev": "held",
+     "n": "x1b20-t/id1"
+    },
+    {
+     "t": 1796565719143,
+     "ev": "held",
+     "n": "x1b20-l"
+    },
+    {
+     "t": 1796565719143,
+     "ev": "held",
+     "n": "x1b20-r/x"
+    },
+    {
+     "t": 1796565719203,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565719216,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565719523,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565719523,
+     "ev": "pagehide-released"
+    },
+    {
+     "t": 1796565719523,
+     "ev": "released",
+     "n": "x1b20-t/id1"
+    },
+    {
+     "t": 1796565719523,
+     "ev": "released",
+     "n": "x1b20-l"
+    },
+    {
+     "t": 1796565719523,
+     "ev": "released",
+     "n": "x1b20-r/x"
+    },
+    {
+     "t": 1796565719523,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565719525,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565722531,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565722531,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565722531,
+     "ev": "pageshow",
+     "persisted": true
+    },
+    {
+     "t": 1796565722531,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565722540,
+     "ev": "held",
+     "n": "x1b20-t/id1"
+    },
+    {
+     "t": 1796565722541,
+     "ev": "held",
+     "n": "x1b20-l"
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 5,
+   "aReleased": 3,
+   "bFinal": [
+    {
+     "t": 1796565719208,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565719208,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565719215,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565719524,
+     "ev": "granted"
+    }
+   ]
+  }
+ ]
+}

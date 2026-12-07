@@ -1,0 +1,25 @@
+## exp2 firefox 146.0.1
+{
+ "v0-nudge-before-release": {
+  "runs": 200,
+  "stale": 1,
+  "timeouts": 0,
+  "staleFreeAfterSetTimeout0Polls": [
+   1
+  ]
+ },
+ "v1-nudge-after-resolve-same-task": {
+  "runs": 200,
+  "stale": 1,
+  "timeouts": 0,
+  "staleFreeAfterSetTimeout0Polls": [
+   1
+  ]
+ },
+ "v2-nudge-in-request-then": {
+  "runs": 200,
+  "stale": 0,
+  "timeouts": 0,
+  "staleFreeAfterSetTimeout0Polls": []
+ }
+}

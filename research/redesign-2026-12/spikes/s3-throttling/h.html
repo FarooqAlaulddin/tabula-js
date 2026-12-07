@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>H</title><script>
+const role = new URLSearchParams(location.search).get('role');
+const D = window.__d = { role, ticks: [], vis: [[Date.now(), document.visibilityState]], lat: [], lockGranted: null, lockPending: null };
+document.addEventListener('visibilitychange', () => D.vis.push([Date.now(), document.visibilityState]));
+setInterval(() => { D.ticks.push(Date.now()); }, 1500);
+if (role === 'H2') navigator.locks.request('s3-held', () => { D.lockGranted = Date.now(); return new Promise(() => {}); });
+if (role === 'H3') { D.lockPending = Date.now(); navigator.locks.request('s3-held', () => { D.lockGranted = Date.now(); return new Promise(() => {}); }); }
+if (role === 'H1' || role === 'H4') {
+  const bc = new BroadcastChannel('tabula-s3'); window.__bc = bc;
+  bc.onmessage = e => D.lat.push([e.data.seq, e.data.t, Date.now()]);
+}
+</script>

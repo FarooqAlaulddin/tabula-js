@@ -1,0 +1,23 @@
+{
+ "id": "A9",
+ "project": "firefox",
+ "browserVersion": "146.0.1",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0.1) Gecko/20100101 Firefox/146.0.1",
+ "data": {
+  "log": [
+   "1",
+   "2",
+   "3"
+  ],
+  "dispatchThrew": false,
+  "dispatchReturn": true,
+  "onerror": [
+   "onerror:Error: boom"
+  ],
+  "errorEventListener": [
+   "Error: boom"
+  ],
+  "hasReportError": true,
+  "ok": true
+ }
+}

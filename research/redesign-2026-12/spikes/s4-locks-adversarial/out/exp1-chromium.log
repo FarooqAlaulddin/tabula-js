@@ -1,0 +1,608 @@
+## exp1 chromium 145.0.7632.6
+{
+ "noFreeze": {
+  "exclusive": {
+   "reps": 20,
+   "phantomRunsAnyNonB": 20,
+   "phantomRunsExclusiveNonB": 20,
+   "phantomStatesTotal": 60,
+   "phantomSamples": [
+    "W1:exclusive@3",
+    "W2:exclusive@3",
+    "W3:exclusive@3",
+    "W1:exclusive@2",
+    "W2:exclusive@2",
+    "W3:exclusive@2",
+    "W1:exclusive@1",
+    "W2:exclusive@1"
+   ],
+   "pollsMinMax": [
+    30939,
+    33211
+   ],
+   "maxPollGap": 2.5,
+   "freeDtMs": "3,2,2,1,1,1,2,2,2,1,1,2,1,1,2,2,2,2,1,1",
+   "stateExamples": [
+    [
+     "-49ms B:exclusive p3",
+     "3ms W1:exclusive p2",
+     "3ms W2:exclusive p1",
+     "3ms W3:exclusive p0",
+     "3ms - p0"
+    ]
+   ],
+   "grantsExample": [
+    "3/3/3",
+    "2/2/2",
+    "1/1/1"
+   ],
+   "neverFree": 0
+  },
+  "shared": {
+   "reps": 20,
+   "phantomRunsAnyNonB": 20,
+   "phantomRunsExclusiveNonB": 0,
+   "phantomStatesTotal": 23,
+   "phantomSamples": [
+    "W1:shared,W2:shared,W3:shared@1",
+    "W2:shared,W1:shared,W3:shared@2",
+    "W2:shared,W1:shared,W3:shared@1",
+    "W2:shared,W1:shared,W3:shared@1",
+    "W3:shared,W1:shared,W2:shared@1",
+    "W2:shared,W1:shared,W3:shared@1",
+    "W3:shared,W1:shared,W2:shared@1",
+    "W2:shared,W1:shared,W3:shared@1"
+   ],
+   "pollsMinMax": [
+    30264,
+    34530
+   ],
+   "maxPollGap": 1.8,
+   "freeDtMs": "1,2,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,1,2,2",
+   "stateExamples": [
+    [
+     "-48ms B:exclusive p3",
+     "1ms W1:shared,W2:shared,W3:shared p0",
+     "1ms - p0"
+    ]
+   ],
+   "grantsExample": [
+    "1/1/1",
+    "1/1/1",
+    "1/1/1"
+   ],
+   "neverFree": 0
+  }
+ },
+ "freeze": [
+  {
+   "mode": "exclusive",
+   "freezeIdx": 0,
+   "polls": 141622,
+   "maxPollGapMs": 6.7,
+   "grantsDtMs": [
+    2503,
+    2503,
+    2503
+   ],
+   "unfreezeDt": 2501,
+   "states": [
+    {
+     "dt": -51,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:exclusive",
+     "pending": 2
+    },
+    {
+     "dt": 2503,
+     "held": "W2:exclusive",
+     "pending": 1
+    },
+    {
+     "dt": 2503,
+     "held": "W3:exclusive",
+     "pending": 0
+    },
+    {
+     "dt": 2503,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 3,
+   "phantomExclCount": 3,
+   "phantomStates": [
+    "W1:exclusive@1",
+    "W2:exclusive@2503",
+    "W3:exclusive@2503"
+   ],
+   "freeDtMs": 2503
+  },
+  {
+   "mode": "exclusive",
+   "freezeIdx": 0,
+   "polls": 138897,
+   "maxPollGapMs": 5.2,
+   "grantsDtMs": [
+    2503,
+    2503,
+    2503
+   ],
+   "unfreezeDt": 2502,
+   "states": [
+    {
+     "dt": -51,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:exclusive",
+     "pending": 2
+    },
+    {
+     "dt": 2503,
+     "held": "W2:exclusive",
+     "pending": 1
+    },
+    {
+     "dt": 2503,
+     "held": "W3:exclusive",
+     "pending": 0
+    },
+    {
+     "dt": 2503,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 3,
+   "phantomExclCount": 3,
+   "phantomStates": [
+    "W1:exclusive@1",
+    "W2:exclusive@2503",
+    "W3:exclusive@2503"
+   ],
+   "freeDtMs": 2503
+  },
+  {
+   "mode": "exclusive",
+   "freezeIdx": 0,
+   "polls": 137903,
+   "maxPollGapMs": 5.1,
+   "grantsDtMs": [
+    2504,
+    2504,
+    2504
+   ],
+   "unfreezeDt": 2503,
+   "states": [
+    {
+     "dt": -50,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:exclusive",
+     "pending": 2
+    },
+    {
+     "dt": 2504,
+     "held": "W2:exclusive",
+     "pending": 1
+    },
+    {
+     "dt": 2504,
+     "held": "W3:exclusive",
+     "pending": 0
+    },
+    {
+     "dt": 2505,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 3,
+   "phantomExclCount": 3,
+   "phantomStates": [
+    "W1:exclusive@1",
+    "W2:exclusive@2504",
+    "W3:exclusive@2504"
+   ],
+   "freeDtMs": 2505
+  },
+  {
+   "mode": "exclusive",
+   "freezeIdx": 2,
+   "polls": 146993,
+   "maxPollGapMs": 4,
+   "grantsDtMs": [
+    2,
+    2,
+    2503
+   ],
+   "unfreezeDt": 2502,
+   "states": [
+    {
+     "dt": -48,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 2,
+     "held": "W1:exclusive",
+     "pending": 2
+    },
+    {
+     "dt": 2,
+     "held": "W2:exclusive",
+     "pending": 1
+    },
+    {
+     "dt": 2,
+     "held": "W3:exclusive",
+     "pending": 0
+    },
+    {
+     "dt": 2503,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 3,
+   "phantomExclCount": 3,
+   "phantomStates": [
+    "W1:exclusive@2",
+    "W2:exclusive@2",
+    "W3:exclusive@2"
+   ],
+   "freeDtMs": 2503
+  },
+  {
+   "mode": "exclusive",
+   "freezeIdx": 2,
+   "polls": 142853,
+   "maxPollGapMs": 3.8,
+   "grantsDtMs": [
+    1,
+    1,
+    2503
+   ],
+   "unfreezeDt": 2503,
+   "states": [
+    {
+     "dt": -51,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:exclusive",
+     "pending": 2
+    },
+    {
+     "dt": 1,
+     "held": "W2:exclusive",
+     "pending": 1
+    },
+    {
+     "dt": 1,
+     "held": "W3:exclusive",
+     "pending": 0
+    },
+    {
+     "dt": 2503,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 3,
+   "phantomExclCount": 3,
+   "phantomStates": [
+    "W1:exclusive@1",
+    "W2:exclusive@1",
+    "W3:exclusive@1"
+   ],
+   "freeDtMs": 2503
+  },
+  {
+   "mode": "exclusive",
+   "freezeIdx": 2,
+   "polls": 143599,
+   "maxPollGapMs": 4.2,
+   "grantsDtMs": [
+    1,
+    1,
+    2503
+   ],
+   "unfreezeDt": 2503,
+   "states": [
+    {
+     "dt": -48,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:exclusive",
+     "pending": 2
+    },
+    {
+     "dt": 1,
+     "held": "W2:exclusive",
+     "pending": 1
+    },
+    {
+     "dt": 1,
+     "held": "W3:exclusive",
+     "pending": 0
+    },
+    {
+     "dt": 2504,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 3,
+   "phantomExclCount": 3,
+   "phantomStates": [
+    "W1:exclusive@1",
+    "W2:exclusive@1",
+    "W3:exclusive@1"
+   ],
+   "freeDtMs": 2504
+  },
+  {
+   "mode": "shared",
+   "freezeIdx": 0,
+   "polls": 145019,
+   "maxPollGapMs": 4.2,
+   "grantsDtMs": [
+    2502,
+    1,
+    1
+   ],
+   "unfreezeDt": 2501,
+   "states": [
+    {
+     "dt": -50,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W2:shared,W1:shared,W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 1,
+     "held": "W1:shared",
+     "pending": 0
+    },
+    {
+     "dt": 2502,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 2,
+   "phantomExclCount": 0,
+   "phantomStates": [
+    "W2:shared,W1:shared,W3:shared@1",
+    "W1:shared@1"
+   ],
+   "freeDtMs": 2502
+  },
+  {
+   "mode": "shared",
+   "freezeIdx": 0,
+   "polls": 148681,
+   "maxPollGapMs": 4.2,
+   "grantsDtMs": [
+    2503,
+    1,
+    1
+   ],
+   "unfreezeDt": 2503,
+   "states": [
+    {
+     "dt": -50,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W2:shared,W1:shared,W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 1,
+     "held": "W1:shared",
+     "pending": 0
+    },
+    {
+     "dt": 2504,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 2,
+   "phantomExclCount": 0,
+   "phantomStates": [
+    "W2:shared,W1:shared,W3:shared@1",
+    "W1:shared@1"
+   ],
+   "freeDtMs": 2504
+  },
+  {
+   "mode": "shared",
+   "freezeIdx": 0,
+   "polls": 145110,
+   "maxPollGapMs": 3.8,
+   "grantsDtMs": [
+    2502,
+    1,
+    1
+   ],
+   "unfreezeDt": 2501,
+   "states": [
+    {
+     "dt": -51,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W2:shared,W3:shared,W1:shared",
+     "pending": 0
+    },
+    {
+     "dt": 1,
+     "held": "W1:shared",
+     "pending": 0
+    },
+    {
+     "dt": 2502,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 2,
+   "phantomExclCount": 0,
+   "phantomStates": [
+    "W2:shared,W3:shared,W1:shared@1",
+    "W1:shared@1"
+   ],
+   "freeDtMs": 2502
+  },
+  {
+   "mode": "shared",
+   "freezeIdx": 2,
+   "polls": 144888,
+   "maxPollGapMs": 4.4,
+   "grantsDtMs": [
+    1,
+    1,
+    2501
+   ],
+   "unfreezeDt": 2500,
+   "states": [
+    {
+     "dt": -51,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:shared,W2:shared,W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 1,
+     "held": "W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 2501,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 2,
+   "phantomExclCount": 0,
+   "phantomStates": [
+    "W1:shared,W2:shared,W3:shared@1",
+    "W3:shared@1"
+   ],
+   "freeDtMs": 2501
+  },
+  {
+   "mode": "shared",
+   "freezeIdx": 2,
+   "polls": 147469,
+   "maxPollGapMs": 4.1,
+   "grantsDtMs": [
+    1,
+    1,
+    2504
+   ],
+   "unfreezeDt": 2503,
+   "states": [
+    {
+     "dt": -50,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W1:shared,W3:shared,W2:shared",
+     "pending": 0
+    },
+    {
+     "dt": 1,
+     "held": "W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 2504,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 2,
+   "phantomExclCount": 0,
+   "phantomStates": [
+    "W1:shared,W3:shared,W2:shared@1",
+    "W3:shared@1"
+   ],
+   "freeDtMs": 2504
+  },
+  {
+   "mode": "shared",
+   "freezeIdx": 2,
+   "polls": 145997,
+   "maxPollGapMs": 3.9,
+   "grantsDtMs": [
+    1,
+    1,
+    2502
+   ],
+   "unfreezeDt": 2501,
+   "states": [
+    {
+     "dt": -51,
+     "held": "B:exclusive",
+     "pending": 3
+    },
+    {
+     "dt": 1,
+     "held": "W2:shared,W1:shared,W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 1,
+     "held": "W3:shared",
+     "pending": 0
+    },
+    {
+     "dt": 2502,
+     "held": "-",
+     "pending": 0
+    }
+   ],
+   "phantomCount": 2,
+   "phantomExclCount": 0,
+   "phantomStates": [
+    "W2:shared,W1:shared,W3:shared@1",
+    "W3:shared@1"
+   ],
+   "freeDtMs": 2502
+  }
+ ],
+ "bfcache": []
+}

@@ -1,0 +1,80 @@
+{
+ "engine": "firefox",
+ "version": "146.0.1",
+ "noFreeze": {
+  "exclusive": {
+   "reps": 20,
+   "phantomRunsAnyNonB": 20,
+   "phantomRunsExclusiveNonB": 20,
+   "phantomStatesTotal": 59,
+   "phantomSamples": [
+    "W1:exclusive@9",
+    "W2:exclusive@9",
+    "W3:exclusive@9",
+    "W1:exclusive@5",
+    "W2:exclusive@5",
+    "W3:exclusive@5",
+    "W1:exclusive@5",
+    "W2:exclusive@5"
+   ],
+   "pollsMinMax": [
+    31000,
+    33532
+   ],
+   "maxPollGap": 14,
+   "freeDtMs": "9,6,5,5,5,5,6,6,5,5,5,6,6,7,7,6,6,6,7,6",
+   "stateExamples": [
+    [
+     "-48ms B:exclusive p3",
+     "9ms W1:exclusive p2",
+     "9ms W2:exclusive p1",
+     "9ms W3:exclusive p0",
+     "9ms - p0"
+    ]
+   ],
+   "grantsExample": [
+    "8/9/9",
+    "5/5/5",
+    "6/6/5"
+   ],
+   "neverFree": 0
+  },
+  "shared": {
+   "reps": 20,
+   "phantomRunsAnyNonB": 19,
+   "phantomRunsExclusiveNonB": 0,
+   "phantomStatesTotal": 22,
+   "phantomSamples": [
+    "W3:shared,W2:shared,W1:shared@6",
+    "W1:shared,W2:shared,W3:shared@5",
+    "W2:shared,W3:shared,W1:shared@6",
+    "W3:shared,W2:shared,W1:shared@7",
+    "W3:shared,W2:shared,W1:shared@7",
+    "W2:shared,W1:shared,W3:shared@6",
+    "W2:shared,W3:shared@6",
+    "W2:shared@6"
+   ],
+   "pollsMinMax": [
+    30721,
+    33514
+   ],
+   "maxPollGap": 5,
+   "freeDtMs": "6,5,6,7,7,8,6,7,7,6,7,7,7,8,6,7,7,7,7,8",
+   "stateExamples": [
+    [
+     "-50ms B:exclusive p3",
+     "6ms W3:shared,W2:shared,W1:shared p0",
+     "6ms - p0"
+    ]
+   ],
+   "grantsExample": [
+    "6/6/6",
+    "6/6/6",
+    "7/7/7"
+   ],
+   "neverFree": 0
+  }
+ },
+ "freeze": [],
+ "bfcache": []
+}

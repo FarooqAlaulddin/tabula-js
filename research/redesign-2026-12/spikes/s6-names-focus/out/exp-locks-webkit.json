@@ -1,0 +1,355 @@
+{
+ "webkit": {
+  "version": "webkit 26.0",
+  "a31": [
+   {
+    "label": "len64",
+    "len": 64,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len512",
+    "len": 512,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len2048",
+    "len": 2048,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "len16384",
+    "len": 16384,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "len32768",
+    "len": 32768,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "len65536",
+    "len": 65536,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "len262144",
+    "len": 262144,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "len1048576",
+    "len": 1048576,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "colons",
+    "len": 9,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "slashes",
+    "len": 10,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "marker-shape",
+    "len": 23,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "unicode-cjk",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "emoji-astral",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "combining",
+    "len": 4,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "rtl",
+    "len": 6,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "json",
+    "len": 48,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "json-2k",
+    "len": 2027,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot cannot be longer than 1024 characters"
+   },
+   {
+    "label": "space-newline-tab",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "percent-pct",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "nul",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "lone-surrogate",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "empty",
+    "len": 0,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "leading-dash",
+    "len": 4,
+    "requestOk": false,
+    "err": "NotSupportedError: Lock name cannot start with '-'"
+   }
+  ],
+  "a32": {
+   "marker-first": {
+    "cycles": 500,
+    "failedClaims": 0,
+    "aSideClaimGapMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 1,
+     "max": 1
+    },
+    "aSideReleaseSpanMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 1
+    },
+    "poll": {
+     "snapshots": 10111,
+     "noneCount": 8417,
+     "bothCount": 1189,
+     "roleOnlyCount": 505,
+     "markerOnlyCount": 0,
+     "clientJoinOk": 1189,
+     "clientMismatch": 0,
+     "dupRole": 0,
+     "roleOnlyRuns": 475,
+     "markerOnlyRuns": 0,
+     "roleOnlySpanMs": {
+      "n": 475,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "roleOnlyBoundMs": {
+      "n": 475,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+     },
+     "markerOnlySpanMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "markerOnlyBoundMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "queryLatencyMs": {
+      "n": 10111,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+     },
+     "durationMs": 520
+    }
+   },
+   "role-first": {
+    "cycles": 500,
+    "failedClaims": 0,
+    "aSideClaimGapMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 1,
+     "max": 1
+    },
+    "aSideReleaseSpanMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "poll": {
+     "snapshots": 10332,
+     "noneCount": 8708,
+     "bothCount": 1102,
+     "roleOnlyCount": 517,
+     "markerOnlyCount": 5,
+     "clientJoinOk": 1102,
+     "clientMismatch": 0,
+     "dupRole": 0,
+     "roleOnlyRuns": 476,
+     "markerOnlyRuns": 5,
+     "roleOnlySpanMs": {
+      "n": 476,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "roleOnlyBoundMs": {
+      "n": 476,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+     },
+     "markerOnlySpanMs": {
+      "n": 5,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+     },
+     "markerOnlyBoundMs": {
+      "n": 5,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+     },
+     "queryLatencyMs": {
+      "n": 10332,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "durationMs": 518
+    }
+   }
+  },
+  "a33": {
+   "pageA": {
+    "held": [
+     {
+      "name": "t:s6-d2",
+      "clientId": "3e677e3e-a64f-42f4-b2aa-f1b87af4c7bd"
+     },
+     {
+      "name": "t:s6-d1",
+      "clientId": "3e677e3e-a64f-42f4-b2aa-f1b87af4c7bd"
+     }
+    ],
+    "sameClientId": true,
+    "distinctNames": 2
+   },
+   "pageB": {
+    "held": [
+     {
+      "name": "t:s6b-d1",
+      "clientId": "2ad90c6f-1399-4cba-8fd9-b3b2a7c0b4f1"
+     },
+     {
+      "name": "t:s6b-d2",
+      "clientId": "2ad90c6f-1399-4cba-8fd9-b3b2a7c0b4f1"
+     }
+    ],
+    "sameClientId": true,
+    "distinctNames": 2
+   },
+   "seenFromC": [
+    {
+     "name": "t:s6-d2",
+     "clientId": "3e677e3e-a64f-42f4-b2aa-f1b87af4c7bd"
+    },
+    {
+     "name": "t:s6-d1",
+     "clientId": "3e677e3e-a64f-42f4-b2aa-f1b87af4c7bd"
+    },
+    {
+     "name": "t:s6b-d1",
+     "clientId": "2ad90c6f-1399-4cba-8fd9-b3b2a7c0b4f1"
+    },
+    {
+     "name": "t:s6b-d2",
+     "clientId": "2ad90c6f-1399-4cba-8fd9-b3b2a7c0b4f1"
+    }
+   ],
+   "iframeProbeFromA": [
+    {
+     "name": "t:s6-d2",
+     "clientId": "3e677e3e-a64f-42f4-b2aa-f1b87af4c7bd"
+    },
+    {
+     "name": "t:s6-d1",
+     "clientId": "3e677e3e-a64f-42f4-b2aa-f1b87af4c7bd"
+    },
+    {
+     "name": "t:s6-frame",
+     "clientId": "78899259-afb4-49fe-aa8a-c1839f8b7d30"
+    }
+   ],
+   "crossPageDistinctClientId": true
+  },
+  "a34": {
+   "plain": {
+    "trials": 1000,
+    "outOfOrder": 0,
+    "staleSeq": null
+   },
+   "churn": {
+    "trials": 1000,
+    "outOfOrder": 0,
+    "staleSeq": 0
+   },
+   "churnCount": 1935
+  }
+ }
+}

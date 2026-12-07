@@ -1,0 +1,20 @@
+{
+ "id": "A2b",
+ "project": "firefox",
+ "browserVersion": "146.0.1",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0.1) Gecko/20100101 Firefox/146.0.1",
+ "data": {
+  "seq": {
+   "initial": "322059f8",
+   "afterPlaywrightReload": "d0c85ef8",
+   "afterLocationReload": "b6aef4bd",
+   "afterGotoSameUrl": "db0b1208",
+   "afterGotoOtherSameOriginPage": "09911af4",
+   "afterGotoCrossOrigin": "22739542",
+   "afterBackToOrigin": "f410aa6e",
+   "afterSecondReload": "6dead3bc"
+  },
+  "distinctIds": 8,
+  "ofTotal": 8
+ }
+}

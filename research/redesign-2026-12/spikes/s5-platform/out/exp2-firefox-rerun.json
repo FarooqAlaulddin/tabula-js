@@ -1,0 +1,89 @@
+{
+ "firefox": {
+  "version": "firefox 146.0.1",
+  "pairs": {
+   "P1 two pages, one context": {
+    "exclusion": "excluded",
+    "querySeesOther": true,
+    "bcCrosses": true,
+    "named": {
+     "firstOpen": "window",
+     "firstPageAppeared": true,
+     "secondOpen": "window",
+     "newPageOnSecond": true,
+     "pagesBefore": 3,
+     "pagesAfter": 4,
+     "firstPopupLocationAfter": "?n1",
+     "reused": false
+    }
+   },
+   "P2 two separate contexts": {
+    "exclusion": "granted",
+    "querySeesOther": false,
+    "bcCrosses": false,
+    "named": {
+     "firstOpen": "window",
+     "firstPageAppeared": true,
+     "secondOpen": "window",
+     "newPageOnSecond": true,
+     "pagesBefore": 3,
+     "pagesAfter": 4,
+     "firstPopupLocationAfter": "?n1",
+     "reused": false
+    }
+   },
+   "P3 launchPersistentContext two pages": {
+    "exclusion": "excluded",
+    "querySeesOther": true,
+    "bcCrosses": true,
+    "named": {
+     "firstOpen": "window",
+     "firstPageAppeared": true,
+     "secondOpen": "window",
+     "newPageOnSecond": true,
+     "pagesBefore": 4,
+     "pagesAfter": 5,
+     "firstPopupLocationAfter": "?n1",
+     "reused": false
+    }
+   },
+   "P4a COOP->COOP same-origin": {
+    "openReturn": {
+     "ret": "window",
+     "closed": false
+    },
+    "popupAppeared": true,
+    "zOpenerIsNull": false,
+    "zName": "s5-tgt",
+    "xHasZ_afterLoad": {
+     "closed": false,
+     "loc": "http://127.0.0.1:5305/blank.html?z=1&coop=1"
+    },
+    "exclusion": "excluded",
+    "querySeesOther": true,
+    "bcCrosses": true,
+    "reopenSameNameReusedZ": true
+   },
+   "P4b COOP->non-COOP same-origin": {
+    "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5305/plain.html?coop=1\", waiting until \"load\"\u001b[22m\n"
+   },
+   "P4c non-COOP->COOP same-origin": {
+    "openReturn": {
+     "ret": "window",
+     "closed": false
+    },
+    "popupAppeared": true,
+    "zOpenerIsNull": true,
+    "zName": "",
+    "xHasZ_afterLoad": {
+     "closed": true,
+     "loc": ""
+    },
+    "exclusion": "excluded",
+    "querySeesOther": true,
+    "bcCrosses": true,
+    "reopenSameNameReusedZ": false
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>page</title>
+<style>body{margin:0}#b{position:absolute;left:10px;top:10px;width:200px;height:100px}</style>
+<button id=b>go</button>
+<script src="/t.js"></script>
+<script>
+const id = new URL(location.href).searchParams.get('id') || 'none';
+window.__id = id; document.title = id;
+document.getElementById('b').onclick = () => { if (window.__next) window.__next(); };
+</script>

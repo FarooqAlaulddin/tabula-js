@@ -1,0 +1,28 @@
+<!doctype html><title>p</title><body><a id="go" href="/other.html">go</a>
+<script>
+const q = new URLSearchParams(location.search)
+const v = q.get('v') || 'iv'
+const lock = q.get('lock') || 'hold'
+const wait = q.get('wait') || 'w'
+const relMode = q.get('rel') || '0'
+const rel = relMode !== '0'
+window.__ps = []
+window.__state = { held: false, pending: false, granted: [], bcGot: [] }
+addEventListener('pageshow', (e) => { window.__ps.push(e.persisted); if (rel && e.persisted) acquire() })
+let release, ac
+function acquire() {
+	if (v === 'i') {
+		navigator.locks.request(lock, () => { window.__state.held = true; return new Promise((r) => { release = r }) }).then(() => { window.__state.held = false })
+	}
+	if (v === 'ii') {
+		ac = new AbortController()
+		window.__state.pending = true
+		navigator.locks.request(wait, { signal: ac.signal }, () => { window.__state.pending = false; window.__state.held = true; window.__state.granted.push(performance.timeOrigin + performance.now()); return new Promise(() => {}) }).catch((e) => { window.__state.pending = false; window.__state.abort = e.name })
+	}
+}
+if (v === 'iii') { window.__bc = new BroadcastChannel('bc'); window.__bc.onmessage = (e) => window.__state.bcGot.push(e.data) }
+addEventListener('pagehide', (e) => {
+	if (rel && (relMode === '2' || e.persisted)) { if (release) release(); if (ac) ac.abort() }
+})
+acquire()
+</script>

@@ -1,0 +1,358 @@
+{
+ "chromium": {
+  "version": "chromium 145.0.7632.6",
+  "a31": [
+   {
+    "label": "len64",
+    "len": 64,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len512",
+    "len": 512,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len2048",
+    "len": 2048,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len16384",
+    "len": 16384,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len32768",
+    "len": 32768,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len65536",
+    "len": 65536,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len262144",
+    "len": 262144,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len1048576",
+    "len": 1048576,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "colons",
+    "len": 9,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "slashes",
+    "len": 10,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "marker-shape",
+    "len": 23,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "unicode-cjk",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "emoji-astral",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "combining",
+    "len": 4,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "rtl",
+    "len": 6,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "json",
+    "len": 48,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "json-2k",
+    "len": 2027,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "space-newline-tab",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "percent-pct",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "nul",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "lone-surrogate",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": false,
+    "heldNames": [
+     ""
+    ]
+   },
+   {
+    "label": "empty",
+    "len": 0,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "leading-dash",
+    "len": 4,
+    "requestOk": false,
+    "err": "NotSupportedError: Failed to execute 'request' on 'LockManager': Names cannot start with '-'."
+   }
+  ],
+  "a32": {
+   "marker-first": {
+    "cycles": 500,
+    "failedClaims": 0,
+    "aSideClaimGapMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0.10009765625,
+     "max": 0.2001953125
+    },
+    "aSideReleaseSpanMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 0.10009765625
+    },
+    "poll": {
+     "snapshots": 17183,
+     "noneCount": 15590,
+     "bothCount": 798,
+     "roleOnlyCount": 795,
+     "markerOnlyCount": 0,
+     "clientJoinOk": 798,
+     "clientMismatch": 0,
+     "dupRole": 0,
+     "roleOnlyRuns": 496,
+     "markerOnlyRuns": 0,
+     "roleOnlySpanMs": {
+      "n": 496,
+      "min": 0,
+      "p50": 0,
+      "p95": 0.10009765625,
+      "max": 0.39990234375
+     },
+     "roleOnlyBoundMs": {
+      "n": 496,
+      "min": 0,
+      "p50": 0.10009765625,
+      "p95": 0.199951171875,
+      "max": 0.5
+     },
+     "markerOnlySpanMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "markerOnlyBoundMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "queryLatencyMs": {
+      "n": 17183,
+      "min": 0,
+      "p50": 0,
+      "p95": 0.10009765625,
+      "max": 0.5
+     },
+     "durationMs": 472.39990234375
+    }
+   },
+   "role-first": {
+    "cycles": 500,
+    "failedClaims": 0,
+    "aSideClaimGapMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0.10009765625,
+     "max": 0.2001953125
+    },
+    "aSideReleaseSpanMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0.099853515625,
+     "max": 0.10009765625
+    },
+    "poll": {
+     "snapshots": 17496,
+     "noneCount": 15908,
+     "bothCount": 781,
+     "roleOnlyCount": 606,
+     "markerOnlyCount": 201,
+     "clientJoinOk": 781,
+     "clientMismatch": 0,
+     "dupRole": 0,
+     "roleOnlyRuns": 491,
+     "markerOnlyRuns": 201,
+     "roleOnlySpanMs": {
+      "n": 491,
+      "min": 0,
+      "p50": 0,
+      "p95": 0.099853515625,
+      "max": 0.300048828125
+     },
+     "roleOnlyBoundMs": {
+      "n": 491,
+      "min": 0,
+      "p50": 0.099853515625,
+      "p95": 0.199951171875,
+      "max": 1
+     },
+     "markerOnlySpanMs": {
+      "n": 201,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+     },
+     "markerOnlyBoundMs": {
+      "n": 201,
+      "min": 0,
+      "p50": 0.099853515625,
+      "p95": 0.10009765625,
+      "max": 0.2001953125
+     },
+     "queryLatencyMs": {
+      "n": 17496,
+      "min": 0,
+      "p50": 0,
+      "p95": 0.10009765625,
+      "max": 1.5
+     },
+     "durationMs": 474.5
+    }
+   }
+  },
+  "a33": {
+   "pageA": {
+    "held": [
+     {
+      "name": "t:s6-d1",
+      "clientId": "3dd86957-d3a3-44d8-9ca1-63fd35a44446"
+     },
+     {
+      "name": "t:s6-d2",
+      "clientId": "3dd86957-d3a3-44d8-9ca1-63fd35a44446"
+     }
+    ],
+    "sameClientId": true,
+    "distinctNames": 2
+   },
+   "pageB": {
+    "held": [
+     {
+      "name": "t:s6b-d1",
+      "clientId": "879ce648-1c09-46f1-be8d-19f38009030d"
+     },
+     {
+      "name": "t:s6b-d2",
+      "clientId": "879ce648-1c09-46f1-be8d-19f38009030d"
+     }
+    ],
+    "sameClientId": true,
+    "distinctNames": 2
+   },
+   "seenFromC": [
+    {
+     "name": "t:s6-d1",
+     "clientId": "3dd86957-d3a3-44d8-9ca1-63fd35a44446"
+    },
+    {
+     "name": "t:s6-d2",
+     "clientId": "3dd86957-d3a3-44d8-9ca1-63fd35a44446"
+    },
+    {
+     "name": "t:s6b-d1",
+     "clientId": "879ce648-1c09-46f1-be8d-19f38009030d"
+    },
+    {
+     "name": "t:s6b-d2",
+     "clientId": "879ce648-1c09-46f1-be8d-19f38009030d"
+    }
+   ],
+   "iframeProbeFromA": [
+    {
+     "name": "t:s6-d1",
+     "clientId": "3dd86957-d3a3-44d8-9ca1-63fd35a44446"
+    },
+    {
+     "name": "t:s6-d2",
+     "clientId": "3dd86957-d3a3-44d8-9ca1-63fd35a44446"
+    },
+    {
+     "name": "t:s6-frame",
+     "clientId": "8044cc0b-9e57-43aa-afc8-67fdc013f737"
+    }
+   ],
+   "crossPageDistinctClientId": true
+  },
+  "a34": {
+   "plain": {
+    "trials": 1000,
+    "outOfOrder": 0,
+    "staleSeq": null
+   },
+   "churn": {
+    "trials": 1000,
+    "outOfOrder": 0,
+    "staleSeq": 0
+   },
+   "churnCount": 4490
+  }
+ }
+}

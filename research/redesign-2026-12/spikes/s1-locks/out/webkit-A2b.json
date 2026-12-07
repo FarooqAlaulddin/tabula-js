@@ -1,0 +1,20 @@
+{
+ "id": "A2b",
+ "project": "webkit",
+ "browserVersion": "26.0",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+ "data": {
+  "seq": {
+   "initial": "d65d538d",
+   "afterPlaywrightReload": "823ff470",
+   "afterLocationReload": "314c3102",
+   "afterGotoSameUrl": "418d0634",
+   "afterGotoOtherSameOriginPage": "ae2def6a",
+   "afterGotoCrossOrigin": "fc5b0d7f",
+   "afterBackToOrigin": "43a05446",
+   "afterSecondReload": "68bb1f91"
+  },
+  "distinctIds": 8,
+  "ofTotal": 8
+ }
+}

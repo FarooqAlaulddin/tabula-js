@@ -1,0 +1,205 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "variants": {
+  "CDP freeze (control, known)": {
+   "before": {
+    "V": {
+     "role": "V",
+     "wasDiscarded": false,
+     "born": 1796563106503,
+     "event": [],
+     "heldAt": 1796563106531
+    },
+    "W": {
+     "role": "W",
+     "wasDiscarded": false,
+     "born": 1796563106527,
+     "event": []
+    },
+    "vRow": [
+     "2 4.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=CDPfreezecon hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [",
+     "3 4.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=CDPfreezecon hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] ["
+    ]
+   },
+   "action": "setWebLifecycleState frozen",
+   "tClick": 1796563109547,
+   "wGrantedAfterMs": null,
+   "rowAfter": [
+    "2 4.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=CDPfreezecon hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fre",
+    "3 4.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=CDPfreezecon hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fre"
+   ],
+   "targetsAfter": [
+    {
+     "url": "role=W&tag=CDPfreezecon",
+     "attached": true
+    },
+    {
+     "url": "role=V&tag=CDPfreezecon",
+     "attached": true
+    }
+   ],
+   "vEvalAfter": "{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563106503,\"event\":[\"freeze@1796563109547\"],\"heldAt\":1796563106531}",
+   "vAfterReactivate": "{\"wasDiscarded\":false,\"s\":{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563106503,\"event\":[\"freeze@1796563109547\",\"resume@1796563120852\"],\"heldAt\":1796563106531},\"href\":\"http://127.0.0.1:5305/lockhold.html?role=V&tag=CDPfreezecon\"}"
+  },
+  "discards Urgent Discard": {
+   "before": {
+    "V": {
+     "role": "V",
+     "wasDiscarded": false,
+     "born": 1796563123886,
+     "event": [],
+     "heldAt": 1796563123899
+    },
+    "W": {
+     "role": "W",
+     "wasDiscarded": false,
+     "born": 1796563123904,
+     "event": []
+    },
+    "vRow": [
+     "2 7.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsUrge hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [",
+     "3 7.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=discardsUrge hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] ["
+    ]
+   },
+   "action": "clicked DIV",
+   "tClick": 1796563127020,
+   "wGrantedAfterMs": null,
+   "rowAfter": [
+    "2 7.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsUrge hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fre",
+    "3 7.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=discardsUrge hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fre"
+   ],
+   "targetsAfter": [
+    {
+     "url": "role=W&tag=discardsUrge",
+     "attached": true
+    },
+    {
+     "url": "role=V&tag=discardsUrge",
+     "attached": true
+    }
+   ],
+   "vEvalAfter": "{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563123886,\"event\":[],\"heldAt\":1796563123899}",
+   "vAfterReactivate": "{\"wasDiscarded\":false,\"s\":{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563123886,\"event\":[],\"heldAt\":1796563123899},\"href\":\"http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsUrge\"}"
+  },
+  "discards Proactive Discard": {
+   "before": {
+    "V": {
+     "role": "V",
+     "wasDiscarded": false,
+     "born": 1796563141405,
+     "event": [],
+     "heldAt": 1796563141411
+    },
+    "W": {
+     "role": "W",
+     "wasDiscarded": false,
+     "born": 1796563141434,
+     "event": []
+    },
+    "vRow": [
+     "2 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsProa hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] ",
+     "3 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=discardsProa hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] "
+    ]
+   },
+   "action": "clicked DIV",
+   "tClick": 1796563144556,
+   "wGrantedAfterMs": null,
+   "rowAfter": [
+    "2 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsProa hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fr",
+    "3 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=discardsProa hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fr"
+   ],
+   "targetsAfter": [
+    {
+     "url": "role=W&tag=discardsProa",
+     "attached": true
+    },
+    {
+     "url": "role=V&tag=discardsProa",
+     "attached": true
+    }
+   ],
+   "vEvalAfter": "{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563141405,\"event\":[],\"heldAt\":1796563141411}",
+   "vAfterReactivate": "{\"wasDiscarded\":false,\"s\":{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563141405,\"event\":[],\"heldAt\":1796563141411},\"href\":\"http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsProa\"}"
+  },
+  "discards Freeze": {
+   "before": {
+    "V": {
+     "role": "V",
+     "wasDiscarded": false,
+     "born": 1796563158922,
+     "event": [],
+     "heldAt": 1796563158926
+    },
+    "W": {
+     "role": "W",
+     "wasDiscarded": false,
+     "born": 1796563158946,
+     "event": []
+    },
+    "vRow": [
+     "2 13.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsFree hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] ",
+     "3 13.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=discardsFree hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] "
+    ]
+   },
+   "action": "clicked DIV",
+   "tClick": 1796563162060,
+   "wGrantedAfterMs": null,
+   "rowAfter": [
+    "2 13.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsFree hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fr",
+    "3 13.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=discardsFree hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fr"
+   ],
+   "targetsAfter": [
+    {
+     "url": "role=V&tag=discardsFree",
+     "attached": true
+    },
+    {
+     "url": "role=W&tag=discardsFree",
+     "attached": true
+    }
+   ],
+   "vEvalAfter": "{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563158922,\"event\":[\"freeze@1796563162060\"],\"heldAt\":1796563158926}",
+   "vAfterReactivate": "{\"wasDiscarded\":false,\"s\":{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563158922,\"event\":[\"freeze@1796563162060\",\"resume@1796563173402\"],\"heldAt\":1796563158926},\"href\":\"http://127.0.0.1:5305/lockhold.html?role=V&tag=discardsFree\"}"
+  },
+  "Memory.simulatePressureNotification critical": {
+   "before": {
+    "V": {
+     "role": "V",
+     "wasDiscarded": false,
+     "born": 1796563176466,
+     "event": [],
+     "heldAt": 1796563176473
+    },
+    "W": {
+     "role": "W",
+     "wasDiscarded": false,
+     "born": 1796563176493,
+     "event": []
+    },
+    "vRow": [
+     "2 15.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=Memorysimula hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] ",
+     "3 15.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=Memorysimula hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] "
+    ]
+   },
+   "action": "moderate ok, critical ok",
+   "tClick": 1796563179608,
+   "wGrantedAfterMs": null,
+   "rowAfter": [
+    "2 15.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=Memorysimula hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fr",
+    "3 15.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=Memorysimula hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Fr"
+   ],
+   "targetsAfter": [
+    {
+     "url": "role=V&tag=Memorysimula",
+     "attached": true
+    },
+    {
+     "url": "role=W&tag=Memorysimula",
+     "attached": true
+    }
+   ],
+   "vEvalAfter": "{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563176466,\"event\":[],\"heldAt\":1796563176473}",
+   "vAfterReactivate": "{\"wasDiscarded\":false,\"s\":{\"role\":\"V\",\"wasDiscarded\":false,\"born\":1796563176466,\"event\":[],\"heldAt\":1796563176473},\"href\":\"http://127.0.0.1:5305/lockhold.html?role=V&tag=Memorysimula\"}"
+  }
+ }
+}

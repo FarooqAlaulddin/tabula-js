@@ -1,0 +1,1794 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "args": [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  "--user-data-dir=/var/folders/sw/58kq1_l51_91cltcypr_d_nm0000gn/T/s7-chrome-R7RSjP",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "about:blank"
+ ],
+ "t": "2026-12-06T13:58:31.273Z",
+ "rows": [
+  {
+   "trial": 1,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "tSend": 1796565512548,
+   "tResumeSend": 1796565515550,
+   "A": [
+    {
+     "t": 1796565511290,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565511353,
+     "ev": "held"
+    },
+    {
+     "t": 1796565511406,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565515550,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565511412,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565511412,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565511731,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565512548,
+     "ev": "nudge",
+     "sent": 1796565512548
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 3,
+   "freezeDurMs": 3002,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 2,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565517933,
+   "tResumeSend": 1796565520935,
+   "A": [
+    {
+     "t": 1796565516678,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565516683,
+     "ev": "held"
+    },
+    {
+     "t": 1796565516689,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565517934,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565517934,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565517934,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565517935,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565517935,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565520935,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565516698,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565516699,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565517115,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565517935,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565517935,
+     "ev": "nudge",
+     "sent": 1796565517935
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3001,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3000,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3000,
+   "aResolved": 0,
+   "aRequestThen": 1,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 3,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "tSend": 1796565523334,
+   "tResumeSend": 1796565526337,
+   "A": [
+    {
+     "t": 1796565522077,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565522084,
+     "ev": "held"
+    },
+    {
+     "t": 1796565522091,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565526337,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565522104,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565522104,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565522516,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565523335,
+     "ev": "nudge",
+     "sent": 1796565523335
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3002,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 4,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565528750,
+   "tResumeSend": 1796565531753,
+   "A": [
+    {
+     "t": 1796565527469,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565527475,
+     "ev": "held"
+    },
+    {
+     "t": 1796565527483,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565531754,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565527498,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565527499,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565527925,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565528751,
+     "ev": "nudge",
+     "sent": 1796565528751
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 5,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565534180,
+   "tResumeSend": 1796565537184,
+   "A": [
+    {
+     "t": 1796565532901,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565532908,
+     "ev": "held"
+    },
+    {
+     "t": 1796565532914,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565534181,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565534182,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565534182,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565534182,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565534182,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565537185,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565532927,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565532927,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565533353,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565534182,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565534182,
+     "ev": "nudge",
+     "sent": 1796565534182
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3004,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 1,
+   "aRequestThen": 1,
+   "aCbEnd": 1
+  },
+  {
+   "trial": 6,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565539601,
+   "tResumeSend": 1796565542605,
+   "A": [
+    {
+     "t": 1796565538331,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565538338,
+     "ev": "held"
+    },
+    {
+     "t": 1796565538344,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565539602,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565539602,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565539602,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565539602,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565539602,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565542606,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565538358,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565538359,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565538778,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565539603,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565539603,
+     "ev": "nudge",
+     "sent": 1796565539602
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 1,
+   "freezeDurMs": 3004,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 7,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565545072,
+   "tResumeSend": 1796565548077,
+   "A": [
+    {
+     "t": 1796565543754,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565543762,
+     "ev": "held"
+    },
+    {
+     "t": 1796565543821,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565545074,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565545075,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565545075,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565545075,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565545075,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565548078,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565543826,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565543826,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565544150,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565545075,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565545075,
+     "ev": "nudge",
+     "sent": 1796565545075
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 3,
+   "freezeDurMs": 3004,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 1,
+   "aRequestThen": 1,
+   "aCbEnd": 1
+  },
+  {
+   "trial": 8,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "tSend": 1796565550510,
+   "tResumeSend": 1796565553514,
+   "A": [
+    {
+     "t": 1796565549227,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565549234,
+     "ev": "held"
+    },
+    {
+     "t": 1796565549241,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565550512,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565550512,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565550512,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565550512,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565550512,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565553516,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565549257,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565549257,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565549684,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565550512,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565550513,
+     "ev": "nudge",
+     "sent": 1796565550512
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 1,
+   "freezeDurMs": 3004,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3004,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 9,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565555948,
+   "tResumeSend": 1796565558952,
+   "A": [
+    {
+     "t": 1796565554666,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565554673,
+     "ev": "held"
+    },
+    {
+     "t": 1796565554679,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565555949,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565555949,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565555949,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565555949,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565555950,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565558952,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565554702,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565554702,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565555127,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565555950,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565555950,
+     "ev": "nudge",
+     "sent": 1796565555949
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 10,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "tSend": 1796565561380,
+   "tResumeSend": 1796565564383,
+   "A": [
+    {
+     "t": 1796565560094,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565560101,
+     "ev": "held"
+    },
+    {
+     "t": 1796565560108,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565561381,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565561381,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565561381,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565561381,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565561381,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565564384,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565560129,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565560129,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565560552,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565561382,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565561382,
+     "ev": "nudge",
+     "sent": 1796565561381
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 11,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565566798,
+   "tResumeSend": 1796565569801,
+   "A": [
+    {
+     "t": 1796565565523,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565565530,
+     "ev": "held"
+    },
+    {
+     "t": 1796565565536,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565569802,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565565549,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565565549,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565565975,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565566799,
+     "ev": "nudge",
+     "sent": 1796565566799
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 12,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565572305,
+   "tResumeSend": 1796565575308,
+   "A": [
+    {
+     "t": 1796565570941,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565570946,
+     "ev": "held"
+    },
+    {
+     "t": 1796565570951,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565572305,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565572305,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565572305,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565572305,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565572305,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565575308,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565570961,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565570962,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565571386,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565572306,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565572306,
+     "ev": "nudge",
+     "sent": 1796565572305
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 13,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565577704,
+   "tResumeSend": 1796565580708,
+   "A": [
+    {
+     "t": 1796565576440,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565576445,
+     "ev": "held"
+    },
+    {
+     "t": 1796565576451,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565580708,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565576460,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565576460,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565576883,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565577706,
+     "ev": "nudge",
+     "sent": 1796565577706
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3002,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 14,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565583113,
+   "tResumeSend": 1796565586114,
+   "A": [
+    {
+     "t": 1796565581848,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565581855,
+     "ev": "held"
+    },
+    {
+     "t": 1796565581861,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565586114,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565581876,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565581876,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565582294,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565583114,
+     "ev": "nudge",
+     "sent": 1796565583114
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3000,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3000,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3000,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 15,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "tSend": 1796565588536,
+   "tResumeSend": 1796565591539,
+   "A": [
+    {
+     "t": 1796565587263,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565587271,
+     "ev": "held"
+    },
+    {
+     "t": 1796565587278,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565588537,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565588537,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565588537,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565588537,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565588537,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565591541,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565587294,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565587294,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565587713,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565588538,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565588538,
+     "ev": "nudge",
+     "sent": 1796565588537
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 1,
+   "freezeDurMs": 3004,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 16,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565593977,
+   "tResumeSend": 1796565596981,
+   "A": [
+    {
+     "t": 1796565592695,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565592703,
+     "ev": "held"
+    },
+    {
+     "t": 1796565592710,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565593978,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565593978,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565593978,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565593979,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565593979,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565596981,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565592724,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565592724,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565593150,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565593979,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565593979,
+     "ev": "nudge",
+     "sent": 1796565593979
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 1,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 17,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "tSend": 1796565599412,
+   "tResumeSend": 1796565602416,
+   "A": [
+    {
+     "t": 1796565598133,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565598140,
+     "ev": "held"
+    },
+    {
+     "t": 1796565598146,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565599413,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565599413,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565599413,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565599414,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565599414,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565602416,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565598159,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565598159,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565598586,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565599414,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565599414,
+     "ev": "nudge",
+     "sent": 1796565599414
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3003,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 1,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 18,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565604841,
+   "tResumeSend": 1796565607845,
+   "A": [
+    {
+     "t": 1796565603561,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565603569,
+     "ev": "held"
+    },
+    {
+     "t": 1796565603576,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565604842,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565604842,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565604842,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565604842,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565604843,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565607846,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565603590,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565603590,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565604015,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565604843,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565604843,
+     "ev": "nudge",
+     "sent": 1796565604842
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 2,
+   "freezeDurMs": 3004,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3003,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3003,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 19,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565610182,
+   "tResumeSend": 1796565613183,
+   "A": [
+    {
+     "t": 1796565608979,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565608986,
+     "ev": "held"
+    },
+    {
+     "t": 1796565609043,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565613184,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565609047,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565609047,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565609367,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565610182,
+     "ev": "nudge",
+     "sent": 1796565610182
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 3,
+   "freezeDurMs": 3002,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 20,
+   "mode": "cdp",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "tSend": 1796565615563,
+   "tResumeSend": 1796565618566,
+   "A": [
+    {
+     "t": 1796565614311,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565614316,
+     "ev": "held"
+    },
+    {
+     "t": 1796565614322,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565618566,
+     "ev": "resume"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565614331,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565614331,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565614746,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565615564,
+     "ev": "nudge",
+     "sent": 1796565615564
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 1,
+   "freezeDurMs": 3002,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3002,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3002,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  }
+ ]
+}

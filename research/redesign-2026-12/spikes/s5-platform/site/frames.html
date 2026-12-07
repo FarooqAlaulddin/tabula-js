@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>frames</title><script src="/probe.js"></script>
+<script>
+window.__msgs = []; addEventListener('message', e => { if (e.data && e.data.probe) window.__msgs.push(e.data); });
+const mk = (k, attrs) => { const f = document.createElement('iframe'); f.dataset.k = k; for (const a in attrs) f.setAttribute(a, attrs[a]); document.body.append(f); return f; };
+addEventListener('DOMContentLoaded', () => {
+  mk('sandbox-allow-scripts', { sandbox: 'allow-scripts', src: '/probe.html' });
+  mk('sandbox-allow-scripts-same-origin', { sandbox: 'allow-scripts allow-same-origin', src: '/probe.html' });
+  const src = '<script src="' + location.origin + '/probe.js"><\/script><script>window.__probe().then(r => parent.postMessage({ probe: r }, "*"))<\/script>';
+  mk('data-url', { src: 'data:text/html;charset=utf-8,' + encodeURIComponent('<script>' + '(' + (async function(){ const r={origin:String(self.origin),isSecureContext:self.isSecureContext,hasLocks:typeof navigator.locks!=="undefined"&&navigator.locks!==null}; if(r.hasLocks){try{await navigator.locks.query();r.query="ok"}catch(e){r.query="throws "+e.name} try{r.request=await navigator.locks.request("probe-x",{ifAvailable:true},l=>"granted="+(l!==null))}catch(e){r.request="throws "+e.name}} try{new BroadcastChannel("p").close();r.bcCtor="ok"}catch(e){r.bcCtor="throws "+e.name} parent.postMessage({probe:r},"*") }).toString() + ')()<\/script>') });
+});
+</script>

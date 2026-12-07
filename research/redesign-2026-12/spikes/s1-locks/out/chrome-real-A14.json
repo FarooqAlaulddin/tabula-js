@@ -1,0 +1,35 @@
+{
+ "id": "A14",
+ "project": "chrome-real",
+ "browserVersion": "158.0.8127.108",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "A": {
+   "lockClientId": "013EB89B",
+   "swSourceId": "152a801b",
+   "equalToSource": false,
+   "inMatchAll": false,
+   "matchAllCount": 2,
+   "controlled": true
+  },
+  "B": {
+   "lockClientId": "8464C78C",
+   "swSourceId": "f7208c78",
+   "equalToSource": false,
+   "inMatchAll": false,
+   "matchAllCount": 2
+  },
+  "matchAllIds": [
+   "f7208c78",
+   "152a801b"
+  ],
+  "AafterReload": {
+   "lockClientId": "013EB89B",
+   "swSourceId": "5f377b63",
+   "equalToSource": false,
+   "inMatchAll": false,
+   "controlled": true
+  },
+  "ok": false
+ }
+}

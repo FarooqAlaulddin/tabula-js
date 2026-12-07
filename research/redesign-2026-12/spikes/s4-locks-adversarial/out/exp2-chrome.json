@@ -1,0 +1,44 @@
+{
+ "engine": "chrome",
+ "version": "158.0.8127.108",
+ "summary": {
+  "v0-nudge-before-release": {
+   "runs": 200,
+   "stale": 0,
+   "timeouts": 0,
+   "staleFreeAfterSetTimeout0Polls": []
+  },
+  "v1-nudge-after-resolve-same-task": {
+   "runs": 200,
+   "stale": 0,
+   "timeouts": 0,
+   "staleFreeAfterSetTimeout0Polls": []
+  },
+  "v2-nudge-in-request-then": {
+   "runs": 200,
+   "stale": 0,
+   "timeouts": 0,
+   "staleFreeAfterSetTimeout0Polls": []
+  }
+ },
+ "out": {
+  "v0-nudge-before-release": {
+   "runs": 200,
+   "stale": 0,
+   "timeouts": 0,
+   "staleFreeAfterSetTimeout0Polls": []
+  },
+  "v1-nudge-after-resolve-same-task": {
+   "runs": 200,
+   "stale": 0,
+   "timeouts": 0,
+   "staleFreeAfterSetTimeout0Polls": []
+  },
+  "v2-nudge-in-request-then": {
+   "runs": 200,
+   "stale": 0,
+   "timeouts": 0,
+   "staleFreeAfterSetTimeout0Polls": []
+  }
+ }
+}

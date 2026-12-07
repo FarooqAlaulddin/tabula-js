@@ -1,0 +1,79 @@
+## exp1 webkit 26.0
+{
+ "noFreeze": {
+  "exclusive": {
+   "reps": 20,
+   "phantomRunsAnyNonB": 20,
+   "phantomRunsExclusiveNonB": 20,
+   "phantomStatesTotal": 60,
+   "phantomSamples": [
+    "W1:exclusive@2",
+    "W2:exclusive@2",
+    "W3:exclusive@2",
+    "W1:exclusive@2",
+    "W2:exclusive@2",
+    "W3:exclusive@2",
+    "W1:exclusive@2",
+    "W2:exclusive@2"
+   ],
+   "pollsMinMax": [
+    15277,
+    17503
+   ],
+   "maxPollGap": 12,
+   "freeDtMs": "3,2,2,3,3,3,3,3,3,3,3,2,2,3,2,3,3,2,2,3",
+   "stateExamples": [
+    [
+     "-49ms B:exclusive p3",
+     "2ms W1:exclusive p2",
+     "2ms W2:exclusive p1",
+     "2ms W3:exclusive p0",
+     "3ms - p0"
+    ]
+   ],
+   "grantsExample": [
+    "2/2/2",
+    "2/2/2",
+    "2/2/2"
+   ],
+   "neverFree": 0
+  },
+  "shared": {
+   "reps": 20,
+   "phantomRunsAnyNonB": 20,
+   "phantomRunsExclusiveNonB": 0,
+   "phantomStatesTotal": 26,
+   "phantomSamples": [
+    "W3:shared@2",
+    "W3:shared,W1:shared,W2:shared@3",
+    "W2:shared,W3:shared,W1:shared@2",
+    "W1:shared,W2:shared,W3:shared@2",
+    "W3:shared,W2:shared,W1:shared@3",
+    "W2:shared,W1:shared,W3:shared@3",
+    "W3:shared,W1:shared,W2:shared@2",
+    "W2:shared,W1:shared,W3:shared@2"
+   ],
+   "pollsMinMax": [
+    15108,
+    17100
+   ],
+   "maxPollGap": 3,
+   "freeDtMs": "2,3,2,2,3,3,2,2,3,2,2,3,2,2,2,3,3,2,2,4",
+   "stateExamples": [
+    [
+     "-51ms B:exclusive p3",
+     "2ms W3:shared p0",
+     "2ms - p0"
+    ]
+   ],
+   "grantsExample": [
+    "2/2/2",
+    "2/2/2",
+    "2/2/2"
+   ],
+   "neverFree": 0
+  }
+ },
+ "freeze": [],
+ "bfcache": []
+}

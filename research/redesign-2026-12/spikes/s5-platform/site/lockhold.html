@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>lockhold</title><body>lockhold
+<script>
+const q = new URLSearchParams(location.search); const role = q.get('role'); const LN = 's5-victim' + (q.get('tag') ? '-' + q.get('tag') : '');
+window.__s = { role, wasDiscarded: document.wasDiscarded, born: Date.now(), event: [] };
+if (role === 'V') navigator.locks.request(LN, () => { window.__s.heldAt = Date.now(); return new Promise(() => {}); });
+if (role === 'W') navigator.locks.request(LN, () => { window.__s.grantedAt = Date.now(); return new Promise(() => {}); });
+if (role === 'R') navigator.locks.request(LN, { ifAvailable: true }, l => { window.__s.reloadLock = l ? 'granted' : 'unavailable'; return new Promise(() => {}); });
+document.addEventListener('freeze', () => window.__s.event.push('freeze@' + Date.now()));
+document.addEventListener('resume', () => window.__s.event.push('resume@' + Date.now()));
+</script>

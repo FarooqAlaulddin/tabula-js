@@ -1,0 +1,335 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "args": [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  "--user-data-dir=/var/folders/sw/58kq1_l51_91cltcypr_d_nm0000gn/T/s7-chrome-R7RSjP",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "about:blank"
+ ],
+ "t": "2026-12-06T13:58:31.273Z",
+ "rows": [
+  {
+   "trial": 1,
+   "control": true,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565724816,
+   "bGrantLatencyMs": null,
+   "bGrantedWithin3s": false,
+   "bGrantedAfter3s": false,
+   "tBack": 1796565728490,
+   "A": [
+    {
+     "t": 1796565724378,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565724378,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565724379,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565724384,
+     "ev": "held",
+     "n": "x1bc1-t/id1"
+    },
+    {
+     "t": 1796565724385,
+     "ev": "held",
+     "n": "x1bc1-l"
+    },
+    {
+     "t": 1796565724385,
+     "ev": "held",
+     "n": "x1bc1-r/x"
+    },
+    {
+     "t": 1796565724392,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565724510,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565724825,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565724825,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565724827,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565728493,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565728493,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565728493,
+     "ev": "pageshow",
+     "persisted": true
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 3,
+   "aReleased": 0,
+   "bFinal": [
+    {
+     "t": 1796565724405,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565724405,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565724509,
+     "ev": "vis",
+     "v": "hidden"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "control": true,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565730714,
+   "bGrantLatencyMs": null,
+   "bGrantedWithin3s": false,
+   "bGrantedAfter3s": false,
+   "tBack": 1796565734382,
+   "A": [
+    {
+     "t": 1796565730329,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565730329,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565730329,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565730335,
+     "ev": "held",
+     "n": "x1bc2-t/id1"
+    },
+    {
+     "t": 1796565730335,
+     "ev": "held",
+     "n": "x1bc2-l"
+    },
+    {
+     "t": 1796565730335,
+     "ev": "held",
+     "n": "x1bc2-r/x"
+    },
+    {
+     "t": 1796565730396,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565730409,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565730719,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565730719,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565730720,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565734387,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565734387,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565734387,
+     "ev": "pageshow",
+     "persisted": true
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 3,
+   "aReleased": 0,
+   "bFinal": [
+    {
+     "t": 1796565730402,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565730402,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565730408,
+     "ev": "vis",
+     "v": "hidden"
+    }
+   ]
+  },
+  {
+   "trial": 3,
+   "control": true,
+   "bGrantedBeforeNav": false,
+   "tNav": 1796565736639,
+   "bGrantLatencyMs": null,
+   "bGrantedWithin3s": false,
+   "bGrantedAfter3s": false,
+   "tBack": 1796565740331,
+   "A": [
+    {
+     "t": 1796565736204,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565736205,
+     "ev": "requested-all"
+    },
+    {
+     "t": 1796565736205,
+     "ev": "pageshow",
+     "persisted": false
+    },
+    {
+     "t": 1796565736209,
+     "ev": "held",
+     "n": "x1bc3-t/id1"
+    },
+    {
+     "t": 1796565736210,
+     "ev": "held",
+     "n": "x1bc3-l"
+    },
+    {
+     "t": 1796565736210,
+     "ev": "held",
+     "n": "x1bc3-r/x"
+    },
+    {
+     "t": 1796565736215,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565736334,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565736643,
+     "ev": "pagehide",
+     "persisted": true
+    },
+    {
+     "t": 1796565736643,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565736644,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565740337,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565740337,
+     "ev": "vis",
+     "v": "visible"
+    },
+    {
+     "t": 1796565740337,
+     "ev": "pageshow",
+     "persisted": true
+    }
+   ],
+   "pageshows": [
+    false,
+    true
+   ],
+   "persisted": true,
+   "pagehide": [
+    true
+   ],
+   "loads": 1,
+   "notRestoredReasons": "null",
+   "aHeldAfterBack": 3,
+   "aReleased": 0,
+   "bFinal": [
+    {
+     "t": 1796565736231,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565736231,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565736334,
+     "ev": "vis",
+     "v": "hidden"
+    }
+   ]
+  }
+ ]
+}

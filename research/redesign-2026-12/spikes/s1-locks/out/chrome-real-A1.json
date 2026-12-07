@@ -1,0 +1,26 @@
+{
+ "id": "A1",
+ "project": "chrome-real",
+ "browserVersion": "158.0.8127.108",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "raw": {
+   "held": [
+    {
+     "name": "x",
+     "mode": "exclusive",
+     "clientId": "3EC90F9D"
+    }
+   ],
+   "pending": [
+    {
+     "name": "x",
+     "mode": "exclusive",
+     "clientId": "24E96DB1"
+    }
+   ]
+  },
+  "heldClientIdsDistinct": true,
+  "ok": true
+ }
+}

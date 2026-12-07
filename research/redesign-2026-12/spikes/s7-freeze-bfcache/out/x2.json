@@ -1,0 +1,5214 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "args": [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  "--user-data-dir=/var/folders/sw/58kq1_l51_91cltcypr_d_nm0000gn/T/s7-chrome-R7RSjP",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "about:blank"
+ ],
+ "t": "2026-12-06T13:58:31.273Z",
+ "rows": [
+  {
+   "trial": 1,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565742970,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "0CD9FA561F04C28C07B7E3DB843B5CD9"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "4F52D3FC026BF85284CEFAF02FA6DCC9"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "7C59052DA1A4DD3A931E10B606556447"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "0CD9FA561F04C28C07B7E3DB843B5CD9"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4F52D3FC026BF85284CEFAF02FA6DCC9"
+     }
+    ]
+   },
+   "tFreeze": 1796565743271,
+   "tClose": 1796565744276,
+   "tCloseDone": 1796565744276,
+   "cGrantMs": 3,
+   "snapDuring": {
+    "t": 1796565744634,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "0CD9FA561F04C28C07B7E3DB843B5CD9"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "4F52D3FC026BF85284CEFAF02FA6DCC9"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "0CD9FA561F04C28C07B7E3DB843B5CD9"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565744635,
+   "tNudgeEnd": 1796565744855,
+   "tResume": 1796565748273,
+   "A": [
+    {
+     "t": 1796565742215,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565742216,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565742222,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565742330,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565743274,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565744636,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565744635
+    },
+    {
+     "t": 1796565744658,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565744657
+    },
+    {
+     "t": 1796565744680,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565744680
+    },
+    {
+     "t": 1796565744701,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565744701
+    },
+    {
+     "t": 1796565744723,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565744723
+    },
+    {
+     "t": 1796565744745,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565744745
+    },
+    {
+     "t": 1796565744767,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565744767
+    },
+    {
+     "t": 1796565744789,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565744789
+    },
+    {
+     "t": 1796565744811,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565744811
+    },
+    {
+     "t": 1796565744834,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565744833
+    },
+    {
+     "t": 1796565748273,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565748273,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565744279,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565744636,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565744635
+    },
+    {
+     "t": 1796565744658,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565744657
+    },
+    {
+     "t": 1796565744680,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565744680
+    },
+    {
+     "t": 1796565744701,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565744701
+    },
+    {
+     "t": 1796565744723,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565744723
+    },
+    {
+     "t": 1796565744745,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565744745
+    },
+    {
+     "t": 1796565744767,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565744767
+    },
+    {
+     "t": 1796565744789,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565744789
+    },
+    {
+     "t": 1796565744811,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565744811
+    },
+    {
+     "t": 1796565744834,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565744833
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 4999,
+   "precondition": false,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3997,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3637,
+    -3615,
+    -3593,
+    -3572,
+    -3550,
+    -3528,
+    -3506,
+    -3484,
+    -3462,
+    -3439
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 2,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565750385,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "289F4B5E857CD4E12DF714CFBEAD106C"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "ACA9679CB589AEBD6244BDE682F26BC9"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "E57F57161259853B14497E8D615E66AC"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "289F4B5E857CD4E12DF714CFBEAD106C"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "ACA9679CB589AEBD6244BDE682F26BC9"
+     }
+    ]
+   },
+   "tFreeze": 1796565750687,
+   "tClose": 1796565751691,
+   "tCloseDone": 1796565751692,
+   "cGrantMs": 5,
+   "snapDuring": {
+    "t": 1796565752049,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "289F4B5E857CD4E12DF714CFBEAD106C"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "ACA9679CB589AEBD6244BDE682F26BC9"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "289F4B5E857CD4E12DF714CFBEAD106C"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565752050,
+   "tNudgeEnd": 1796565752267,
+   "tResume": 1796565755689,
+   "A": [
+    {
+     "t": 1796565749725,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565749726,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565749731,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565749737,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565750688,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565752050,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565752050
+    },
+    {
+     "t": 1796565752071,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565752071
+    },
+    {
+     "t": 1796565752093,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565752093
+    },
+    {
+     "t": 1796565752115,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565752115
+    },
+    {
+     "t": 1796565752137,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565752137
+    },
+    {
+     "t": 1796565752159,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565752159
+    },
+    {
+     "t": 1796565752179,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565752179
+    },
+    {
+     "t": 1796565752201,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565752200
+    },
+    {
+     "t": 1796565752223,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565752222
+    },
+    {
+     "t": 1796565752245,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565752244
+    },
+    {
+     "t": 1796565755689,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565755690,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565751696,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565752050,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565752050
+    },
+    {
+     "t": 1796565752071,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565752071
+    },
+    {
+     "t": 1796565752093,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565752093
+    },
+    {
+     "t": 1796565752115,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565752115
+    },
+    {
+     "t": 1796565752137,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565752137
+    },
+    {
+     "t": 1796565752159,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565752159
+    },
+    {
+     "t": 1796565752179,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565752179
+    },
+    {
+     "t": 1796565752201,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565752200
+    },
+    {
+     "t": 1796565752223,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565752222
+    },
+    {
+     "t": 1796565752245,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565752244
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5001,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 1,
+   "aWatchGrantAfterCloseMs": 3999,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3639,
+    -3618,
+    -3596,
+    -3574,
+    -3552,
+    -3530,
+    -3510,
+    -3488,
+    -3466,
+    -3444
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 3,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565758815,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "447810195B486ADC8AFD8EBCCCBD147F"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "240D7E758218C0AA99DE3EB67BEEC635"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "44DAFD29C94BC87AA4F57F35FDF1B273"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "447810195B486ADC8AFD8EBCCCBD147F"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "240D7E758218C0AA99DE3EB67BEEC635"
+     }
+    ]
+   },
+   "tFreeze": 1796565759117,
+   "tClose": 1796565760121,
+   "tCloseDone": 1796565760125,
+   "cGrantMs": 8,
+   "snapDuring": {
+    "t": 1796565760486,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "447810195B486ADC8AFD8EBCCCBD147F"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "240D7E758218C0AA99DE3EB67BEEC635"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "447810195B486ADC8AFD8EBCCCBD147F"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565760486,
+   "tNudgeEnd": 1796565760704,
+   "tResume": 1796565764119,
+   "A": [
+    {
+     "t": 1796565758153,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565758153,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565758164,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565758172,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565759118,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565760487,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565760487
+    },
+    {
+     "t": 1796565760509,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565760509
+    },
+    {
+     "t": 1796565760532,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565760531
+    },
+    {
+     "t": 1796565760553,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565760553
+    },
+    {
+     "t": 1796565760575,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565760575
+    },
+    {
+     "t": 1796565760597,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565760597
+    },
+    {
+     "t": 1796565760619,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565760619
+    },
+    {
+     "t": 1796565760641,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565760641
+    },
+    {
+     "t": 1796565760663,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565760663
+    },
+    {
+     "t": 1796565760684,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565760684
+    },
+    {
+     "t": 1796565764120,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565764120,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565760129,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565760487,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565760487
+    },
+    {
+     "t": 1796565760509,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565760509
+    },
+    {
+     "t": 1796565760532,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565760531
+    },
+    {
+     "t": 1796565760553,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565760553
+    },
+    {
+     "t": 1796565760575,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565760575
+    },
+    {
+     "t": 1796565760597,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565760597
+    },
+    {
+     "t": 1796565760619,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565760619
+    },
+    {
+     "t": 1796565760641,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565760641
+    },
+    {
+     "t": 1796565760663,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565760663
+    },
+    {
+     "t": 1796565760684,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565760684
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5002,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3999,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3633,
+    -3611,
+    -3588,
+    -3567,
+    -3545,
+    -3523,
+    -3501,
+    -3479,
+    -3457,
+    -3436
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 4,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565766218,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "554BAA952B2E091A584D8FF17A6182DC"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "6182A50E327F6686EE8A9CD2F7CEC394"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "96DC2EEAEE74B3D1FC3B72A65AD9E359"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "554BAA952B2E091A584D8FF17A6182DC"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "6182A50E327F6686EE8A9CD2F7CEC394"
+     }
+    ]
+   },
+   "tFreeze": 1796565766520,
+   "tClose": 1796565767523,
+   "tCloseDone": 1796565767524,
+   "cGrantMs": 3,
+   "snapDuring": {
+    "t": 1796565767881,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "554BAA952B2E091A584D8FF17A6182DC"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "6182A50E327F6686EE8A9CD2F7CEC394"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "554BAA952B2E091A584D8FF17A6182DC"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565767881,
+   "tNudgeEnd": 1796565768102,
+   "tResume": 1796565771522,
+   "A": [
+    {
+     "t": 1796565765473,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565765473,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565765478,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565765586,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565766521,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565767882,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565767882
+    },
+    {
+     "t": 1796565767904,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565767904
+    },
+    {
+     "t": 1796565767926,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565767926
+    },
+    {
+     "t": 1796565767948,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565767948
+    },
+    {
+     "t": 1796565767970,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565767970
+    },
+    {
+     "t": 1796565767992,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565767992
+    },
+    {
+     "t": 1796565768014,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565768014
+    },
+    {
+     "t": 1796565768036,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565768036
+    },
+    {
+     "t": 1796565768058,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565768058
+    },
+    {
+     "t": 1796565768080,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565768080
+    },
+    {
+     "t": 1796565771522,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565771522,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565767526,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565767882,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565767882
+    },
+    {
+     "t": 1796565767904,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565767904
+    },
+    {
+     "t": 1796565767926,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565767926
+    },
+    {
+     "t": 1796565767948,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565767948
+    },
+    {
+     "t": 1796565767970,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565767970
+    },
+    {
+     "t": 1796565767992,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565767992
+    },
+    {
+     "t": 1796565768014,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565768014
+    },
+    {
+     "t": 1796565768036,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565768036
+    },
+    {
+     "t": 1796565768058,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565768058
+    },
+    {
+     "t": 1796565768080,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565768080
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5001,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3999,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3640,
+    -3618,
+    -3596,
+    -3574,
+    -3552,
+    -3530,
+    -3508,
+    -3486,
+    -3464,
+    -3442
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 5,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565773573,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "4F5C5C9CFFF9E2E35F1B7E1E3C4EBDEA"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "6FE46EBF1347156682C2946130CE2018"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "2FA7741B83563D007B868CB6A84DA13B"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4F5C5C9CFFF9E2E35F1B7E1E3C4EBDEA"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "6FE46EBF1347156682C2946130CE2018"
+     }
+    ]
+   },
+   "tFreeze": 1796565773876,
+   "tClose": 1796565774880,
+   "tCloseDone": 1796565774881,
+   "cGrantMs": 5,
+   "snapDuring": {
+    "t": 1796565775241,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "4F5C5C9CFFF9E2E35F1B7E1E3C4EBDEA"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "6FE46EBF1347156682C2946130CE2018"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4F5C5C9CFFF9E2E35F1B7E1E3C4EBDEA"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565775242,
+   "tNudgeEnd": 1796565775462,
+   "tResume": 1796565778878,
+   "A": [
+    {
+     "t": 1796565772916,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565772916,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565772926,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565772929,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565773877,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565775243,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565775243
+    },
+    {
+     "t": 1796565775265,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565775264
+    },
+    {
+     "t": 1796565775287,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565775286
+    },
+    {
+     "t": 1796565775309,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565775309
+    },
+    {
+     "t": 1796565775331,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565775331
+    },
+    {
+     "t": 1796565775353,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565775353
+    },
+    {
+     "t": 1796565775375,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565775375
+    },
+    {
+     "t": 1796565775396,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565775395
+    },
+    {
+     "t": 1796565775418,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565775418
+    },
+    {
+     "t": 1796565775440,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565775440
+    },
+    {
+     "t": 1796565778878,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565778878,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565774885,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565775243,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565775243
+    },
+    {
+     "t": 1796565775265,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565775264
+    },
+    {
+     "t": 1796565775287,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565775286
+    },
+    {
+     "t": 1796565775309,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565775309
+    },
+    {
+     "t": 1796565775331,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565775331
+    },
+    {
+     "t": 1796565775353,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565775353
+    },
+    {
+     "t": 1796565775375,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565775375
+    },
+    {
+     "t": 1796565775396,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565775395
+    },
+    {
+     "t": 1796565775418,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565775418
+    },
+    {
+     "t": 1796565775440,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565775440
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5001,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3998,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3635,
+    -3613,
+    -3591,
+    -3569,
+    -3547,
+    -3525,
+    -3503,
+    -3482,
+    -3460,
+    -3438
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 6,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565780946,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "F055189519F239D59356E1F38930D929"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "9744923A8EDF6A31A62022528EDE3F0D"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "CA54437584573B1024E543FD418766F6"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "F055189519F239D59356E1F38930D929"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "9744923A8EDF6A31A62022528EDE3F0D"
+     }
+    ]
+   },
+   "tFreeze": 1796565781248,
+   "tClose": 1796565782252,
+   "tCloseDone": 1796565782253,
+   "cGrantMs": 6,
+   "snapDuring": {
+    "t": 1796565782614,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "F055189519F239D59356E1F38930D929"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "9744923A8EDF6A31A62022528EDE3F0D"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "F055189519F239D59356E1F38930D929"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565782615,
+   "tNudgeEnd": 1796565782834,
+   "tResume": 1796565786251,
+   "A": [
+    {
+     "t": 1796565780287,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565780288,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565780298,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565780299,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565781250,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565782616,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565782615
+    },
+    {
+     "t": 1796565782638,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565782638
+    },
+    {
+     "t": 1796565782660,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565782660
+    },
+    {
+     "t": 1796565782682,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565782682
+    },
+    {
+     "t": 1796565782704,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565782704
+    },
+    {
+     "t": 1796565782726,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565782726
+    },
+    {
+     "t": 1796565782747,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565782746
+    },
+    {
+     "t": 1796565782769,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565782769
+    },
+    {
+     "t": 1796565782791,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565782791
+    },
+    {
+     "t": 1796565782812,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565782812
+    },
+    {
+     "t": 1796565786251,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565786251,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565782258,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565782616,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565782615
+    },
+    {
+     "t": 1796565782638,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565782638
+    },
+    {
+     "t": 1796565782660,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565782660
+    },
+    {
+     "t": 1796565782682,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565782682
+    },
+    {
+     "t": 1796565782705,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565782704
+    },
+    {
+     "t": 1796565782726,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565782726
+    },
+    {
+     "t": 1796565782747,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565782746
+    },
+    {
+     "t": 1796565782769,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565782769
+    },
+    {
+     "t": 1796565782791,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565782791
+    },
+    {
+     "t": 1796565782812,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565782812
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5001,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3999,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3635,
+    -3613,
+    -3591,
+    -3569,
+    -3547,
+    -3525,
+    -3504,
+    -3482,
+    -3460,
+    -3439
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 7,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565788374,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "E2CB19D143272D504907E9C514C20C67"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "7B11FD300656864983615819AF7364A7"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "2D12A7E74D47802B6BABA5224FA5F220"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "E2CB19D143272D504907E9C514C20C67"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "7B11FD300656864983615819AF7364A7"
+     }
+    ]
+   },
+   "tFreeze": 1796565788675,
+   "tClose": 1796565789679,
+   "tCloseDone": 1796565789680,
+   "cGrantMs": 7,
+   "snapDuring": {
+    "t": 1796565790042,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "E2CB19D143272D504907E9C514C20C67"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "7B11FD300656864983615819AF7364A7"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "E2CB19D143272D504907E9C514C20C67"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565790043,
+   "tNudgeEnd": 1796565790263,
+   "tResume": 1796565793677,
+   "A": [
+    {
+     "t": 1796565787616,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565787616,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565787621,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565787731,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565788677,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565790045,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565790044
+    },
+    {
+     "t": 1796565790067,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565790067
+    },
+    {
+     "t": 1796565790089,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565790089
+    },
+    {
+     "t": 1796565790111,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565790111
+    },
+    {
+     "t": 1796565790133,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565790133
+    },
+    {
+     "t": 1796565790155,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565790155
+    },
+    {
+     "t": 1796565790175,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565790175
+    },
+    {
+     "t": 1796565790197,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565790197
+    },
+    {
+     "t": 1796565790219,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565790219
+    },
+    {
+     "t": 1796565790242,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565790241
+    },
+    {
+     "t": 1796565793677,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565793677,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565789686,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565790045,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565790044
+    },
+    {
+     "t": 1796565790067,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565790067
+    },
+    {
+     "t": 1796565790089,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565790089
+    },
+    {
+     "t": 1796565790111,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565790111
+    },
+    {
+     "t": 1796565790133,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565790133
+    },
+    {
+     "t": 1796565790155,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565790155
+    },
+    {
+     "t": 1796565790175,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565790175
+    },
+    {
+     "t": 1796565790197,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565790197
+    },
+    {
+     "t": 1796565790219,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565790219
+    },
+    {
+     "t": 1796565790242,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565790241
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5000,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3998,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3632,
+    -3610,
+    -3588,
+    -3566,
+    -3544,
+    -3522,
+    -3502,
+    -3480,
+    -3458,
+    -3435
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 8,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565795804,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "4F5880E760FDC57DD5150EBD8132969B"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A8F92094BC4D7CFDA52B6FCA9D3BAD55"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "52C41CC0A3EDB28F5905C475AFD896DE"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4F5880E760FDC57DD5150EBD8132969B"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "A8F92094BC4D7CFDA52B6FCA9D3BAD55"
+     }
+    ]
+   },
+   "tFreeze": 1796565796107,
+   "tClose": 1796565797110,
+   "tCloseDone": 1796565797110,
+   "cGrantMs": 3,
+   "snapDuring": {
+    "t": 1796565797469,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "4F5880E760FDC57DD5150EBD8132969B"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A8F92094BC4D7CFDA52B6FCA9D3BAD55"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4F5880E760FDC57DD5150EBD8132969B"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565797470,
+   "tNudgeEnd": 1796565797689,
+   "tResume": 1796565801109,
+   "A": [
+    {
+     "t": 1796565795050,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565795050,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565795055,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565795165,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565796107,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565797471,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565797470
+    },
+    {
+     "t": 1796565797493,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565797493
+    },
+    {
+     "t": 1796565797515,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565797515
+    },
+    {
+     "t": 1796565797537,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565797537
+    },
+    {
+     "t": 1796565797558,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565797557
+    },
+    {
+     "t": 1796565797580,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565797580
+    },
+    {
+     "t": 1796565797602,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565797602
+    },
+    {
+     "t": 1796565797624,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565797624
+    },
+    {
+     "t": 1796565797646,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565797646
+    },
+    {
+     "t": 1796565797667,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565797667
+    },
+    {
+     "t": 1796565801110,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565801111,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565797113,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565797471,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565797470
+    },
+    {
+     "t": 1796565797493,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565797493
+    },
+    {
+     "t": 1796565797515,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565797515
+    },
+    {
+     "t": 1796565797537,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565797537
+    },
+    {
+     "t": 1796565797558,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565797557
+    },
+    {
+     "t": 1796565797580,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565797580
+    },
+    {
+     "t": 1796565797602,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565797602
+    },
+    {
+     "t": 1796565797624,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565797624
+    },
+    {
+     "t": 1796565797646,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565797646
+    },
+    {
+     "t": 1796565797667,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565797667
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5003,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 1,
+   "aWatchGrantAfterCloseMs": 4001,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3639,
+    -3617,
+    -3595,
+    -3573,
+    -3552,
+    -3530,
+    -3508,
+    -3486,
+    -3464,
+    -3443
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 9,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565803243,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "BBA58A29BCBD4A044C2E08029DBF4755"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "601E5DF6196E1FC5B8CD699C94ACAE6B"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "DE87E7E3B0D045DF6711EF8333E97C56"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "BBA58A29BCBD4A044C2E08029DBF4755"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "601E5DF6196E1FC5B8CD699C94ACAE6B"
+     }
+    ]
+   },
+   "tFreeze": 1796565803546,
+   "tClose": 1796565804549,
+   "tCloseDone": 1796565804550,
+   "cGrantMs": 8,
+   "snapDuring": {
+    "t": 1796565804913,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "BBA58A29BCBD4A044C2E08029DBF4755"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "601E5DF6196E1FC5B8CD699C94ACAE6B"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "BBA58A29BCBD4A044C2E08029DBF4755"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565804914,
+   "tNudgeEnd": 1796565805136,
+   "tResume": 1796565808549,
+   "A": [
+    {
+     "t": 1796565802486,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565802487,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565802492,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565802603,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565803547,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565804915,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565804915
+    },
+    {
+     "t": 1796565804938,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565804937
+    },
+    {
+     "t": 1796565804960,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565804959
+    },
+    {
+     "t": 1796565804982,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565804981
+    },
+    {
+     "t": 1796565805004,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565805004
+    },
+    {
+     "t": 1796565805026,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565805026
+    },
+    {
+     "t": 1796565805048,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565805048
+    },
+    {
+     "t": 1796565805070,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565805070
+    },
+    {
+     "t": 1796565805092,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565805092
+    },
+    {
+     "t": 1796565805114,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565805114
+    },
+    {
+     "t": 1796565808550,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565808550,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565804557,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565804915,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565804915
+    },
+    {
+     "t": 1796565804938,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565804937
+    },
+    {
+     "t": 1796565804960,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565804959
+    },
+    {
+     "t": 1796565804982,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565804981
+    },
+    {
+     "t": 1796565805004,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565805004
+    },
+    {
+     "t": 1796565805026,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565805026
+    },
+    {
+     "t": 1796565805048,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565805048
+    },
+    {
+     "t": 1796565805070,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565805070
+    },
+    {
+     "t": 1796565805092,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565805092
+    },
+    {
+     "t": 1796565805114,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565805114
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5003,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 4001,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3635,
+    -3612,
+    -3590,
+    -3568,
+    -3546,
+    -3524,
+    -3502,
+    -3480,
+    -3458,
+    -3436
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 10,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565810678,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "D83AA14530936F594A5D65FFE3C4F3E5"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "788F82C1A8C310B87D060EE05032DAFE"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "C45A15E84F1A54E936310F16F28C9821"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "D83AA14530936F594A5D65FFE3C4F3E5"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "788F82C1A8C310B87D060EE05032DAFE"
+     }
+    ]
+   },
+   "tFreeze": 1796565810980,
+   "tClose": 1796565811982,
+   "tCloseDone": 1796565811983,
+   "cGrantMs": 3,
+   "snapDuring": {
+    "t": 1796565812341,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "D83AA14530936F594A5D65FFE3C4F3E5"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "788F82C1A8C310B87D060EE05032DAFE"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "D83AA14530936F594A5D65FFE3C4F3E5"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565812342,
+   "tNudgeEnd": 1796565812561,
+   "tResume": 1796565815981,
+   "A": [
+    {
+     "t": 1796565809921,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565809921,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565809926,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565810035,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565810983,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565812343,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565812343
+    },
+    {
+     "t": 1796565812365,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565812365
+    },
+    {
+     "t": 1796565812388,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565812387
+    },
+    {
+     "t": 1796565812410,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565812409
+    },
+    {
+     "t": 1796565812430,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565812430
+    },
+    {
+     "t": 1796565812452,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565812452
+    },
+    {
+     "t": 1796565812474,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565812474
+    },
+    {
+     "t": 1796565812496,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565812496
+    },
+    {
+     "t": 1796565812517,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565812516
+    },
+    {
+     "t": 1796565812539,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565812539
+    },
+    {
+     "t": 1796565815982,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565815982,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565811985,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565812343,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565812343
+    },
+    {
+     "t": 1796565812365,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565812365
+    },
+    {
+     "t": 1796565812388,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565812387
+    },
+    {
+     "t": 1796565812410,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565812409
+    },
+    {
+     "t": 1796565812430,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565812430
+    },
+    {
+     "t": 1796565812452,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565812452
+    },
+    {
+     "t": 1796565812474,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565812474
+    },
+    {
+     "t": 1796565812496,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565812496
+    },
+    {
+     "t": 1796565812517,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565812516
+    },
+    {
+     "t": 1796565812539,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565812539
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 4999,
+   "precondition": false,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 4000,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3639,
+    -3617,
+    -3594,
+    -3572,
+    -3552,
+    -3530,
+    -3508,
+    -3486,
+    -3465,
+    -3443
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 11,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565818102,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "75745D7CF8B1E79C83FC7A7D1BC0898A"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A2775634E3577B6D09950CCCC6EDEFFF"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "D15871DD9B0FB7D69C47827087BDF7B5"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "75745D7CF8B1E79C83FC7A7D1BC0898A"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "A2775634E3577B6D09950CCCC6EDEFFF"
+     }
+    ]
+   },
+   "tFreeze": 1796565818403,
+   "tClose": 1796565819406,
+   "tCloseDone": 1796565819407,
+   "cGrantMs": 3,
+   "snapDuring": {
+    "t": 1796565819765,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "75745D7CF8B1E79C83FC7A7D1BC0898A"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A2775634E3577B6D09950CCCC6EDEFFF"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "75745D7CF8B1E79C83FC7A7D1BC0898A"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565819765,
+   "tNudgeEnd": 1796565819983,
+   "tResume": 1796565823406,
+   "A": [
+    {
+     "t": 1796565817347,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565817347,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565817354,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565817462,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565818405,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565819766,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565819766
+    },
+    {
+     "t": 1796565819788,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565819788
+    },
+    {
+     "t": 1796565819810,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565819810
+    },
+    {
+     "t": 1796565819832,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565819832
+    },
+    {
+     "t": 1796565819855,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565819854
+    },
+    {
+     "t": 1796565819876,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565819876
+    },
+    {
+     "t": 1796565819897,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565819897
+    },
+    {
+     "t": 1796565819918,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565819917
+    },
+    {
+     "t": 1796565819939,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565819939
+    },
+    {
+     "t": 1796565819961,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565819961
+    },
+    {
+     "t": 1796565823407,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565823407,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565819409,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565819766,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565819766
+    },
+    {
+     "t": 1796565819788,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565819788
+    },
+    {
+     "t": 1796565819810,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565819810
+    },
+    {
+     "t": 1796565819832,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565819832
+    },
+    {
+     "t": 1796565819855,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565819854
+    },
+    {
+     "t": 1796565819876,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565819876
+    },
+    {
+     "t": 1796565819897,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565819897
+    },
+    {
+     "t": 1796565819918,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565819917
+    },
+    {
+     "t": 1796565819939,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565819939
+    },
+    {
+     "t": 1796565819961,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565819961
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5002,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 4001,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3641,
+    -3619,
+    -3597,
+    -3575,
+    -3552,
+    -3531,
+    -3510,
+    -3489,
+    -3468,
+    -3446
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 12,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565825531,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "ACF21BD36C21A598966296C947B04615"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A16ECEBA2E6D22342BEE01B9C6D734D4"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "1DA1F34009D0226902DA0113997DAF0A"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "ACF21BD36C21A598966296C947B04615"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "A16ECEBA2E6D22342BEE01B9C6D734D4"
+     }
+    ]
+   },
+   "tFreeze": 1796565825833,
+   "tClose": 1796565826837,
+   "tCloseDone": 1796565826839,
+   "cGrantMs": 10,
+   "snapDuring": {
+    "t": 1796565827202,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "ACF21BD36C21A598966296C947B04615"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A16ECEBA2E6D22342BEE01B9C6D734D4"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "ACF21BD36C21A598966296C947B04615"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565827203,
+   "tNudgeEnd": 1796565827423,
+   "tResume": 1796565830835,
+   "A": [
+    {
+     "t": 1796565824871,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565824871,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565824877,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565824883,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565825835,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565827204,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565827203
+    },
+    {
+     "t": 1796565827226,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565827225
+    },
+    {
+     "t": 1796565827248,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565827248
+    },
+    {
+     "t": 1796565827270,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565827270
+    },
+    {
+     "t": 1796565827292,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565827292
+    },
+    {
+     "t": 1796565827314,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565827314
+    },
+    {
+     "t": 1796565827335,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565827335
+    },
+    {
+     "t": 1796565827357,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565827357
+    },
+    {
+     "t": 1796565827380,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565827379
+    },
+    {
+     "t": 1796565827401,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565827401
+    },
+    {
+     "t": 1796565830835,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565830835,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565826847,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565827204,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565827203
+    },
+    {
+     "t": 1796565827226,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565827225
+    },
+    {
+     "t": 1796565827248,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565827248
+    },
+    {
+     "t": 1796565827270,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565827270
+    },
+    {
+     "t": 1796565827292,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565827292
+    },
+    {
+     "t": 1796565827314,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565827314
+    },
+    {
+     "t": 1796565827335,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565827335
+    },
+    {
+     "t": 1796565827357,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565827357
+    },
+    {
+     "t": 1796565827380,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565827379
+    },
+    {
+     "t": 1796565827401,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565827401
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5000,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3998,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3631,
+    -3609,
+    -3587,
+    -3565,
+    -3543,
+    -3521,
+    -3500,
+    -3478,
+    -3455,
+    -3434
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 13,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565832950,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "4919DEF1254082D985E6C9574B335A52"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "612597882CD7C84BF1F5EE64A81D80D8"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "AF6C2ACD30A92791EF78824EC55E0A3D"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4919DEF1254082D985E6C9574B335A52"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "612597882CD7C84BF1F5EE64A81D80D8"
+     }
+    ]
+   },
+   "tFreeze": 1796565833250,
+   "tClose": 1796565834253,
+   "tCloseDone": 1796565834254,
+   "cGrantMs": 8,
+   "snapDuring": {
+    "t": 1796565834618,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "4919DEF1254082D985E6C9574B335A52"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "612597882CD7C84BF1F5EE64A81D80D8"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "4919DEF1254082D985E6C9574B335A52"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565834619,
+   "tNudgeEnd": 1796565834839,
+   "tResume": 1796565838253,
+   "A": [
+    {
+     "t": 1796565832195,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565832195,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565832199,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565832309,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565833252,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565834621,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565834620
+    },
+    {
+     "t": 1796565834643,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565834642
+    },
+    {
+     "t": 1796565834665,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565834665
+    },
+    {
+     "t": 1796565834687,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565834687
+    },
+    {
+     "t": 1796565834707,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565834707
+    },
+    {
+     "t": 1796565834730,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565834729
+    },
+    {
+     "t": 1796565834752,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565834751
+    },
+    {
+     "t": 1796565834775,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565834774
+    },
+    {
+     "t": 1796565834796,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565834795
+    },
+    {
+     "t": 1796565834818,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565834817
+    },
+    {
+     "t": 1796565838254,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565838254,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565834261,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565834621,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565834620
+    },
+    {
+     "t": 1796565834643,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565834642
+    },
+    {
+     "t": 1796565834665,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565834665
+    },
+    {
+     "t": 1796565834687,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565834687
+    },
+    {
+     "t": 1796565834707,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565834707
+    },
+    {
+     "t": 1796565834730,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565834729
+    },
+    {
+     "t": 1796565834752,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565834751
+    },
+    {
+     "t": 1796565834775,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565834774
+    },
+    {
+     "t": 1796565834796,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565834795
+    },
+    {
+     "t": 1796565834818,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565834817
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5002,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 4001,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3633,
+    -3611,
+    -3589,
+    -3567,
+    -3547,
+    -3524,
+    -3502,
+    -3479,
+    -3458,
+    -3436
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 14,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565840333,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "33410E035146DFC292FF0BFBE4895E04"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "7495DEC59592690E000AE22991A3D792"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "B41835CF4C295E30E680EFF6E13CA477"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "33410E035146DFC292FF0BFBE4895E04"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "7495DEC59592690E000AE22991A3D792"
+     }
+    ]
+   },
+   "tFreeze": 1796565840636,
+   "tClose": 1796565841639,
+   "tCloseDone": 1796565841639,
+   "cGrantMs": 2,
+   "snapDuring": {
+    "t": 1796565841997,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "33410E035146DFC292FF0BFBE4895E04"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "7495DEC59592690E000AE22991A3D792"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "33410E035146DFC292FF0BFBE4895E04"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565841998,
+   "tNudgeEnd": 1796565842218,
+   "tResume": 1796565845638,
+   "A": [
+    {
+     "t": 1796565839668,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565839669,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565839674,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565839679,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565840637,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565841999,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565841999
+    },
+    {
+     "t": 1796565842021,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565842021
+    },
+    {
+     "t": 1796565842042,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565842041
+    },
+    {
+     "t": 1796565842064,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565842064
+    },
+    {
+     "t": 1796565842086,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565842086
+    },
+    {
+     "t": 1796565842108,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565842108
+    },
+    {
+     "t": 1796565842130,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565842130
+    },
+    {
+     "t": 1796565842153,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565842152
+    },
+    {
+     "t": 1796565842174,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565842173
+    },
+    {
+     "t": 1796565842196,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565842196
+    },
+    {
+     "t": 1796565845639,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565845640,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565841641,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565841999,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565841999
+    },
+    {
+     "t": 1796565842021,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565842021
+    },
+    {
+     "t": 1796565842042,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565842041
+    },
+    {
+     "t": 1796565842064,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565842064
+    },
+    {
+     "t": 1796565842086,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565842086
+    },
+    {
+     "t": 1796565842108,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565842108
+    },
+    {
+     "t": 1796565842130,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565842130
+    },
+    {
+     "t": 1796565842153,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565842152
+    },
+    {
+     "t": 1796565842174,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565842173
+    },
+    {
+     "t": 1796565842196,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565842196
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5002,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 1,
+   "aWatchGrantAfterCloseMs": 4001,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3640,
+    -3618,
+    -3597,
+    -3575,
+    -3553,
+    -3531,
+    -3509,
+    -3486,
+    -3465,
+    -3443
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 15,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565847693,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "6729A563A3B85670B52193D1076E02B5"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "B66B8BA3F2D7CF2450C6A578A79C2340"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "DBBFE98559BB96900385CD9E4DF10880"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "6729A563A3B85670B52193D1076E02B5"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "B66B8BA3F2D7CF2450C6A578A79C2340"
+     }
+    ]
+   },
+   "tFreeze": 1796565847995,
+   "tClose": 1796565848998,
+   "tCloseDone": 1796565848998,
+   "cGrantMs": 2,
+   "snapDuring": {
+    "t": 1796565849356,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "6729A563A3B85670B52193D1076E02B5"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "B66B8BA3F2D7CF2450C6A578A79C2340"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "6729A563A3B85670B52193D1076E02B5"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565849357,
+   "tNudgeEnd": 1796565849579,
+   "tResume": 1796565852997,
+   "A": [
+    {
+     "t": 1796565847001,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565847002,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565847007,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565847108,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565847997,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565849358,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565849358
+    },
+    {
+     "t": 1796565849380,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565849380
+    },
+    {
+     "t": 1796565849402,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565849402
+    },
+    {
+     "t": 1796565849424,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565849424
+    },
+    {
+     "t": 1796565849447,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565849446
+    },
+    {
+     "t": 1796565849469,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565849468
+    },
+    {
+     "t": 1796565849491,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565849491
+    },
+    {
+     "t": 1796565849513,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565849513
+    },
+    {
+     "t": 1796565849535,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565849535
+    },
+    {
+     "t": 1796565849557,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565849557
+    },
+    {
+     "t": 1796565852997,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565852998,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565849000,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565849358,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565849358
+    },
+    {
+     "t": 1796565849380,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565849380
+    },
+    {
+     "t": 1796565849402,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565849402
+    },
+    {
+     "t": 1796565849424,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565849424
+    },
+    {
+     "t": 1796565849447,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565849446
+    },
+    {
+     "t": 1796565849469,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565849468
+    },
+    {
+     "t": 1796565849491,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565849491
+    },
+    {
+     "t": 1796565849513,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565849513
+    },
+    {
+     "t": 1796565849535,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565849535
+    },
+    {
+     "t": 1796565849557,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565849557
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5000,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 1,
+   "aWatchGrantAfterCloseMs": 4000,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3639,
+    -3617,
+    -3595,
+    -3573,
+    -3550,
+    -3528,
+    -3506,
+    -3484,
+    -3462,
+    -3440
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 16,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565855082,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "5D0A9BFC8391984ACF3FCA13663BB63B"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "05DF11D53587244415FFD856CBCB1EEA"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "67A9786342ECE82D291F373C7E03E6D3"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "5D0A9BFC8391984ACF3FCA13663BB63B"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "05DF11D53587244415FFD856CBCB1EEA"
+     }
+    ]
+   },
+   "tFreeze": 1796565855384,
+   "tClose": 1796565856389,
+   "tCloseDone": 1796565856391,
+   "cGrantMs": 9,
+   "snapDuring": {
+    "t": 1796565856754,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "5D0A9BFC8391984ACF3FCA13663BB63B"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "05DF11D53587244415FFD856CBCB1EEA"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "5D0A9BFC8391984ACF3FCA13663BB63B"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565856755,
+   "tNudgeEnd": 1796565856978,
+   "tResume": 1796565860385,
+   "A": [
+    {
+     "t": 1796565854416,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565854416,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565854421,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565854427,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565855387,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565856757,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565856756
+    },
+    {
+     "t": 1796565856779,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565856779
+    },
+    {
+     "t": 1796565856801,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565856801
+    },
+    {
+     "t": 1796565856824,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565856823
+    },
+    {
+     "t": 1796565856846,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565856845
+    },
+    {
+     "t": 1796565856868,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565856867
+    },
+    {
+     "t": 1796565856890,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565856889
+    },
+    {
+     "t": 1796565856912,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565856911
+    },
+    {
+     "t": 1796565856934,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565856934
+    },
+    {
+     "t": 1796565856956,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565856956
+    },
+    {
+     "t": 1796565860386,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565860386,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565856398,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565856757,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565856756
+    },
+    {
+     "t": 1796565856779,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565856779
+    },
+    {
+     "t": 1796565856801,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565856801
+    },
+    {
+     "t": 1796565856824,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565856823
+    },
+    {
+     "t": 1796565856846,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565856845
+    },
+    {
+     "t": 1796565856868,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565856867
+    },
+    {
+     "t": 1796565856890,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565856889
+    },
+    {
+     "t": 1796565856912,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565856911
+    },
+    {
+     "t": 1796565856934,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565856934
+    },
+    {
+     "t": 1796565856956,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565856956
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 4999,
+   "precondition": false,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3997,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3629,
+    -3607,
+    -3585,
+    -3562,
+    -3540,
+    -3518,
+    -3496,
+    -3474,
+    -3452,
+    -3430
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 17,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565862505,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "8EE0A1E8A9B07319665D62BBCC3ACCA0"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "068E482B2889C73ADC6FBB1FDD3571ED"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "BE98EA5B6623EEE0E57F1E89F0AC91F5"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "8EE0A1E8A9B07319665D62BBCC3ACCA0"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "068E482B2889C73ADC6FBB1FDD3571ED"
+     }
+    ]
+   },
+   "tFreeze": 1796565862808,
+   "tClose": 1796565863810,
+   "tCloseDone": 1796565863811,
+   "cGrantMs": 8,
+   "snapDuring": {
+    "t": 1796565864174,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "8EE0A1E8A9B07319665D62BBCC3ACCA0"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "068E482B2889C73ADC6FBB1FDD3571ED"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "8EE0A1E8A9B07319665D62BBCC3ACCA0"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565864174,
+   "tNudgeEnd": 1796565864394,
+   "tResume": 1796565867810,
+   "A": [
+    {
+     "t": 1796565861751,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565861751,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565861756,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565861866,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565862810,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565864176,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565864175
+    },
+    {
+     "t": 1796565864198,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565864197
+    },
+    {
+     "t": 1796565864219,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565864219
+    },
+    {
+     "t": 1796565864241,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565864241
+    },
+    {
+     "t": 1796565864262,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565864261
+    },
+    {
+     "t": 1796565864284,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565864283
+    },
+    {
+     "t": 1796565864306,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565864306
+    },
+    {
+     "t": 1796565864328,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565864328
+    },
+    {
+     "t": 1796565864350,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565864350
+    },
+    {
+     "t": 1796565864372,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565864372
+    },
+    {
+     "t": 1796565867811,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565867812,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565863818,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565864176,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565864175
+    },
+    {
+     "t": 1796565864198,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565864197
+    },
+    {
+     "t": 1796565864219,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565864219
+    },
+    {
+     "t": 1796565864241,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565864241
+    },
+    {
+     "t": 1796565864262,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565864261
+    },
+    {
+     "t": 1796565864284,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565864283
+    },
+    {
+     "t": 1796565864306,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565864306
+    },
+    {
+     "t": 1796565864328,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565864328
+    },
+    {
+     "t": 1796565864350,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565864350
+    },
+    {
+     "t": 1796565864372,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565864372
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5001,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 1,
+   "aWatchGrantAfterCloseMs": 4002,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3635,
+    -3613,
+    -3592,
+    -3570,
+    -3549,
+    -3527,
+    -3505,
+    -3483,
+    -3461,
+    -3439
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 18,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565869917,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "1030F00B4A1CD143FC436E5070BB09C0"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "9DE5E24947A2E232B18201980737682B"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "F0C50C4D3F3D1C8BBC4BEADC669798D8"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "1030F00B4A1CD143FC436E5070BB09C0"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "9DE5E24947A2E232B18201980737682B"
+     }
+    ]
+   },
+   "tFreeze": 1796565870220,
+   "tClose": 1796565871222,
+   "tCloseDone": 1796565871222,
+   "cGrantMs": 4,
+   "snapDuring": {
+    "t": 1796565871579,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "1030F00B4A1CD143FC436E5070BB09C0"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "9DE5E24947A2E232B18201980737682B"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "1030F00B4A1CD143FC436E5070BB09C0"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565871580,
+   "tNudgeEnd": 1796565871799,
+   "tResume": 1796565875222,
+   "A": [
+    {
+     "t": 1796565869171,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565869171,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565869176,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565869285,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565870221,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565871580,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565871580
+    },
+    {
+     "t": 1796565871602,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565871602
+    },
+    {
+     "t": 1796565871624,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565871624
+    },
+    {
+     "t": 1796565871646,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565871646
+    },
+    {
+     "t": 1796565871668,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565871668
+    },
+    {
+     "t": 1796565871690,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565871690
+    },
+    {
+     "t": 1796565871712,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565871712
+    },
+    {
+     "t": 1796565871734,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565871734
+    },
+    {
+     "t": 1796565871756,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565871756
+    },
+    {
+     "t": 1796565871777,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565871777
+    },
+    {
+     "t": 1796565875223,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565875224,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565871226,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565871580,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565871580
+    },
+    {
+     "t": 1796565871602,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565871602
+    },
+    {
+     "t": 1796565871624,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565871624
+    },
+    {
+     "t": 1796565871646,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565871646
+    },
+    {
+     "t": 1796565871668,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565871668
+    },
+    {
+     "t": 1796565871690,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565871690
+    },
+    {
+     "t": 1796565871712,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565871712
+    },
+    {
+     "t": 1796565871734,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565871734
+    },
+    {
+     "t": 1796565871756,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565871756
+    },
+    {
+     "t": 1796565871777,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565871777
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5002,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 1,
+   "aWatchGrantAfterCloseMs": 4002,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3643,
+    -3621,
+    -3599,
+    -3577,
+    -3555,
+    -3533,
+    -3511,
+    -3489,
+    -3467,
+    -3446
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 19,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565877352,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "CB253EF1E86BF67B1FFC50D4017CC1CA"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "5C259A58CC8E62F539C727EFC01C06F7"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "6D398A3AB2525CC56C78B5204BF4516E"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "CB253EF1E86BF67B1FFC50D4017CC1CA"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "5C259A58CC8E62F539C727EFC01C06F7"
+     }
+    ]
+   },
+   "tFreeze": 1796565877653,
+   "tClose": 1796565878657,
+   "tCloseDone": 1796565878658,
+   "cGrantMs": 5,
+   "snapDuring": {
+    "t": 1796565879018,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "CB253EF1E86BF67B1FFC50D4017CC1CA"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "5C259A58CC8E62F539C727EFC01C06F7"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "CB253EF1E86BF67B1FFC50D4017CC1CA"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565879019,
+   "tNudgeEnd": 1796565879241,
+   "tResume": 1796565882656,
+   "A": [
+    {
+     "t": 1796565876596,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565876597,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565876602,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565876709,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565877654,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565879020,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565879020
+    },
+    {
+     "t": 1796565879042,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565879042
+    },
+    {
+     "t": 1796565879064,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565879064
+    },
+    {
+     "t": 1796565879086,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565879086
+    },
+    {
+     "t": 1796565879108,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565879108
+    },
+    {
+     "t": 1796565879131,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565879130
+    },
+    {
+     "t": 1796565879152,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565879152
+    },
+    {
+     "t": 1796565879175,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565879174
+    },
+    {
+     "t": 1796565879197,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565879197
+    },
+    {
+     "t": 1796565879219,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565879219
+    },
+    {
+     "t": 1796565882656,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565882656,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565878662,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565879020,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565879020
+    },
+    {
+     "t": 1796565879042,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565879042
+    },
+    {
+     "t": 1796565879065,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565879064
+    },
+    {
+     "t": 1796565879086,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565879086
+    },
+    {
+     "t": 1796565879109,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565879108
+    },
+    {
+     "t": 1796565879131,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565879130
+    },
+    {
+     "t": 1796565879152,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565879152
+    },
+    {
+     "t": 1796565879175,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565879174
+    },
+    {
+     "t": 1796565879197,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565879197
+    },
+    {
+     "t": 1796565879220,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565879219
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5002,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3999,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3636,
+    -3614,
+    -3592,
+    -3570,
+    -3548,
+    -3525,
+    -3504,
+    -3481,
+    -3459,
+    -3437
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  },
+  {
+   "trial": 20,
+   "vis": {
+    "A": "hidden",
+    "B": "hidden",
+    "C": "hidden"
+   },
+   "snapBefore": {
+    "t": 1796565884783,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "51C98826D294B5DC350580253C071CD5"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A089639850E182A1EFE6CD7D1F20B09B"
+     },
+     {
+      "n": "t/B",
+      "m": "exclusive",
+      "c": "3EB22BCAC166B2DA760102F810FE8EE9"
+     }
+    ],
+    "pending": [
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "51C98826D294B5DC350580253C071CD5"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "A089639850E182A1EFE6CD7D1F20B09B"
+     }
+    ]
+   },
+   "tFreeze": 1796565885086,
+   "tClose": 1796565886091,
+   "tCloseDone": 1796565886092,
+   "cGrantMs": 8,
+   "snapDuring": {
+    "t": 1796565886455,
+    "held": [
+     {
+      "n": "self/A",
+      "m": "exclusive",
+      "c": "51C98826D294B5DC350580253C071CD5"
+     },
+     {
+      "n": "self/C",
+      "m": "exclusive",
+      "c": "A089639850E182A1EFE6CD7D1F20B09B"
+     },
+     {
+      "n": "t/B",
+      "m": "shared",
+      "c": "51C98826D294B5DC350580253C071CD5"
+     }
+    ],
+    "pending": []
+   },
+   "tNudge": 1796565886456,
+   "tNudgeEnd": 1796565886677,
+   "tResume": 1796565890088,
+   "A": [
+    {
+     "t": 1796565884026,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565884026,
+     "ev": "watch-requested"
+    },
+    {
+     "t": 1796565884031,
+     "ev": "self-held"
+    },
+    {
+     "t": 1796565884142,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565885088,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565886457,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565886456
+    },
+    {
+     "t": 1796565886479,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565886478
+    },
+    {
+     "t": 1796565886501,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565886501
+    },
+    {
+     "t": 1796565886523,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565886523
+    },
+    {
+     "t": 1796565886545,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565886545
+    },
+    {
+     "t": 1796565886567,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565886567
+    },
+    {
+     "t": 1796565886589,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565886589
+    },
+    {
+     "t": 1796565886611,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565886611
+    },
+    {
+     "t": 1796565886633,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565886633
+    },
+    {
+     "t": 1796565886655,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565886655
+    },
+    {
+     "t": 1796565890089,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565890089,
+     "ev": "watch-granted"
+    }
+   ],
+   "C": [
+    {
+     "t": 1796565886099,
+     "ev": "watch-granted"
+    },
+    {
+     "t": 1796565886457,
+     "ev": "nudge",
+     "seq": 1,
+     "sent": 1796565886456
+    },
+    {
+     "t": 1796565886479,
+     "ev": "nudge",
+     "seq": 2,
+     "sent": 1796565886478
+    },
+    {
+     "t": 1796565886501,
+     "ev": "nudge",
+     "seq": 3,
+     "sent": 1796565886501
+    },
+    {
+     "t": 1796565886523,
+     "ev": "nudge",
+     "seq": 4,
+     "sent": 1796565886523
+    },
+    {
+     "t": 1796565886545,
+     "ev": "nudge",
+     "seq": 5,
+     "sent": 1796565886545
+    },
+    {
+     "t": 1796565886567,
+     "ev": "nudge",
+     "seq": 6,
+     "sent": 1796565886567
+    },
+    {
+     "t": 1796565886589,
+     "ev": "nudge",
+     "seq": 7,
+     "sent": 1796565886589
+    },
+    {
+     "t": 1796565886611,
+     "ev": "nudge",
+     "seq": 8,
+     "sent": 1796565886611
+    },
+    {
+     "t": 1796565886633,
+     "ev": "nudge",
+     "seq": 9,
+     "sent": 1796565886633
+    },
+    {
+     "t": 1796565886656,
+     "ev": "nudge",
+     "seq": 10,
+     "sent": 1796565886655
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "freezeDurMs": 5001,
+   "precondition": true,
+   "aWatchGrantAfterResumeMs": 0,
+   "aWatchGrantAfterCloseMs": 3998,
+   "aNudgeSeq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "aNudgeAfterResumeMs": [
+    -3632,
+    -3610,
+    -3588,
+    -3566,
+    -3544,
+    -3522,
+    -3500,
+    -3478,
+    -3456,
+    -3434
+   ],
+   "aNudgesBeforeResume": 10,
+   "aInOrder": true,
+   "cNudges": 10
+  }
+ ]
+}

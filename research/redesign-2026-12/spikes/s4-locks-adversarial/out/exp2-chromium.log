@@ -1,0 +1,23 @@
+## exp2 chromium 145.0.7632.6
+{
+ "v0-nudge-before-release": {
+  "runs": 200,
+  "stale": 1,
+  "timeouts": 0,
+  "staleFreeAfterSetTimeout0Polls": [
+   11
+  ]
+ },
+ "v1-nudge-after-resolve-same-task": {
+  "runs": 200,
+  "stale": 0,
+  "timeouts": 0,
+  "staleFreeAfterSetTimeout0Polls": []
+ },
+ "v2-nudge-in-request-then": {
+  "runs": 200,
+  "stale": 0,
+  "timeouts": 0,
+  "staleFreeAfterSetTimeout0Polls": []
+ }
+}

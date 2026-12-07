@@ -1,0 +1,355 @@
+{
+ "firefox": {
+  "version": "firefox 146.0.1",
+  "a31": [
+   {
+    "label": "len64",
+    "len": 64,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len512",
+    "len": 512,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len2048",
+    "len": 2048,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len16384",
+    "len": 16384,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len32768",
+    "len": 32768,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len65536",
+    "len": 65536,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len262144",
+    "len": 262144,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "len1048576",
+    "len": 1048576,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "colons",
+    "len": 9,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "slashes",
+    "len": 10,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "marker-shape",
+    "len": 23,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "unicode-cjk",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "emoji-astral",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "combining",
+    "len": 4,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "rtl",
+    "len": 6,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "json",
+    "len": 48,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "json-2k",
+    "len": 2027,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "space-newline-tab",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "percent-pct",
+    "len": 8,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "nul",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "lone-surrogate",
+    "len": 5,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "empty",
+    "len": 0,
+    "requestOk": true,
+    "exactInHeld": true
+   },
+   {
+    "label": "leading-dash",
+    "len": 4,
+    "requestOk": false,
+    "err": "NotSupportedError: LockManager.request: Names starting with `-` are reserved"
+   }
+  ],
+  "a32": {
+   "marker-first": {
+    "cycles": 500,
+    "failedClaims": 0,
+    "aSideClaimGapMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 1
+    },
+    "aSideReleaseSpanMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 1
+    },
+    "poll": {
+     "snapshots": 18393,
+     "noneCount": 16938,
+     "bothCount": 812,
+     "roleOnlyCount": 643,
+     "markerOnlyCount": 0,
+     "clientJoinOk": 812,
+     "clientMismatch": 0,
+     "dupRole": 0,
+     "roleOnlyRuns": 482,
+     "markerOnlyRuns": 0,
+     "roleOnlySpanMs": {
+      "n": 482,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "roleOnlyBoundMs": {
+      "n": 482,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+     },
+     "markerOnlySpanMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "markerOnlyBoundMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "queryLatencyMs": {
+      "n": 18393,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 2
+     },
+     "durationMs": 472
+    }
+   },
+   "role-first": {
+    "cycles": 500,
+    "failedClaims": 0,
+    "aSideClaimGapMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 1
+    },
+    "aSideReleaseSpanMs": {
+     "n": 500,
+     "min": 0,
+     "p50": 0,
+     "p95": 0,
+     "max": 1
+    },
+    "poll": {
+     "snapshots": 19889,
+     "noneCount": 18561,
+     "bothCount": 754,
+     "roleOnlyCount": 538,
+     "markerOnlyCount": 36,
+     "clientJoinOk": 754,
+     "clientMismatch": 0,
+     "dupRole": 0,
+     "roleOnlyRuns": 455,
+     "markerOnlyRuns": 36,
+     "roleOnlySpanMs": {
+      "n": 455,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+     },
+     "roleOnlyBoundMs": {
+      "n": 455,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "max": 1
+     },
+     "markerOnlySpanMs": {
+      "n": 36,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+     },
+     "markerOnlyBoundMs": {
+      "n": 36,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 0
+     },
+     "queryLatencyMs": {
+      "n": 19889,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "max": 3
+     },
+     "durationMs": 463
+    }
+   }
+  },
+  "a33": {
+   "pageA": {
+    "held": [
+     {
+      "name": "t:s6-d1",
+      "clientId": "bc531a6e-141c-4606-b386-55d1b3773c9a"
+     },
+     {
+      "name": "t:s6-d2",
+      "clientId": "bc531a6e-141c-4606-b386-55d1b3773c9a"
+     }
+    ],
+    "sameClientId": true,
+    "distinctNames": 2
+   },
+   "pageB": {
+    "held": [
+     {
+      "name": "t:s6b-d1",
+      "clientId": "75ea83ed-39f4-41ac-8f9f-978a192d8e51"
+     },
+     {
+      "name": "t:s6b-d2",
+      "clientId": "75ea83ed-39f4-41ac-8f9f-978a192d8e51"
+     }
+    ],
+    "sameClientId": true,
+    "distinctNames": 2
+   },
+   "seenFromC": [
+    {
+     "name": "t:s6-d1",
+     "clientId": "bc531a6e-141c-4606-b386-55d1b3773c9a"
+    },
+    {
+     "name": "t:s6-d2",
+     "clientId": "bc531a6e-141c-4606-b386-55d1b3773c9a"
+    },
+    {
+     "name": "t:s6b-d1",
+     "clientId": "75ea83ed-39f4-41ac-8f9f-978a192d8e51"
+    },
+    {
+     "name": "t:s6b-d2",
+     "clientId": "75ea83ed-39f4-41ac-8f9f-978a192d8e51"
+    }
+   ],
+   "iframeProbeFromA": [
+    {
+     "name": "t:s6-d1",
+     "clientId": "bc531a6e-141c-4606-b386-55d1b3773c9a"
+    },
+    {
+     "name": "t:s6-d2",
+     "clientId": "bc531a6e-141c-4606-b386-55d1b3773c9a"
+    },
+    {
+     "name": "t:s6-frame",
+     "clientId": "b8ef2fd6-03cc-481f-8482-b43c9b42f9a2"
+    }
+   ],
+   "crossPageDistinctClientId": true
+  },
+  "a34": {
+   "plain": {
+    "trials": 1000,
+    "outOfOrder": 0,
+    "staleSeq": null
+   },
+   "churn": {
+    "trials": 1000,
+    "outOfOrder": 0,
+    "staleSeq": 0
+   },
+   "churnCount": 4907
+  }
+ }
+}

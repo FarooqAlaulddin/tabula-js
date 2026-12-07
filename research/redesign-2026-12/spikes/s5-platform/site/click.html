@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>click</title>
+<button id=b style="position:absolute;left:20px;top:20px;width:200px;height:80px">go</button>
+<script>
+window.__res = null;
+const mode = new URLSearchParams(location.search).get('mode');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('b').addEventListener('click', async () => {
+  const t0 = performance.now(); const act = () => navigator.userActivation && navigator.userActivation.isActive;
+  const pre = act();
+  if (mode === 'b') await Promise.resolve();
+  if (mode === 'c') await navigator.locks.query();
+  if (mode === 'd') await sleep(1500);
+  if (mode === 'e') await sleep(6000);
+  if (mode === 'f') await navigator.locks.request('x', { ifAvailable: true }, async l => 'granted:' + (l !== null));
+  const at = performance.now() - t0, actAtOpen = act();
+  let w; try { w = window.open('/blank.html?popup=' + mode, '_blank'); } catch (e) { w = 'throw:' + e.name; }
+  window.__res = { mode, popup: w === null ? 'null' : typeof w === 'string' ? w : 'window', activeBefore: pre, activeAtOpen: actAtOpen, delayMs: Math.round(at) };
+});
+</script>

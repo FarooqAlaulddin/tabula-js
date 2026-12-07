@@ -1,0 +1,29 @@
+== real-chrome Chrome/158.0.8127.108
+1 control: no reload, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 3->3
+2 A reloads, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+3 A reloads, open(url, "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+4 A same-origin navigation (new page), open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+5 ledger window reloads, A unchanged, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+6 A reloads twice, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+== chromium chromium 145.0.7632.6
+1 control: no reload, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+2 A reloads, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+3 A reloads, open(url, "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+4 A same-origin navigation (new page), open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+5 ledger window reloads, A unchanged, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+6 A reloads twice, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+== firefox firefox 146.0.1
+1 control: no reload, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+2 A reloads, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+3 A reloads, open(url, "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+4 A same-origin navigation (new page), open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+5 ledger window reloads, A unchanged, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+6 A reloads twice, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+== webkit webkit 26.0
+1 control: no reload, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+2 A reloads, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+3 A reloads, open(url, "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+4 A same-origin navigation (new page), open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+5 ledger window reloads, A unchanged, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+6 A reloads twice, open("", "ledger") REUSED existing window {"isNull":false,"href":"http://127.0.0.1:5307/page.html?id=L1","id":"L1","closed":false} pages 2->2
+done

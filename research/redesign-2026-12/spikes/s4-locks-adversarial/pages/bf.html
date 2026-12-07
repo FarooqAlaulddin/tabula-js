@@ -1,0 +1,29 @@
+<!doctype html><title>bf</title><script src="/h.js"></script><a id="go" href="/other.html">go</a>
+<script>
+const q = new URLSearchParams(location.search)
+const name = q.get('lock') || 'x'
+const rel = q.get('rel') === '1'
+const s = (window.__s = { ps: [], grants: [], cidLoad: null, heldCidLoad: null, cidShow: null, heldCidShow: null, reacqStart: null })
+let release = null
+function acquire(tag) {
+	const t = Date.now()
+	navigator.locks.request(name, () => { s.grants.push({ tag, at: Date.now(), waited: Date.now() - t }); return new Promise((r) => { release = r }) }).catch((e) => { s.err = e.name })
+}
+addEventListener('pageshow', async (e) => {
+	s.ps.push({ persisted: e.persisted, at: Date.now() })
+	if (e.persisted) {
+		if (rel) { s.reacqStart = Date.now(); acquire('pageshow') }
+		s.cidShow = await H.cid()
+		const h = (await H.snap()).held.find((l) => l[0] === name); s.heldCidShow = h ? h[1] : null
+		if (rel) { for (let i = 0; i < 400 && s.grants.length < 2; i++) await H.sleep(10); const h2 = (await H.snap()).held.find((l) => l[0] === name); s.heldCidAfterReacq = h2 ? h2[1] : null }
+	}
+})
+addEventListener('pagehide', (e) => { s.hide = { persisted: e.persisted, at: Date.now() }; if (rel && e.persisted && release) { release(); release = null } })
+;(async () => {
+	acquire('load')
+	s.cidLoad = await H.cid()
+	for (let i = 0; i < 100 && !s.grants.length; i++) await H.sleep(10)
+	const h = (await H.snap()).held.find((l) => l[0] === name); s.heldCidLoad = h ? h[1] : null
+	s.ready = true
+})()
+</script>
