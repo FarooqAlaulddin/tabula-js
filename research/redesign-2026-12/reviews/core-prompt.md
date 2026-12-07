@@ -1,6 +1,6 @@
 You are a read-only critic reviewing the core of Tabula 1.0, a small browser library that coordinates several tabs/windows of one web app (members, a leader tab, exclusive named roles, open-or-focus a role window, a typed message channel). Authority is the Web Locks lock table (`navigator.locks.query()` snapshots, shared watchers on per-epoch membership locks); BroadcastChannel messages are hints only. Do not edit any file.
 
-Read these files in /Users/fsa/Projects/tabula-js:
+Read these files in the repository root:
 - docs/CONTRACT-v2.md (the contract the core must meet: API in section 2, guarantees G1-G22 in section 3, lanes in section 5)
 - packages/tabula/src/core.ts (the protocol: the code under review)
 - packages/tabula/src/runtime.ts (the only path to platform APIs) and packages/tabula/src/index.ts
