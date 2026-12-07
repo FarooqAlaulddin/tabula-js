@@ -9,7 +9,7 @@ export interface Capabilities {
 	readonly query: Support
 	readonly channel: Support
 }
-export type Status = 'initializing' | 'active' | 'suspended' | 'destroyed'
+export type Status = 'initializing' | 'active' | 'frozen' | 'suspended' | 'destroyed'
 export type Owner =
 	| { readonly kind: 'owned'; readonly epochId: string | null; readonly self: boolean }
 	| { readonly kind: 'vacant' }
@@ -38,7 +38,14 @@ export type ClaimResult =
 	| { readonly status: 'claimed'; readonly handle: RoleHandle }
 	| { readonly status: 'held'; readonly owner: Exclude<Owner, { readonly kind: 'vacant' }> }
 	| { readonly status: 'aborted' | 'unsupported' | 'not-ready' }
-export type LeaderAbortReason = 'stopped' | 'lost' | 'frozen' | 'suspended' | 'destroyed'
+export type LeaderAbortReason =
+	| 'stopped'
+	| 'lost'
+	| 'frozen'
+	| 'suspended'
+	| 'destroyed'
+	| 'completed'
+	| 'error'
 export type LeaderEnd = 'stopped' | 'completed' | 'error' | 'destroyed' | 'unsupported'
 export interface LeaderRegistration {
 	stop(): Promise<void>
@@ -52,10 +59,10 @@ export interface OpenOptions {
 export type OpenResult =
 	| {
 			readonly status: 'opened' | 'owned-unverified' | 'focused'
-			readonly owner: Owner
+			readonly owner: Extract<Owner, { readonly kind: 'owned' }>
 			readonly window: WindowLike
 	  }
-	| { readonly status: 'already-open'; readonly owner: Owner }
+	| { readonly status: 'already-open'; readonly owner: Extract<Owner, { readonly kind: 'owned' }> }
 	| {
 			readonly status: 'timeout' | 'superseded' | 'aborted' | 'suspended' | 'destroyed'
 			readonly window: WindowLike | null
@@ -87,7 +94,8 @@ export interface Tabula<M extends object = Record<string, unknown>, P = unknown>
 	on(event: 'restored', fn: () => void, options?: ListenOptions): () => void
 	readonly members: {
 		list(): readonly Member<P>[] | null
-		announce(meta: P): void
+		// biome-ignore lint/complexity/noBannedTypes: `{} | null` is every value but undefined, which announce refuses
+		announce(meta: P & ({} | null)): void
 		on(
 			event: 'change',
 			fn: (members: readonly Member<P>[] | null) => void,
@@ -113,7 +121,10 @@ export interface Tabula<M extends object = Record<string, unknown>, P = unknown>
 		): () => void
 	}
 	readonly channel: {
-		send<K extends keyof M & string>(type: K, data: M[K]): SendResult
+		send<K extends keyof M & string>(
+			type: K,
+			...data: undefined extends M[K] ? [data?: M[K]] : [data: M[K]]
+		): SendResult
 		on<K extends keyof M & string>(
 			type: K,
 			fn: (data: M[K], meta: { readonly from: string }) => void,
@@ -136,18 +147,28 @@ const MAX_NAME = 256
 const fail = (code: ErrorCode, message: string, cause?: unknown) =>
 	new TabulaError(code, message, cause === undefined ? undefined : { cause })
 
-/** Names are non-empty, well-formed and at most MAX_NAME characters once encoded. */
+/** Names are non-empty, well-formed (no lone surrogate) and at most MAX_NAME characters once encoded. */
 function checkName(kind: string, value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0)
-		throw fail('invalid-argument', `${kind} must be a non-empty string`)
-	let encoded: string
-	try {
-		encoded = encodeURIComponent(value)
-	} catch (error) {
-		throw fail('invalid-argument', `${kind} is not a well-formed string`, error)
-	}
-	if (encoded.length > MAX_NAME) throw fail('invalid-argument', `${kind} is too long`)
-	return value
+	const encoded = attempt(() => (typeof value === 'string' ? encodeURIComponent(value) : ''), '')
+	if (!encoded || encoded.length > MAX_NAME)
+		throw fail(
+			'invalid-argument',
+			`${kind} must be a well-formed string of 1 to ${MAX_NAME} encoded characters`,
+		)
+	return value as string
+}
+
+/** Options are absent or an object whose signal, if any, is an AbortSignal (G21). */
+function signalOf(options: unknown): AbortSignal | undefined {
+	if (options === undefined) return undefined
+	const signal = (options as { signal?: AbortSignal } | null)?.signal
+	if (
+		!options ||
+		typeof options !== 'object' ||
+		(signal !== undefined && typeof signal?.addEventListener !== 'function')
+	)
+		throw fail('invalid-argument', 'options must be an object, its signal an AbortSignal')
+	return signal
 }
 
 /** A structured clone, or invalid-argument if the value cannot be cloned. */
@@ -224,11 +245,12 @@ class Emitter {
 	constructor(private report: (error: unknown) => void) {}
 	on(type: string, fn: Listener, options?: ListenOptions): () => void {
 		if (typeof fn !== 'function') throw fail('invalid-argument', 'listener must be a function')
-		const signal = options?.signal
+		const signal = signalOf(options)
 		if (signal?.aborted) return () => {}
 		const set = this.map.get(type) ?? new Set<Listener>()
 		this.map.set(type, set)
-		const entry: Listener = (...args) => fn(...args)
+		// An abort listener that runs before ours (a claim on the same signal) may emit first (G20).
+		const entry: Listener = (...args) => signal?.aborted || fn(...args)
 		set.add(entry)
 		const off = () => {
 			set.delete(entry)
@@ -297,11 +319,8 @@ class Hold {
 		let outer: Promise<unknown>
 		try {
 			outer = locks.request(name, request, (lock) => {
-				if (!lock) {
-					this.granted.resolve(false)
-					return
-				}
-				if (this.released) {
+				// Not available, or released before the grant: the callback returns and the lock goes.
+				if (!lock || this.released) {
 					this.granted.resolve(false)
 					return
 				}
@@ -357,14 +376,11 @@ interface Registration {
 }
 
 interface PendingOpen {
-	role: string
-	token: string
 	window: WindowLike
-	promise: Promise<OpenResult>
+	/** One caller's wait for the outcome; its own signal ends only its own wait (G17). */
+	join: (signal?: AbortSignal) => Promise<OpenResult>
 	settle: (result: OpenResult) => void
 	grace: unknown
-	/** The epoch an `o` message named; confirmed by the first snapshot that shows it owning the role. */
-	child: string | null
 }
 
 interface HandleState {
@@ -379,8 +395,14 @@ class Epoch {
 	readonly watchers = new Map<string, Hold>()
 	readonly handles = new Map<string, HandleState>()
 	readonly opens = new Map<string, PendingOpen>()
-	/** Windows this epoch opened, bound to the owner epoch that confirmed them. */
-	readonly windows = new Map<string, { window: WindowLike; owner: string | null }>()
+	/**
+	 * Windows this epoch opened: `child` is the epoch an `o` message with the window's token named,
+	 * `owner` that epoch once a snapshot shows it owning the role.
+	 */
+	readonly windows = new Map<
+		string,
+		{ window: WindowLike; token: string; child: string | null; owner: string | null }
+	>()
 	readonly timers = new Set<unknown>()
 	port: Port | null = null
 	member: Hold | null = null
@@ -394,6 +416,11 @@ class Epoch {
 	dirty = false
 	known = false
 	selfClient: string | null = null
+	/**
+	 * Own locks lost to another tab (a steal), by role name ('' for the leader), with the last query
+	 * started before the loss: until a later snapshot they read as unknown, never vacant (G6).
+	 */
+	readonly lost = new Map<string, number>()
 	members: readonly Member[] = Object.freeze([])
 	memberIds = new Set<string>()
 	/** `snap*` is the last snapshot; `leader` and `roles` are what reads show (snapshot plus own locks). */
@@ -445,6 +472,12 @@ class Engine {
 	/** The current epoch; set in the constructor and replaced on each bfcache restore. */
 	private epoch: Epoch
 	private frozen = false
+	/** Set at resume until a snapshot taken after it is applied: reads stay unknown (G6, G11). */
+	private stale = false
+	/** Counts freezes: a table read before one is not applied after it. */
+	private freezes = 0
+	/** Roles that listeners last heard as owned: a restore tells them of those now vacant (G6). */
+	private heard = new Set<string>()
 	private meta: unknown = undefined
 	private registrations = new Set<Registration>()
 	private detach: Array<() => void> = []
@@ -473,7 +506,7 @@ class Engine {
 		const registry = runtime.registry()
 		const previous = registry.get(namespace) as RegistryEntry | undefined
 		if (previous && !previous.teardown)
-			throw fail('duplicate', `a Tabula instance for "${namespace}" is already live here`)
+			throw fail('duplicate', `namespace "${namespace}" is already live in this realm`)
 		this.entry = { teardown: null }
 		registry.set(namespace, this.entry)
 		this.supervise()
@@ -555,7 +588,8 @@ class Engine {
 			this.caps = caps
 		}
 		if (!this.alive(epoch)) return
-		if (this.caps.query === 'supported') {
+		// The membership lock is held wherever locks work, so peers can name this epoch (G3).
+		if (this.caps.locks === 'supported') {
 			// No lock request and no read without a snapshot; a frozen document waits for resume (G6, G11).
 			await this.thawed()
 			if (!this.alive(epoch)) return
@@ -578,6 +612,8 @@ class Engine {
 				}
 			}
 		}
+		await this.thawed() // nothing turns active while frozen (G11)
+		if (!this.alive(epoch)) return
 		epoch.known = true
 		this.setStatus('active')
 		if (!this.alive(epoch)) return // a status listener ended this epoch
@@ -589,8 +625,8 @@ class Engine {
 		if (caps.query === 'supported' && !this.frozen) {
 			// The first snapshot is a change from unknown (G6); frozen, resume publishes it.
 			this.events.emit('leader', epoch.leader)
-			for (const [role, owner] of epoch.roles)
-				this.events.emit('role', Object.freeze({ role, owner }))
+			for (const role of new Set([...this.heard, ...epoch.roles.keys()]))
+				this.emitRole(role, epoch.roles.get(role) ?? VACANT)
 			this.events.emit('members', this.members())
 		}
 		if (restored) this.events.emit('restored')
@@ -612,6 +648,7 @@ class Engine {
 		})
 		const locks = rt.locks
 		if (!locks) return none
+		await this.thawed()
 		let query: Support = 'supported'
 		try {
 			await locks.query()
@@ -647,7 +684,11 @@ class Engine {
 		epoch.timers.clear()
 		const port = epoch.port
 		epoch.port = null
-		const closePort = () => this.safely(() => port?.close())
+		let open = !!port
+		const closePort = () => {
+			if (open) this.safely(() => port?.close())
+			open = false
+		}
 		if (!lingerChannel) closePort()
 		for (const state of [...epoch.handles.values()]) state.end(reason)
 		for (const open of [...epoch.opens.values()])
@@ -655,9 +696,12 @@ class Engine {
 		for (const registration of this.registrations) registration.run?.controller.abort(reason)
 		const settled = Promise.all(holds.map((hold) => hold.done)).then(() => undefined)
 		if (!lingerChannel) return settled
-		// Peers learn of the released locks from one last nudge, then the port closes.
+		// Peers learn of the released locks from one last nudge, then the port closes; a navigation
+		// closes it at once, as an open port keeps the page out of the bfcache (G10).
+		const off = this.runtime.listen('pagehide', closePort)
 		return settled.then(() => {
-			this.safely(() => port?.post({ k: 'n' }))
+			off()
+			if (open) this.safely(() => port?.post({ k: 'n' }))
 			closePort()
 		})
 	}
@@ -666,8 +710,8 @@ class Engine {
 	shutdown(closeChannelNow: boolean): Promise<void> {
 		if (this.teardown) return this.teardown
 		// Set before any callback runs: a listener that destroys or remounts sees the teardown (G13, G14).
-		const done = deferred<Promise<void>>()
-		this.teardown = done.promise.then((p) => p)
+		const done = deferred<void>()
+		this.teardown = done.promise
 		this.entry.teardown = this.teardown
 		const released = this.endEpoch('destroyed', !closeChannelNow)
 		for (const registration of [...this.registrations])
@@ -676,17 +720,18 @@ class Engine {
 		this.setStatus('destroyed')
 		this.events.clear()
 		this.readyDeferred.reject(fail('destroyed', 'destroyed before ready')) // no effect once resolved
-		done.resolve(
-			Promise.all([released, this.tail]).then(() => {
-				const registry = this.runtime.registry()
-				if (registry.get(this.namespace) === this.entry) registry.delete(this.namespace)
-			}),
-		)
+		void Promise.all([released, this.tail]).then(() => {
+			const registry = this.runtime.registry()
+			if (registry.get(this.namespace) === this.entry) registry.delete(this.namespace)
+			done.resolve()
+		})
 		return this.teardown
 	}
 
 	private onFreeze(): void {
 		this.frozen = true
+		this.freezes++
+		if (this.state === 'active') this.setStatus('frozen')
 		const epoch = this.epoch
 		if (this.freezePolicy !== 'release-leader' || !this.alive(epoch)) return
 		// A pending request is withdrawn too, not only a held lock.
@@ -704,11 +749,12 @@ class Engine {
 		this.thaw = null
 		const epoch = this.epoch
 		if (this.alive(epoch)) {
-			// What happened to this epoch's own locks while frozen shows before the refresh settles (G6).
-			this.publish(epoch)
+			// Reads stay unknown, and no task starts, until a snapshot taken after the resume: a lock
+			// stolen or a peer gone meanwhile is learned first (G1, G6, G15).
+			this.stale = this.caps?.query === 'supported'
 			for (const data of epoch.inbox.splice(0)) this.receive(epoch, data)
-			this.queueLeader()
-			this.refresh()
+			if (this.state === 'frozen') this.setStatus('active')
+			void this.refresh().then(() => this.queueLeader())
 		}
 		thaw?.resolve() // after the replay: anything waiting decides from the snapshot taken here
 	}
@@ -769,7 +815,14 @@ class Engine {
 	refresh(): Promise<void> {
 		const epoch = this.epoch
 		const locks = this.runtime.locks
-		if (!this.alive(epoch) || !locks || this.caps?.query !== 'supported' || this.frozen)
+		// Nothing is observed before this epoch holds its membership lock (G3, G13), nor while frozen.
+		if (
+			!this.alive(epoch) ||
+			!locks ||
+			this.caps?.query !== 'supported' ||
+			this.frozen ||
+			epoch.member?.state !== 'held'
+		)
 			return Promise.resolve()
 		if (epoch.inflight) {
 			epoch.dirty = true
@@ -779,6 +832,7 @@ class Engine {
 			do {
 				epoch.dirty = false
 				const seq = ++epoch.seq
+				const freezes = this.freezes
 				let table: LockTable
 				try {
 					table = await locks.query()
@@ -789,8 +843,14 @@ class Engine {
 						this.caps = Object.freeze({ ...this.caps, query: 'unsupported' })
 					return
 				}
-				if (!this.alive(epoch) || seq <= epoch.applied) return
+				if (!this.alive(epoch) || seq <= epoch.applied || this.frozen) return
+				// A table read before a freeze is stale after it: read again (G6, G11).
+				if (freezes !== this.freezes) {
+					epoch.dirty = true
+					continue
+				}
 				epoch.applied = seq
+				this.stale = false
 				this.apply(epoch, table)
 			} while (epoch.dirty && this.alive(epoch) && !this.frozen)
 		})().finally(() => {
@@ -857,16 +917,22 @@ class Engine {
 
 	/** Reads = the last snapshot with this epoch's own locks overlaid; emits what changed. */
 	private publish(epoch: Epoch): void {
-		if (this.frozen) return // resume refreshes and publishes (G11)
+		if (this.frozen || this.stale) return // the snapshot after resume publishes (G6, G11)
 		const mine = (o: Owner) => o.kind === 'owned' && o.self
+		// Shown as ours, no longer held: lost since the applied snapshot is unknown (undefined >= n is false), else vacant.
+		const gone = (key: string) =>
+			(epoch.lost.get(key) as number) >= epoch.applied ? UNKNOWN : VACANT
 		const leader =
 			epoch.leaderHold?.state === 'held'
 				? epoch.selfOwner
 				: mine(epoch.snapLeader)
-					? VACANT
+					? gone('')
 					: epoch.snapLeader
 		const roles = new Map<string, Owner>()
-		for (const [role, owner] of epoch.snapRoles) if (!mine(owner)) roles.set(role, owner)
+		for (const [role, owner] of epoch.snapRoles) {
+			const shown = mine(owner) ? gone(role) : owner
+			if (shown.kind !== 'vacant') roles.set(role, shown)
+		}
 		for (const role of epoch.handles.keys()) roles.set(role, epoch.selfOwner)
 		const changes: Array<{ role: string; owner: Owner }> = []
 		for (const role of new Set([...epoch.roles.keys(), ...roles.keys()])) {
@@ -880,12 +946,17 @@ class Engine {
 		if (!epoch.known) return
 		if (leaderChanged) this.events.emit('leader', leader)
 		for (const change of changes) {
-			this.events.emit('role', Object.freeze(change))
+			this.emitRole(change.role, change.owner)
 			this.checkOpen(epoch, change.role)
 		}
-		for (const open of [...epoch.opens.values()])
-			if (open.child) this.confirmOpen(epoch, open, open.child)
+		for (const role of [...epoch.windows.keys()]) this.confirmOpen(epoch, role)
 		if (membersChanged) this.events.emit('members', epoch.members)
+	}
+
+	private emitRole(role: string, owner: Owner): void {
+		if (owner.kind === 'owned') this.heard.add(role)
+		else this.heard.delete(role)
+		this.events.emit('role', Object.freeze({ role, owner }))
 	}
 
 	/** Rebuilds the member list; true when it differs from the one before. */
@@ -976,8 +1047,8 @@ class Engine {
 					this.refresh()
 					return
 				}
-				if (this.rebuild(epoch) && epoch.known && this.state === 'active')
-					this.events.emit('members', epoch.members)
+				// Unknown reads (frozen, or before the snapshot after resume) rebuild at that snapshot.
+				if (this.known() && this.rebuild(epoch)) this.events.emit('members', epoch.members)
 				return
 			}
 			case 'a':
@@ -986,11 +1057,11 @@ class Engine {
 				this.events.emit(`message:${message.t}`, message.d, Object.freeze({ from: message.f }))
 				return
 			case 'o': {
-				const open = epoch.opens.get(message.r)
-				if (!open || open.token !== message.token || typeof message.e !== 'string') return
-				const child = message.e
-				open.child = child
-				this.refresh().then(() => this.confirmOpen(epoch, open, child))
+				// Bound to the window opened with that token, even after its caller stopped waiting.
+				const known = epoch.windows.get(message.r)
+				if (!known || known.token !== message.token || typeof message.e !== 'string') return
+				known.child = message.e
+				this.refresh().then(() => this.confirmOpen(epoch, message.r))
 				return
 			}
 			case 'f':
@@ -1017,11 +1088,6 @@ class Engine {
 
 	// --- reads ---------------------------------------------------------------------
 
-	listen(type: string, fn: Listener, options?: ListenOptions): () => void {
-		this.usable('on')
-		return this.events.on(type, fn, options)
-	}
-
 	usable(what: string): void {
 		if (this.state === 'destroyed') throw fail('destroyed', `${what} after destroy`)
 	}
@@ -1029,10 +1095,8 @@ class Engine {
 	/** The epoch whose snapshot reads may use, or null when unknown (G6). */
 	private known(): Epoch | null {
 		const epoch = this.epoch
-		return this.state === 'active' &&
-			epoch.known &&
-			!this.frozen &&
-			this.caps?.query === 'supported'
+		// `active` excludes frozen: the status is `frozen` from freeze to resume.
+		return this.state === 'active' && epoch.known && !this.stale && this.caps?.query === 'supported'
 			? epoch
 			: null
 	}
@@ -1085,10 +1149,9 @@ class Engine {
 			stop: () => this.stopRegistration(registration),
 			done: registration.done.promise,
 		})
-		const signal = options?.signal
+		const signal = signalOf(options)
 		if (signal?.aborted) {
-			registration.ended = true
-			registration.done.resolve(Object.freeze({ reason: 'stopped' as const }))
+			this.endRegistration(registration, 'stopped')
 			return result
 		}
 		if (signal) {
@@ -1103,7 +1166,7 @@ class Engine {
 
 	private queueLeader(): void {
 		const epoch = this.epoch
-		if (!this.alive(epoch) || this.state !== 'active') return
+		if (!this.alive(epoch) || (this.state !== 'active' && this.state !== 'frozen')) return
 		if (this.caps?.locks !== 'supported') {
 			for (const registration of [...this.registrations])
 				this.endRegistration(registration, 'unsupported')
@@ -1124,7 +1187,7 @@ class Engine {
 			}
 			return
 		}
-		if (this.frozen) return
+		if (this.frozen || this.stale) return // resume asks again after its snapshot
 		if (epoch.leaderHold) {
 			if (epoch.leaderHold.state === 'held') this.startTasks(epoch)
 			return
@@ -1139,6 +1202,7 @@ class Engine {
 			},
 			() => {
 				if (epoch.leaderHold !== hold) return
+				epoch.lost.set('', epoch.seq)
 				epoch.leaderHold = null
 				for (const registration of this.registrations) registration.run?.controller.abort('lost')
 				this.changed(epoch, false)
@@ -1179,8 +1243,11 @@ class Engine {
 	): void {
 		registration.run = null
 		finished()
+		const counts = !controller.signal.aborted && !registration.ended
+		// The signal aborts however the invocation ends, so cleanup bound to it runs (G15).
+		controller.abort(failure ? 'error' : 'completed')
 		// After any abort the outcome is ignored (G15): lost, frozen and suspended rerun on the next grant.
-		if (!controller.signal.aborted && !registration.ended) {
+		if (counts) {
 			if (failure) this.runtime.reportError(failure.error)
 			this.endRegistration(registration, failure ? 'error' : 'completed', failure?.error)
 		}
@@ -1204,7 +1271,8 @@ class Engine {
 			// The hold this stop may release, taken now: the settling task itself can release it.
 			const hold = run?.hold ?? this.epoch.leaderHold
 			run?.controller.abort('stopped')
-			if (run) await run.settled
+			// A task that ignores its signal still lets stop() settle once the registration ends.
+			if (run) await Promise.race([run.settled, registration.done.promise])
 			this.endRegistration(registration, 'stopped')
 			this.queueLeader()
 			if (hold && this.epoch.leaderHold !== hold) await hold.done
@@ -1217,10 +1285,10 @@ class Engine {
 	claim(role: string, options?: { signal?: AbortSignal }): Promise<ClaimResult> {
 		this.usable('claim')
 		checkName('role', role)
-		const signal = options?.signal
+		const signal = signalOf(options)
 		const epoch = this.epoch
 		// Not-ready outranks every other answer; an aborted signal outranks unsupported.
-		if (!this.alive(epoch) || this.state !== 'active' || this.frozen)
+		if (!this.alive(epoch) || this.state !== 'active')
 			return resolved({ status: 'not-ready' as const })
 		if (signal?.aborted) return resolved({ status: 'aborted' as const })
 		if (this.caps?.locks === 'unsupported') return resolved({ status: 'unsupported' as const })
@@ -1253,17 +1321,28 @@ class Engine {
 				},
 				(h) => {
 					const state = epoch.handles.get(role)
+					if (h.lost) epoch.lost.set(role, epoch.seq)
 					if (state?.hold === h) state.end(h.lost ? 'lost' : 'released')
 				},
 			)
 			hold.granted.promise.then(async (granted) => {
 				if (granted) return
-				if (!this.alive(epoch)) return resolve(Object.freeze({ status: 'not-ready' }))
-				await this.refresh()
-				// Suspended or destroyed while the refusal waited for its snapshot: nothing is known.
-				if (!this.alive(epoch) || this.state !== 'active')
-					return resolve(Object.freeze({ status: 'not-ready' }))
-				resolve(Object.freeze({ status: 'held', owner: this.heldOwner(role) }))
+				// The order of the call's own answers: not-ready, aborted, unsupported (G16).
+				const now = () =>
+					!this.alive(epoch) || this.state !== 'active'
+						? ('not-ready' as const)
+						: signal?.aborted
+							? ('aborted' as const)
+							: null
+				let status = now() ?? (hold.failure ? ('unsupported' as const) : null)
+				if (!status) {
+					await this.refresh()
+					// Suspended, destroyed or frozen while the refusal waited for its snapshot.
+					status = now()
+				}
+				resolve(
+					Object.freeze(status ? { status } : { status: 'held', owner: this.heldOwner(role) }),
+				)
 			})
 		})
 	}
@@ -1304,8 +1383,12 @@ class Engine {
 					return hold.done
 				},
 				on: (event: 'focus-request', fn: () => void, options?: ListenOptions) => {
+					this.usable('on')
 					if (event !== 'focus-request') throw fail('invalid-argument', `unknown event ${event}`)
-					return reason ? () => {} : events.on(event, fn, options)
+					// The emitter checks the arguments; on an ended handle the listener is dropped at once.
+					const off = events.on(event, fn, options)
+					if (reason) off()
+					return off
 				},
 			}),
 		}
@@ -1318,26 +1401,33 @@ class Engine {
 	open(role: string, url: string | URL, options: OpenOptions = {}): Promise<OpenResult> {
 		this.usable('open')
 		checkName('role', role)
+		const signal = signalOf(options)
 		const timeoutMs = options.timeoutMs
 		if (
 			timeoutMs !== undefined &&
-			!(typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0)
+			!(Number.isFinite(timeoutMs) && timeoutMs > 0) // isFinite is false for a non-number
 		)
-			throw fail('invalid-argument', 'timeoutMs must be a finite number above zero')
-		if (typeof url !== 'string' && !(url instanceof URL))
-			throw fail('invalid-argument', 'url must be a string or a URL')
-		let target: URL
-		try {
-			target = new URL(String(url), this.runtime.location() || undefined)
-		} catch (error) {
-			throw fail('invalid-argument', 'url is not valid', error)
-		}
+			throw fail('invalid-argument', 'timeoutMs must be a finite number above 0')
+		// A popup elsewhere cannot join this namespace, and the open token stays on this origin (G17).
+		const location = this.runtime.location()
+		const here = attempt(() => new URL(location).origin, null)
+		const target = attempt(
+			() =>
+				typeof url === 'string' || url instanceof URL ? new URL(url, location || undefined) : null,
+			null,
+		)
+		if (!target || (here && target.origin !== here) || !/^https?:$/.test(target.protocol))
+			throw fail('invalid-argument', 'url must be a same-origin http(s) URL')
+		// noopener and noreferrer leave no window to confirm or focus.
 		const features = options.features
-		if (features !== undefined && /\bno(opener|referrer)\b/i.test(features))
-			throw fail('invalid-argument', 'noopener and noreferrer leave no window to confirm or focus')
-		if (!this.alive(this.epoch) || this.state !== 'active' || this.frozen)
+		if (
+			features !== undefined &&
+			(typeof features !== 'string' || /\bno(opener|referrer)\b/i.test(features))
+		)
+			throw fail('invalid-argument', 'features must be a string without noopener or noreferrer')
+		if (!this.alive(this.epoch) || this.state !== 'active')
 			return resolved({ status: 'not-ready' as const })
-		if (options.signal?.aborted) return resolved({ status: 'aborted' as const, window: null })
+		if (signal?.aborted) return resolved({ status: 'aborted' as const, window: null })
 		// Without observation nothing can be confirmed: open is unsupported there too (G2).
 		if (this.caps?.locks === 'unsupported' || this.caps?.query === 'unsupported')
 			return resolved({ status: 'unsupported' as const })
@@ -1357,8 +1447,9 @@ class Engine {
 			return resolved({ status: 'already-open' as const, owner })
 		}
 		const previous = epoch.opens.get(role)
-		// A live pending window is focused, not reopened: opening again would reload it.
-		if (previous && live(previous.window) && focusWindow(previous.window)) return previous.promise
+		// A live pending window is focused, not reopened (that would reload it): this call joins its wait.
+		if (previous && live(previous.window) && focusWindow(previous.window))
+			return previous.join(signal)
 		previous?.settle({ status: 'superseded', window: previous.window })
 		const token = this.runtime.randomUUID()
 		target.searchParams.set(this.openParam, token)
@@ -1373,25 +1464,41 @@ class Engine {
 			this.runtime.reportError(error)
 		}
 		if (!win) return resolved({ status: 'blocked' as const })
-		epoch.windows.set(role, { window: win, owner: null })
-		const result = deferred<OpenResult>()
-		let settled = false
-		const onAbort = () => pending.settle({ status: 'aborted', window: win })
+		// window.open can run page code that ends this epoch before it returns.
+		if (!this.alive(epoch))
+			return resolved({
+				status:
+					(this.state as Status) === 'destroyed' ? ('destroyed' as const) : ('suspended' as const),
+				window: win,
+			})
+		const opened = win
+		epoch.windows.set(role, { window: opened, token, child: null, owner: null })
+		const waiters = new Set<(result: OpenResult) => void>()
 		const pending: PendingOpen = {
-			role,
-			token,
-			window: win,
-			promise: result.promise,
+			window: opened,
 			grace: null,
-			child: null,
+			join: (callerSignal) =>
+				new Promise<OpenResult>((resolve) => {
+					const done = (result: OpenResult) => {
+						waiters.delete(done)
+						callerSignal?.removeEventListener('abort', onAbort)
+						resolve(Object.freeze(result))
+					}
+					const onAbort = () => {
+						done({ status: 'aborted', window: opened })
+						// The open is given up only when no caller waits for it any longer.
+						if (waiters.size === 0) pending.settle({ status: 'aborted', window: opened })
+					}
+					waiters.add(done)
+					callerSignal?.addEventListener('abort', onAbort, { once: true })
+				}),
 			settle: (outcome) => {
-				if (settled) return
-				settled = true
+				// Settles once: a pending open is listed until it settles.
+				if (epoch.opens.get(role) !== pending) return
+				epoch.opens.delete(role)
 				this.runtime.clearTimeout(timeout)
-				if (pending.grace) this.runtime.clearTimeout(pending.grace)
-				options.signal?.removeEventListener('abort', onAbort)
-				if (epoch.opens.get(role) === pending) epoch.opens.delete(role)
-				result.resolve(Object.freeze(outcome))
+				this.runtime.clearTimeout(pending.grace)
+				for (const done of [...waiters]) done(outcome)
 			},
 		}
 		const timeout = this.timer(epoch, timeoutMs ?? OPEN_TIMEOUT_MS, () =>
@@ -1399,25 +1506,24 @@ class Engine {
 				const now = this.roleOwner(role)
 				pending.settle(
 					now.kind === 'owned' && !now.self
-						? { status: 'owned-unverified', owner: now, window: win }
-						: { status: 'timeout', window: win },
+						? { status: 'owned-unverified', owner: now, window: opened }
+						: { status: 'timeout', window: opened },
 				)
 			}),
 		)
-		options.signal?.addEventListener('abort', onAbort)
 		epoch.opens.set(role, pending)
-		return result.promise
+		return pending.join(signal)
 	}
 
 	/** Runs `fn` on a snapshot taken after any freeze or in-flight refresh, so a stale read never decides. */
-	private fresh(epoch: Epoch, fn: () => void): void {
-		if (!this.frozen && !epoch.inflight) {
-			fn()
-			return
+	private async fresh(epoch: Epoch, fn: () => void): Promise<void> {
+		// A freeze can come again while a refresh is awaited: decide only when neither is pending.
+		while (this.frozen || epoch.inflight) {
+			await this.thawed()
+			if (!this.alive(epoch)) return
+			await this.refresh()
 		}
-		void this.thawed()
-			.then(() => (this.alive(epoch) ? this.refresh() : undefined))
-			.then(() => this.alive(epoch) && fn())
+		if (this.alive(epoch)) fn()
 	}
 
 	/** On a role change during an open: an owner without the token is unverified after a grace period. */
@@ -1427,7 +1533,7 @@ class Engine {
 		if (!open || !owner) return
 		if (owner.kind !== 'owned' || owner.self) {
 			// The role went vacant: the next owner gets a full grace period.
-			if (open.grace) this.runtime.clearTimeout(open.grace)
+			this.runtime.clearTimeout(open.grace) // clearTimeout ignores null
 			open.grace = null
 			return
 		}
@@ -1442,13 +1548,16 @@ class Engine {
 		)
 	}
 
-	private confirmOpen(epoch: Epoch, open: PendingOpen, child: string): void {
-		if (!this.alive(epoch)) return
-		const owner = this.roleOwner(open.role)
-		if (owner.kind !== 'owned' || owner.epochId !== child) return
-		const known = epoch.windows.get(open.role)
-		if (known?.window === open.window) known.owner = child
-		open.settle({ status: 'opened', owner, window: open.window })
+	/** A window is bound to the epoch its token named once a snapshot shows that epoch owning the role. */
+	private confirmOpen(epoch: Epoch, role: string): void {
+		const known = epoch.windows.get(role)
+		if (!this.alive(epoch) || !known?.child || known.owner) return
+		const owner = this.roleOwner(role)
+		if (owner.kind !== 'owned' || owner.epochId !== known.child) return
+		known.owner = known.child
+		const open = epoch.opens.get(role)
+		if (open?.window === known.window)
+			open.settle({ status: 'opened', owner, window: known.window })
 	}
 }
 
@@ -1460,9 +1569,8 @@ export function createTabulaOn<M extends object = Record<string, unknown>, P = u
 	runtime: Runtime,
 	options: TabulaOptions,
 ): Tabula<M, P> {
-	if (!options || typeof options !== 'object')
-		throw fail('invalid-argument', 'options are required')
-	const namespace = checkName('namespace', options.namespace)
+	// No options, or not an object, has no namespace: invalid-argument from checkName.
+	const namespace = checkName('namespace', options?.namespace)
 	const freeze = options.freeze === undefined ? 'keep' : options.freeze
 	if (freeze !== 'keep' && freeze !== 'release-leader')
 		throw fail('invalid-argument', 'freeze must be "keep" or "release-leader"')
@@ -1471,22 +1579,21 @@ export function createTabulaOn<M extends object = Record<string, unknown>, P = u
 		options.openParam === undefined ? 'tabula-open' : options.openParam,
 	)
 	const engine = new Engine(runtime, namespace, freeze, openParam)
-	const change = (type: string) => (event: string, fn: Listener, opts?: ListenOptions) => {
-		engine.usable('on')
-		if (event !== 'change') throw fail('invalid-argument', `unknown event ${event}`)
-		return engine.listen(type, fn, opts)
-	}
+	/** An `on` method for the given event names; `type` renames the event inside the engine. */
+	const on =
+		(events: readonly string[], type?: string) =>
+		(event: string, fn: Listener, opts?: ListenOptions) => {
+			engine.usable('on')
+			if (!events.includes(event)) throw fail('invalid-argument', `unknown event ${event}`)
+			return engine.events.on(type ?? event, fn, opts)
+		}
+	const change = (type: string) => on(['change'], type)
 	return Object.freeze({
 		ready: engine.ready,
 		capabilities: () => engine.caps,
 		status: () => engine.state,
 		epochId: () => engine.epochId(),
-		on: (event: string, fn: Listener, opts?: ListenOptions) => {
-			engine.usable('on')
-			if (event !== 'status' && event !== 'restored')
-				throw fail('invalid-argument', `unknown event ${event}`)
-			return engine.listen(event, fn, opts)
-		},
+		on: on(['status', 'restored']),
 		members: Object.freeze({
 			list: () => engine.members(),
 			announce: (meta: unknown) => engine.announce(meta),
@@ -1508,7 +1615,7 @@ export function createTabulaOn<M extends object = Record<string, unknown>, P = u
 			on: (type: string, fn: Listener, opts?: ListenOptions) => {
 				engine.usable('on')
 				checkName('message type', type)
-				return engine.listen(`message:${type}`, fn, opts)
+				return engine.events.on(`message:${type}`, fn, opts)
 			},
 		}),
 		destroy: () => engine.shutdown(false),

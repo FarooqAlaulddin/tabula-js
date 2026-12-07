@@ -75,6 +75,10 @@ interface Task {
 	/** Runs even while its document is frozen (Chrome delivers channel messages). */
 	whileFrozen?: boolean
 	cancelled?: boolean
+	/** Created by runtime.setTimeout: hidden-tab throttling applies to it. */
+	timer?: boolean
+	/** A channel delivery to this port (a pending one evicts a page entering the bfcache). */
+	port?: MemoryPort
 }
 
 interface Request {
@@ -129,7 +133,7 @@ export class World {
 	/** Called when a document opens a window; returns the new document. */
 	onOpen: ((url: string, opener: MemoryDocument) => MemoryDocument | null) | null = null
 	popupsAllowed = true
-	private readonly options: Required<Omit<WorldOptions, 'profile'>>
+	readonly options: Required<Omit<WorldOptions, 'profile'>>
 	private random: () => number
 	private uuidRandom: () => number
 	private tasks: Task[] = []
@@ -165,6 +169,8 @@ export class World {
 	document(options: DocumentOptions = {}): MemoryDocument {
 		const doc = new MemoryDocument(this, options, options.clientId ?? `client-${++this.nextId}`)
 		this.documents.add(doc)
+		// Every real document load ends with pageshow (persisted false), as a task of its own.
+		this.schedule(doc, 0, () => doc.fire('pageshow', false))
 		return doc
 	}
 
@@ -173,6 +179,16 @@ export class World {
 		const task: Task = { at: this.now + Math.max(0, delay), seq: ++this.seq, doc, fn, whileFrozen }
 		this.tasks.push(task)
 		return task
+	}
+
+	/** The pending timer tasks of doc (hidden-tab throttling moves them). */
+	timersOf(doc: MemoryDocument): Task[] {
+		return this.tasks.filter((t) => t.timer && t.doc === doc && !t.cancelled)
+	}
+
+	/** Whether a channel message is still waiting for an open port of doc. */
+	hasPendingDelivery(doc: MemoryDocument): boolean {
+		return this.tasks.some((t) => !t.cancelled && t.port && t.port.doc === doc && !t.port.closed)
 	}
 
 	private runnable(task: Task): boolean {
@@ -417,7 +433,7 @@ export class World {
 			const earliest = this.now + this.options.latency + this.random() * this.options.channelJitter
 			const at = Math.max(earliest, port.lastFrom.get(from) ?? 0)
 			port.lastFrom.set(from, at)
-			this.schedule(
+			const task = this.schedule(
 				target,
 				at - this.now,
 				() => {
@@ -425,6 +441,7 @@ export class World {
 				},
 				this.profile === 'chrome-158',
 			)
+			task.port = port
 		}
 	}
 
@@ -502,8 +519,11 @@ export class MemoryDocument {
 			locks,
 			channel: (name) =>
 				options.channel === false || doc.state === 'dead' ? null : new MemoryPort(world, doc, name),
-			now: () => world.now,
-			setTimeout: (fn, ms) => world.schedule(doc, doc.timerDelay(ms), fn),
+			setTimeout: (fn, ms) => {
+				const task = world.schedule(doc, doc.timerDelay(ms), fn)
+				task.timer = true
+				return task
+			},
 			clearTimeout: (handle) => {
 				if (handle) (handle as Task).cancelled = true
 			},
@@ -527,10 +547,14 @@ export class MemoryDocument {
 
 	/** Hidden-tab throttling: 1 s alignment, 60 s after 5 minutes hidden (S3). */
 	private timerDelay(ms: number): number {
-		if (!this.hidden || this.hiddenSince === null) return ms
-		const at = this.world.now + ms
+		return this.alignedAt(this.world.now + ms) - this.world.now
+	}
+
+	/** The time a timer due at `at` fires: unchanged while visible, else on the throttle grid. */
+	private alignedAt(at: number): number {
+		if (!this.hidden || this.hiddenSince === null) return at
 		const step = this.world.now - this.hiddenSince >= 300_000 ? 60_000 : 1000
-		return Math.ceil(at / step) * step - this.world.now
+		return Math.ceil(at / step) * step
 	}
 
 	/** Test hook: delivers a lifecycle event to this document's listeners. */
@@ -561,8 +585,11 @@ export class MemoryDocument {
 
 	private openWindow(url: string, target: string, _features?: string): WindowLike | null {
 		if (!this.world.popupsAllowed || !this.activation) return null
+		// Opening a window consumes the transient activation: a second open is blocked.
+		this.activation = false
 		const existing = this.windows.get(target)
-		if (existing && !existing.win.gone) {
+		// A COOP-severed window cannot be found by name any more (S5 A22).
+		if (existing && !existing.win.gone && !existing.win.severed) {
 			existing.win.navigate(url)
 			return existing.win
 		}
@@ -575,6 +602,10 @@ export class MemoryDocument {
 		if (this.hidden === hidden || this.state === 'dead') return
 		this.hidden = hidden
 		this.hiddenSince = hidden ? this.world.now : null
+		// Timers already scheduled are throttled too, never earlier than they were due.
+		if (hidden)
+			for (const task of this.world.timersOf(this))
+				task.at = Math.max(task.at, this.alignedAt(task.at))
 		this.dispatch('visibilitychange')
 		if (!hidden) {
 			this.world.focused = this
@@ -605,19 +636,29 @@ export class MemoryDocument {
 		this.state = 'cached'
 		const evicts =
 			this.world.profile === 'chromium-145' ||
-			(this.world.profile === 'unknown' && this.world.coin())
+			((this.world.profile === 'unknown' || this.world.profile === 'webkit-26') &&
+				this.world.coin())
 		// A pending request blocks caching as a held lock does (S2 A4).
 		if (evicts && busy()) this.evict()
+		// A message already on its way to an open port evicts the page (S2 A12).
+		else if (this.world.hasPendingDelivery(this)) this.evict()
 	}
 
 	/**
 	 * Reloads: pagehide (not persisted), the document dies, and a new one takes its place
-	 * with the same client id (S1 A2) and the same named windows. Returns the new document.
+	 * with the same client id on Chrome (S1 A2), a new one on firefox-161 and webkit-26, and
+	 * the same named windows. Returns the new document.
 	 */
 	async reload(): Promise<MemoryDocument> {
 		await this.close()
-		const next = this.world.document({ ...this.options, url: this.url, clientId: this.clientId })
+		const keepsId = this.world.profile !== 'firefox-161' && this.world.profile !== 'webkit-26'
+		const next = this.world.document({
+			...this.options,
+			url: this.url,
+			clientId: keepsId ? this.clientId : undefined,
+		})
 		next.windows = this.windows
+		for (const { win } of next.windows.values()) win.opener = next
 		return next
 	}
 
@@ -665,28 +706,42 @@ export class MemoryDocument {
 export class MemoryWindow implements WindowLike {
 	doc: MemoryDocument | null = null
 	focusCount = 0
+	private shut = false
+	private loading: Task | null = null
 	constructor(
 		readonly world: World,
-		readonly opener: MemoryDocument,
+		public opener: MemoryDocument,
 		url: string,
 	) {
 		this.navigate(url)
 	}
 	/** Whether the window is gone, as the simulation knows it (never throws). */
 	get gone(): boolean {
-		return !this.doc || this.doc.state === 'dead'
+		return this.shut || this.doc?.state === 'dead'
 	}
-	private get severed(): boolean {
+	/** Whether COOP cut the window off from its opener. */
+	get severed(): boolean {
 		return this.doc?.options.coop === true
 	}
 	get closed(): boolean {
 		if (this.severed) throw domError('SecurityError', 'window severed by COOP')
 		return this.gone
 	}
+	/** The old document closes; the new one loads as a browser task, not inside the call. */
 	navigate(url: string): void {
 		const old = this.doc
 		if (old) void old.close()
-		this.doc = this.world.onOpen?.(url, this.opener) ?? null
+		this.doc = null
+		if (this.loading) this.loading.cancelled = true
+		this.loading = this.world.schedule(null, this.world.options.latency, () => {
+			this.doc = this.world.onOpen?.(url, this.opener) ?? null
+		})
+	}
+	/** Closes the window (a test hook, or window.close()). */
+	close(): void {
+		if (this.loading) this.loading.cancelled = true
+		if (this.doc) void this.doc.close()
+		this.shut = true
 	}
 	focus(): void {
 		if (this.severed) throw domError('SecurityError', 'window severed by COOP')

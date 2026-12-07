@@ -39,7 +39,7 @@ function createTabula<M extends object = Record<string, unknown>, P = unknown>(
 ): Tabula<M, P>
 
 interface Tabula<M, P> {
-  readonly ready: Promise<Capabilities>     // settles once, for the first epoch
+  readonly ready: Promise<Capabilities>     // settles once, when the instance first becomes active
   capabilities(): Capabilities | null       // null until probed
   status(): Status
   epochId(): string | null
@@ -47,7 +47,7 @@ interface Tabula<M, P> {
   on(event: 'restored', fn: () => void, options?: ListenOptions): () => void
   members: {
     list(): readonly Member<P>[] | null         // null: unknown
-    announce(meta: P): void                     // structured-cloneable hint
+    announce(meta: P & ({} | null)): void       // structured-cloneable hint; never undefined
     on(event: 'change', fn: (members: readonly Member<P>[] | null) => void, options?: ListenOptions): () => void
   }
   leader: {
@@ -63,7 +63,8 @@ interface Tabula<M, P> {
     on(event: 'change', fn: (change: { role: string; owner: Owner }) => void, options?: ListenOptions): () => void
   }
   channel: {
-    send<K extends keyof M & string>(type: K, data: M[K]): 'sent' | 'unsupported' | 'suspended'
+    send<K extends keyof M & string>(type: K,   // data may be left out where M[K] allows undefined
+      ...data: undefined extends M[K] ? [data?: M[K]] : [data: M[K]]): 'sent' | 'unsupported' | 'suspended'
     on<K extends keyof M & string>(type: K, fn: (data: M[K], meta: { from: string }) => void, options?: ListenOptions): () => void
     // meta.from: the sender's epochId
   }
@@ -72,7 +73,7 @@ interface Tabula<M, P> {
 
 type Capabilities = { locks: Support; query: Support; channel: Support }
 type Support = 'supported' | 'unsupported'
-type Status = 'initializing' | 'active' | 'suspended' | 'destroyed'
+type Status = 'initializing' | 'active' | 'frozen' | 'suspended' | 'destroyed'
 type ListenOptions = { signal?: AbortSignal }
 type Owner =
   | { kind: 'owned'; epochId: string | null; self: boolean }
@@ -93,16 +94,17 @@ interface RoleHandle {
   release(): Promise<void>                    // settles when the lock is released
   on(event: 'focus-request', fn: () => void, options?: ListenOptions): () => void
 }
-type LeaderAbortReason = 'stopped' | 'lost' | 'frozen' | 'suspended' | 'destroyed'
+type LeaderAbortReason = 'stopped' | 'lost' | 'frozen' | 'suspended' | 'destroyed' | 'completed' | 'error'
 interface LeaderRegistration {
-  stop(): Promise<void>                       // settles when the task settled and the lock is released
+  stop(): Promise<void>                       // settles when the task settled (or the registration
+                                              // ended by destroy) and the lock is released
   readonly done: Promise<{ reason: 'stopped' | 'completed' | 'error' | 'destroyed' | 'unsupported'; error?: unknown }>
 }
 type OpenOptions = { features?: string; timeoutMs?: number; signal?: AbortSignal }
-interface WindowLike { readonly closed: boolean; focus(): void }  // the WindowProxy in a browser
+interface WindowLike { readonly closed: boolean; focus(): void; close(): void }  // the WindowProxy in a browser
 type OpenResult =
-  | { status: 'opened' | 'owned-unverified' | 'focused'; owner: Owner; window: WindowLike }
-  | { status: 'already-open'; owner: Owner }
+  | { status: 'opened' | 'owned-unverified' | 'focused'; owner: Extract<Owner, { kind: 'owned' }>; window: WindowLike }
+  | { status: 'already-open'; owner: Extract<Owner, { kind: 'owned' }> }
   | { status: 'timeout' | 'superseded' | 'aborted' | 'suspended' | 'destroyed'; window: WindowLike | null }
   | { status: 'blocked' | 'unsupported' | 'not-ready' }
 
@@ -127,25 +129,41 @@ Calls and their failure modes:
   lock names over 1024 characters, S6 A31). Data passed to `send` and `announce` must
   be structured-cloneable; otherwise `TabulaError('invalid-argument')`. `announce`
   also refuses `undefined`, which means "not heard". `openParam` follows the same
-  name rules.
-- `open` throws `TabulaError('invalid-argument')` for an invalid URL and for
-  a `url` that is neither a string nor a `URL`, and for
+  name rules. An `options` argument that is not an object, a `signal` that is not an
+  `AbortSignal` and a listener that is not a function throw
+  `TabulaError('invalid-argument')` at call time, before anything is requested.
+- `open` resolves `url` against the document URL and throws
+  `TabulaError('invalid-argument')` for an invalid URL, for a `url` that is neither a
+  string nor a `URL`, for a URL that is not `http:` or `https:` on the document's own
+  origin (a popup elsewhere cannot join the namespace, and the open token must not
+  leave the origin), for `features` that is not a string, and for
   `features` containing `noopener` or `noreferrer` (the opener then gets no
   `WindowProxy`, so focus and confirmation cannot work), and for a `timeoutMs` that
   is not a finite number above 0. `timeoutMs` defaults to 10,000 ms; the
   `owned-unverified` grace period is 1,000 ms. When this epoch owns the role itself,
   `open` returns `already-open` and sends nothing. A second `open` of a role while
   one is pending and its window is live does not open or reload anything: it focuses
-  that window and returns the pending call's result. `window` in a result is the
+  that window and joins the pending open, settling with its result; the first call's
+  URL and `timeoutMs` stay in force, and each call's own `signal` ends only its own
+  wait (the open is given up when every joined call has aborted). When the pending
+  window is gone, a new `open` replaces it and the earlier call settles `superseded`.
+  A confirmation that arrives after the caller stopped waiting still binds the window
+  to its owner, so a later `open` gets `focused`. `window` in a result is the
   window this call opened, not a claim that its document owns the role; only
   `focused` and `opened` imply that. A reloaded opener has lost its `WindowProxy`
-  and gets `already-open` (with a `focus-request` to the owner). A `window.open` that
+  and gets `already-open` (with a `focus-request` to the owner): recovering the window
+  by name (`window.open('', name)`, S6 A36) would open a blank popup when it is
+  closed, so it is not used. A `window.open` that
   throws is `blocked` and reported; a `focus()` that throws, or a `closed` that
   throws, marks the window gone.
 - The channel opens synchronously in `createTabula` (and in the `pageshow` listener
   on restore), before any lock is requested, so `send` works from the first line:
   `sent`, or `unsupported` without `BroadcastChannel`, or `suspended` while
   suspended. A peer that has not yet opened its channel does not receive it.
+- `status()` is `frozen` from a `freeze` event to the next `resume` of an active
+  instance (a freeze while `initializing` leaves `initializing`). After `resume`
+  the status is `active` again at once, while reads stay unknown until the first
+  snapshot taken after the resume (G6).
 - Before the first snapshot (`initializing`), while `suspended`, and while frozen,
   `claim` and `open` return `not-ready`, before any `unsupported` or `aborted`
   answer (only an already aborted `signal` on `claim` or `open` answers `aborted`
@@ -167,12 +185,16 @@ Calls and their failure modes:
   capability, including a missing `crypto.randomUUID` or an unreadable
   `navigator.locks`.
 - `pagehide` with `persisted` false destroys the instance, as `destroy()` does.
-- `ready` settles once, with the capabilities, when the first epoch becomes
-  `active`; it rejects with `TabulaError('destroyed')` if `destroy()` comes first. A
+- `ready` settles once, with the capabilities, when the instance first becomes
+  `active` (if the first epoch was suspended before that, the epoch after the
+  restore settles it); it rejects with `TabulaError('destroyed')` if `destroy()` comes first. A
   bfcache restore does not re-settle it: watch `status` or `restored` instead. On
   restore the status moves `suspended` -> `initializing` -> `active`, and `restored`
   is emitted after `active`.
-- `leader.run` task signals abort with a `LeaderAbortReason`. After `lost`, `frozen`
+- `leader.run` task signals abort with a `LeaderAbortReason`, however the invocation
+  ends: a task that returns or throws gets `completed` or `error` on its signal, so
+  cleanup bound to the signal always runs (a synchronous setup that returns at once
+  therefore ends its registration, and its signal aborts, at once). After `lost`, `frozen`
   or `suspended` the registration stays active: whatever the task then returns or
   throws is ignored (not reported, not an end), and the task runs again on the next
   grant. A registration whose previous invocation is still unsettled does not queue
@@ -187,7 +209,8 @@ Calls and their failure modes:
   business); a reload reuses a token whose open has already settled, which the opener
   ignores.
 - Running 0.5 and 0.7 in the same document is not supported: both use the document's
-  `clientId`, so 0.7 would read a 0.5 owner in its own document as itself.
+  `clientId`, so 0.7 would read a 0.5 owner in its own document as itself, and the
+  registry (G14) does not see a 0.5 instance.
 
 `@thinkly/tabula-js/testing` exports the same core running on an in-memory runtime
 (simulated documents, lock table, channel, clock and lifecycle), so app tests exercise
@@ -212,7 +235,9 @@ Wire compatibility: channel messages carry no version field. A receiver ignores 
 kind it does not know and any extra keys on a kind it knows, so a later 1.x may add kinds
 and keys and still share the channel with 0.7 tabs. A change that 0.7 would misread
 moves to a new channel name (`tabula-js:v3:<ns>`), and a change to the meaning of a lock
-name moves to a new lock name.
+name moves to a new lock name. The registry is a `Map` from namespace to
+`{ teardown: Promise<void> | null }` (`null` while the instance is live); later 1.x
+bundles in the same realm keep that shape, so they chain on each other (G14).
 
 ## 3. Guarantees
 
@@ -228,12 +253,15 @@ name moves to a new lock name.
     after `destroy()`, `pagehide`, a steal by another tab, or a `release-leader`
     freeze, until it observes its aborted signal. No fairness or grant order (see
     non-guarantees).
-- **G2. Never faked.** Where Web Locks are missing, or `query()` or `request()`
-  throws in the probe (for example a sandboxed opaque-origin iframe, S5 A24),
+- **G2. Never faked.** Where Web Locks are missing, or `request()` throws in the
+  probe (for example a sandboxed opaque-origin iframe, S5 A24),
   `capabilities().locks` is `unsupported`, `claim` returns `unsupported`,
   `leader.run` ends with `unsupported`, `open` returns `unsupported`, owner reads
-  return unknown and `members.list()` returns `null`. Locks supported with `query()`
-  unsupported is a state of its own: `open` returns `unsupported` there too. `createTabula` never throws
+  return unknown and `members.list()` returns `null`. A `query()` that throws in the
+  probe makes only `query` `unsupported`: locks supported with `query()` unsupported
+  is a state of its own, where exclusion works, reads are unknown and `open` returns
+  `unsupported`. Such an instance still holds its membership lock, so its peers name
+  it as an owner. `createTabula` never throws
   for a missing capability.
   - Lane: L1, L2 (capability removed in the page).
 
@@ -249,12 +277,16 @@ name moves to a new lock name.
     reached by automated lanes (L5). Firefox fires no `freeze` and throttles hidden
     timers to about one tick per second (S8); membership needs no timer, so it
     holds there by the lock model. Safari hidden-tab behaviour is not measured
-    (L4, L5).
+    (L4, L5). A discarded tab leaves the list (its document is gone) while it still
+    shows in the tab strip; reloading it makes a new member. A prerendered document
+    (speculation rules) runs Tabula before activation and is a member then; this is
+    not measured.
 - **G4. Departure is discovered, not timed out.** When a document closes, crashes or
   is discarded, the browser releases its locks; every peer's shared watcher on its
   membership lock is granted, and the peer refreshes. No timer decides departure.
-  Every member is watched; scale was measured up to 20 tabs and 380 pending
-  watchers (S4 A28).
+  Every member is watched, so N tabs keep N(N-1) shared requests pending; scale was
+  measured up to 20 tabs and 380 pending watchers (S4 A28), and nothing above that is
+  measured.
   - Lane: L1, L2 (close, three engines), L3 (discard, crash; Chrome only).
   - Limits: a frozen peer's watcher grant runs only at its resume (S7 X2); every
     other peer watches independently. Discard was forced through `chrome://discards`
@@ -262,7 +294,8 @@ name moves to a new lock name.
     reached by automated lanes (L5).
 - **G5. Eventual discovery.** Each instance refreshes on a channel nudge, a watcher
   grant, `visibilitychange`, `pageshow`, `resume`, `focus`, and a backstop interval
-  (about once a minute when hidden, by browser throttling). After the lock table
+  (15 s while visible, about once a minute when hidden, by browser throttling). A
+  frozen instance does not refresh; it does at `resume`. After the lock table
   stops changing, every running instance reports it on its next refresh. Tabula
   promises the current state eventually, not observation of every short-lived
   participant.
@@ -272,13 +305,25 @@ name moves to a new lock name.
   - Limits: without `BroadcastChannel` there are no nudges: joins and owner changes
     are seen at the next lifecycle event or backstop (up to about a minute hidden).
 - **G6. Unknown is a value.** Before the first snapshot, while `suspended`, while
-  frozen, after `destroy()`, and when locks or `query()` are unsupported, reads return
-  `{ kind: 'unknown' }` (owners) or `null` (members), never "vacant" or "empty". This
-  epoch's own grants and releases show in its reads at once, before any refresh,
-  also after `resume`. The first snapshot, and the first one after a restore, is
-  reported as a change from unknown: `leader` and `role` listeners hear every owner
-  it shows, and `members` is emitted once, when the list first becomes non-`null`.
-  - Lane: L1.
+  frozen, after `resume` until the first snapshot taken after it, after `destroy()`,
+  and when locks or `query()` are unsupported, reads return `{ kind: 'unknown' }`
+  (owners) or `null` (members), never "vacant" or "empty". A snapshot whose query
+  started before a freeze is not applied after it. Whenever reads are known, this
+  epoch's own grants and releases show in them at once, before any refresh, laid
+  over the snapshot. A lock of this epoch's lost to another tab (a steal) is never
+  read as vacant: its owner reads `{ kind: 'unknown' }`, and is emitted as such,
+  until a snapshot taken after the loss names the new owner. The whole of the reads
+  becoming unknown emits no change event (`status` tells: `frozen`, `suspended`,
+  `destroyed`). The first snapshot, and the first one after a
+  restore, is reported as a change from unknown: the `leader` listener hears its
+  owner, `role` listeners hear every role it shows owned and, after a restore, every
+  role last heard as owned that is now vacant (a role vacant all along is not
+  announced), and `members` is emitted once, when the list first becomes non-`null`.
+  - Lane: L1. Reads are platform-independent core logic; L2 and L3 scenarios read
+    owners and members throughout.
+  - Limits: a crash or discard releases a document's locks in the browser, not in
+    the page's order, so a snapshot taken meanwhile can show its role owned with
+    `epochId: null` until the next refresh (see G13).
 - **G7. Snapshots are ordered.** A snapshot from an older epoch or an older sequence
   is dropped, so the lock-derived fields (membership, `self`, `isLeader`, `roles`,
   owners) never move back to an older state.
@@ -289,8 +334,10 @@ name moves to a new lock name.
   presence (visibility and last announced `meta`) when it starts an epoch, when its
   visibility changes, when it calls `announce`, and when a snapshot shows a new
   member, so a late joiner hears every live peer's meta. The channel opens before
-  the membership lock is requested, and presence heard before the first snapshot is
-  kept, so a peer that sees the new member first cannot be missed. Its own entry
+  the membership lock is requested, and presence from an epoch that no snapshot has
+  shown yet is kept (at any time, not only before the first snapshot) until a
+  snapshot shows it and later drops it, so a peer that sees the new member first
+  cannot be missed. Its own entry
   reflects `announce` at once whenever `members.list()` is not `null`. `self`, `isLeader` and `roles` come from the lock table.
   - Lane: L1, L2.
   - Limits: a peer that is frozen when a new member appears answers at its resume
@@ -313,8 +360,10 @@ name moves to a new lock name.
     by L2 or L3 (L4, L5).
 - **G10. Tabula keeps nothing into the bfcache.** On `pagehide` every held lock is
   released and every pending request aborted, and the channel is closed, so waiters
-  are granted and Tabula does not prevent caching. The app's own resources (an open
-  `EventSource`, an unload handler) can still prevent it.
+  are granted and Tabula does not block caching in Chrome (in Firefox the page is
+  not eligible at all: see Limits). A `destroy()` that is still waiting for its
+  releases closes its lingering channel at `pagehide`. The app's own resources (an
+  open `EventSource`, an unload handler) can still prevent it.
   - Lane: L1, L3 (Chrome: waiter granted and page restored, with held locks and
     pending watchers).
   - Limits: narrowed for Firefox by S8 A4 (Firefox 161, raw BiDi, 10/10 trials):
@@ -329,6 +378,10 @@ name moves to a new lock name.
     Accepted risk: releasing earlier would need the page to know a navigation is
     coming, which it cannot. Safari bfcache is not reachable by L2 (Playwright's
     WebKit never caches pages); checked by L4 (owner action).
+  - Limits: a lock the browser granted just before `pagehide`, whose callback has
+    not run yet, cannot be released in `pagehide`: Web Locks gives no handle before
+    the callback, and aborting a granted request does nothing (S1 A10). It is
+    released when the callback runs, at restore, or by the browser at eviction.
 - **G11. Freeze.** Default `freeze: 'keep'`: a frozen document keeps every lock, so
   exclusion is kept over availability. With `freeze: 'release-leader'` the leader
   lock is released inside the `freeze` listener, the running tasks' signals abort
@@ -339,10 +392,20 @@ name moves to a new lock name.
   no lock request (releasing a held lock is not one); channel messages that the browser delivers are recorded and
   handled at `resume`, except app messages, which reach `channel.on` listeners as
   the browser delivers them. Inside such a listener `claim` and `open` return
-  `not-ready`; `send` and `announce` work.
+  `not-ready`; `send` and `announce` work. `status()` is `frozen` meanwhile. At
+  `resume` reads stay unknown and no leader task starts until the first snapshot
+  taken after the resume, so a lock stolen or a peer gone while frozen is learned
+  first; a lock grant the browser made while frozen is delivered at resume (a claim
+  in flight then resolves `claimed`, or `not-ready` if the instance was suspended or
+  destroyed meanwhile).
   - Lane: L1, L3 (real freeze in Chrome).
-  - Limits: Firefox and Safari fire no `freeze` event, so `release-leader` is a
-    no-op there. `release-leader` trades exclusion for availability: after resume the
+  - Limits: Firefox fires no `freeze` event (S8), so `release-leader` is a no-op
+    there; Safari's behaviour is not measured (L4, L5). A grant the browser made
+    just before the freeze, whose callback has not run, cannot be released by
+    `release-leader` (no handle exists before the callback, S1 A10); it is released
+    when the callback runs at resume. A frozen page's sockets and fetches stay as
+    they were: a `release-leader` task that checks its signal only after an `await`
+    leaves its connection open through the freeze, next to its successor's. `release-leader` trades exclusion for availability: after resume the
     old task can overlap its successor until it observes its aborted signal, so for
     that moment two tabs may run leader work. That is why it is an option and not the
     default. Choose it only when the leader's effects are idempotent or deduplicated
@@ -352,7 +415,8 @@ name moves to a new lock name.
   reported asynchronously (`handle.signal`, the task's `signal`); already-scheduled
   work can run first, and effects already started still happen. Anything with effects
   outside the page must be fenced by the server using `claimId` (a correlation id,
-  not an ordered fence: the server arbitrates). Roles carry it on the handle; each
+  not an ordered fence: the server arbitrates, so it must record which `claimId` it
+  accepted as current to reject a stale one; ids carry no order). Roles carry it on the handle; each
   leader task invocation receives one as `lease.claimId`.
   - Lane: L1 (loss by steal, by teardown).
   - Limits: no browser lane can prove server fencing; S4 A21 showed local fencing
@@ -388,9 +452,12 @@ name moves to a new lock name.
 
 - **G15. Leader tasks.** The instance queues for the leader lock only while at least
   one registration is active and the instance is active. On grant every active task
-  runs with its own signal. `stop()` aborts the task's signal with `stopped` and
-  releases the lock after the task settles (if no other registration is active); a
-  task that never settles keeps the lock until `destroy()` or `pagehide`. A task that
+  runs with its own signal; a registration made while this instance already holds
+  the lock starts at once. Every invocation's signal aborts when it ends, with
+  `completed` or `error` if the task itself ended it. `stop()` aborts the task's
+  signal with `stopped` and releases the lock after the task settles (if no other
+  registration is active); a task that never settles keeps the lock until
+  `destroy()` or `pagehide`, and its `stop()` settles at `destroy()`. A task that
   throws or rejects without an abort is reported via `reportError` and its
   registration ends with `error`; a task that returns without an abort ends with
   `completed`. `done` never rejects. The lock is held for the registrations that are
@@ -404,10 +471,12 @@ name moves to a new lock name.
 
 - **G16. Claim is immediate and a value.** `claim` never waits for another holder: it
   returns `claimed`, `held` (with the owner from the latest snapshot), `aborted`
-  (signal already aborted, or aborted before the lock was granted: the lock is then
-  released at once), `unsupported`, or `not-ready` (before the first snapshot,
-  while suspended or frozen, or when the instance was suspended or destroyed while
-  the refused claim waited for its snapshot). A handle ends exactly once, with
+  (signal already aborted, or aborted before the lock was granted or before a
+  refusal settled: a granted lock is then released at once), `unsupported` (also
+  when the lock request itself was rejected), or `not-ready` (before the first
+  snapshot, while suspended or frozen, or when the instance was suspended, frozen or
+  destroyed while the claim waited). A refusal answers in the call's own order:
+  `not-ready`, then `aborted`, then `unsupported`, then `held`. A handle ends exactly once, with
   `released`, `lost`, `suspended` or `destroyed`; aborting `options.signal` releases
   it, and a signal left behind never keeps a listener on it.
   - Lane: L1, L2.
@@ -435,13 +504,22 @@ name moves to a new lock name.
     `held`. A `WindowProxy` whose owner changed, or that a cross-origin-opener policy
     severed (S5 A22), is dropped instead of focused. `focus-request` reaches the
     owner only if it runs 0.7 with a channel and is live and not frozen; a 0.5 owner
-    never gets it. Exclusion is never at risk.
+    never gets it. Exclusion is never at risk. A click allows one popup: the first
+    `window.open` consumes the activation (S2), so a second `open` in the same
+    gesture is `blocked`. An `owned-unverified` window is not bound to its owner, so
+    a later `open` returns `already-open` for it, not `focused`. The open token stays
+    in the opened document's URL: a copy of that URL loaded in another tab before the
+    popup claims can confirm the token and be bound to the opener's window, so a
+    later `focused` focuses the popup while another tab owns the role (not measured;
+    exclusion is not at risk).
 - **G18. Focus.** `focused` is reported only when `focus()` was called on this
   epoch's own `WindowProxy` for that window. Tabula does not promise that the
   browser foregrounds it. `focus-request` is delivery of a request, not focus.
-  - Lane: L3 (a tab opened by the opener is foregrounded by `focus()` inside a real
-    click in real Chrome, S6 A35).
-  - Limits: focus of a separate popup window was inconclusive in S6 and is L5; no
+  - Lane: L1 (`focused` only after `focus()` on the bound window), L3 (a tab opened
+    by the opener is foregrounded by `focus()` inside a real click in real Chrome,
+    S6 A35).
+  - Limits: focus of a separate popup window was inconclusive in S6 (not
+    foregrounded in 3 of 3 trials) and is L5; no
     automated lane reaches Firefox or Safari focus (L5, owner action).
 
 ### Channel, events, errors, reads
@@ -460,8 +538,9 @@ name moves to a new lock name.
     channel is open; there is no replay.
 - **G20. Isolated listeners.** A throwing app listener is reported via `reportError`
   and does not stop core handling or other listeners. A listener removed, aborted or
-  ended by `destroy()` during an emit is not called by that emit. Internal messages never reach
-  app listeners.
+  ended by `destroy()` during an emit is not called by that emit, and a listener is
+  never called once its own `signal` has aborted, even when another abort listener
+  on that signal emits first. Internal messages never reach app listeners.
   - Lane: L1.
   - Limits: errors go to the runtime's `reportError` (the global one in browsers,
     `console.error` where it is missing; the memory runtime collects them).
@@ -481,6 +560,10 @@ name moves to a new lock name.
     reads a 0.5 release at its next refresh (G5): a lifecycle event or the backstop,
     15 s while visible. `claim` asks the lock table and is never stale. Exclusion is
     never at risk.
+  - Limits: every 0.5 tab requests the leader lock when it starts, so while a 0.5
+    tab is open it may hold leadership and 0.7 `leader.run` registrations wait until
+    it leaves; that is the shared exclusion working, and the 0.5 tab does the leader
+    work meanwhile.
   - Limits: the 0.5 side cannot name a 0.7 owner. 0.5 builds its owner view from its
     own broadcasts, which 0.7 does not send, so a 0.5 `claim` of a role a 0.7 tab
     holds returns `conflict` with `owner: null`, and `views.has(role)` is false.
@@ -513,7 +596,7 @@ name moves to a new lock name.
 | G15 | yes | yes | freeze | |
 | G16 | yes | yes | | |
 | G17 | yes | | popup | Safari popups; Firefox real click |
-| G18 | | | tab focus | popup-window focus; Firefox, Safari focus |
+| G18 | yes | | tab focus | popup-window focus; Firefox, Safari focus |
 | G19 | yes | yes | | |
 | G20, G21 | yes | | | |
 | G22 | | yes | | |

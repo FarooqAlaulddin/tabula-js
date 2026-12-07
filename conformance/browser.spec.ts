@@ -8,6 +8,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 function browserDriver(context: BrowserContext, engine: string, baseURL: string): Driver {
 	return {
 		engine,
+		baseUrl: baseURL,
 		async open(options) {
 			const page = await context.newPage()
 			const errors: string[] = []
@@ -16,6 +17,15 @@ function browserDriver(context: BrowserContext, engine: string, baseURL: string)
 				await page.addInitScript(() => {
 					Object.defineProperty(Navigator.prototype, 'locks', {
 						value: undefined,
+						configurable: true,
+					})
+				})
+			if (options?.query === false)
+				await page.addInitScript(() => {
+					Object.defineProperty(LockManager.prototype, 'query', {
+						value() {
+							throw new Error('query is unavailable')
+						},
 						configurable: true,
 					})
 				})

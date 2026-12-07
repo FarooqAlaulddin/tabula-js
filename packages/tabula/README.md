@@ -97,7 +97,7 @@ Main entry, `@thinkly/tabula-js`:
 | `TabulaOptions` | type: `namespace`, `freeze`, `openParam` |
 | `Capabilities` | type: what the browser supports |
 | `Support` | type: `'supported' \| 'unsupported'` |
-| `Status` | type: `initializing`, `active`, `suspended`, `destroyed` |
+| `Status` | type: `initializing`, `active`, `frozen`, `suspended`, `destroyed` |
 | `Owner` | type: `owned`, `vacant` or `unknown` |
 | `Member` | type: one live tab |
 | `ClaimResult` | type: result of `roles.claim` |

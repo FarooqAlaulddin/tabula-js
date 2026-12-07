@@ -34,6 +34,16 @@ export interface AgentApi {
 	release(namespace: string, role: string): Promise<void>
 	handleEnd(namespace: string, role: string): string | null
 	roleOwner(namespace: string, role: string): Plain
+	/** Like claim, with an AbortSignal: aborted before the call, or later through abortSignal. */
+	claimSigned(namespace: string, role: string, abortedFirst: boolean): Promise<Plain>
+	/** How many focus requests the handle of a claimed role has heard. */
+	focusRequests(namespace: string, role: string): number
+	/** roles.open: the status, the owner, and whether a window came back. */
+	open(namespace: string, role: string, url: string, abortedFirst?: boolean): Promise<Plain>
+	/** Aborts the controller behind a signed claim or listener (key as given there). */
+	abortSignal(namespace: string, key: string): void
+	/** channel.on with a signal: aborted before the call, or later through abortSignal. */
+	listenSigned(namespace: string, type: string, key: string, abortedFirst: boolean): void
 	members(namespace: string): Plain
 	announce(namespace: string, meta: Plain): void
 	listen(namespace: string, type: string): void
@@ -46,8 +56,22 @@ interface Slot {
 	leaderLog: string[]
 	leaderEnd: Plain
 	registration: { stop(): Promise<void> } | null
-	handles: Map<string, { reason: string | null; release(): Promise<void> }>
+	handles: Map<string, { reason: string | null; focus: number; release(): Promise<void> }>
 	received: Map<string, Plain[]>
+	controllers: Map<string, AbortController>
+}
+
+/**
+ * A page opened by roles.open boots itself from its URL: ?conf-ns=..&conf-role=.. makes it
+ * create the instance and claim the role, as the page an app opens would.
+ */
+export function bootFromSearch(agent: AgentApi, search: string): void {
+	const params = new URLSearchParams(search)
+	const namespace = params.get('conf-ns')
+	const role = params.get('conf-role')
+	if (!namespace || !role) return
+	agent.create(namespace)
+	void agent.ready(namespace).then(() => agent.claim(namespace, role))
 }
 
 export function createAgent(make: (options: TabulaOptions) => Tabula<any, any>): AgentApi {
@@ -63,6 +87,35 @@ export function createAgent(make: (options: TabulaOptions) => Tabula<any, any>):
 		name: (error as { name?: string })?.name,
 	})
 	const plain = (value: unknown): Plain => JSON.parse(JSON.stringify(value ?? null))
+	const claimWith = async (
+		namespace: string,
+		role: string,
+		signal?: AbortSignal,
+	): Promise<Plain> => {
+		const s = slot(namespace)
+		let result: Awaited<ReturnType<typeof s.tabula.roles.claim>>
+		try {
+			result = await s.tabula.roles.claim(role, signal ? { signal } : undefined)
+		} catch (error) {
+			return plain(errorOf(error))
+		}
+		if (result.status === 'claimed') {
+			const handle = result.handle
+			const entry = {
+				focus: 0,
+				get reason() {
+					return handle.reason
+				},
+				release: () => handle.release(),
+			}
+			handle.on('focus-request', () => {
+				entry.focus += 1
+			})
+			s.handles.set(role, entry)
+			return { status: 'claimed' }
+		}
+		return plain(result)
+	}
 
 	return {
 		create(namespace, options = {}) {
@@ -75,6 +128,7 @@ export function createAgent(make: (options: TabulaOptions) => Tabula<any, any>):
 					registration: null,
 					handles: new Map(),
 					received: new Map(),
+					controllers: new Map(),
 				})
 				return {
 					ok: true,
@@ -133,24 +187,47 @@ export function createAgent(make: (options: TabulaOptions) => Tabula<any, any>):
 		leaderEnd: (namespace) => slot(namespace).leaderEnd,
 		leaderOwner: (namespace) => plain(slot(namespace).tabula.leader.owner()),
 		async claim(namespace, role) {
+			return claimWith(namespace, role)
+		},
+		async claimSigned(namespace, role, abortedFirst) {
+			const controller = new AbortController()
+			slot(namespace).controllers.set(`claim:${role}`, controller)
+			if (abortedFirst) controller.abort()
+			return claimWith(namespace, role, controller.signal)
+		},
+		focusRequests: (namespace, role) => slot(namespace).handles.get(role)?.focus ?? 0,
+		async open(namespace, role, url, abortedFirst = false) {
 			const s = slot(namespace)
-			let result: Awaited<ReturnType<typeof s.tabula.roles.claim>>
+			const controller = new AbortController()
+			if (abortedFirst) controller.abort()
 			try {
-				result = await s.tabula.roles.claim(role)
+				const result = await s.tabula.roles.open(role, url, { signal: controller.signal })
+				return plain({
+					status: result.status,
+					owner: 'owner' in result ? result.owner : null,
+					window: 'window' in result && result.window !== null,
+				})
 			} catch (error) {
 				return plain(errorOf(error))
 			}
-			if (result.status === 'claimed') {
-				const handle = result.handle
-				s.handles.set(role, {
-					get reason() {
-						return handle.reason
-					},
-					release: () => handle.release(),
-				})
-				return { status: 'claimed' }
-			}
-			return plain(result)
+		},
+		abortSignal(namespace, key) {
+			slot(namespace).controllers.get(key)?.abort()
+		},
+		listenSigned(namespace, type, key, abortedFirst) {
+			const s = slot(namespace)
+			const controller = new AbortController()
+			s.controllers.set(key, controller)
+			if (abortedFirst) controller.abort()
+			const list: Plain[] = []
+			s.received.set(key, list)
+			s.tabula.channel.on(
+				type,
+				(data, meta) => {
+					list.push(plain({ data, from: meta.from }))
+				},
+				{ signal: controller.signal },
+			)
 		},
 		async release(namespace, role) {
 			await slot(namespace).handles.get(role)?.release()

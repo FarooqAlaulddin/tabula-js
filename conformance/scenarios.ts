@@ -27,7 +27,9 @@ export interface Tab {
 }
 export interface Driver {
 	readonly engine: string
-	open(options?: { locks?: false }): Promise<Tab>
+	/** The origin tabs and opened pages are served from, with a trailing slash. */
+	readonly baseUrl: string
+	open(options?: { locks?: false; query?: false }): Promise<Tab>
 	/** Polls cond (real time in browsers, virtual time in memory) until it holds. */
 	until(what: string, cond: () => Promise<boolean>): Promise<void>
 }
@@ -433,6 +435,186 @@ export const scenarios: Scenario[] = [
 			await ready(a, ns)
 			assert.deepEqual(await a.agent.claim(ns, 'r'.repeat(257)), bad)
 			assert.deepEqual(await a.agent.claim(ns, ''), bad)
+		},
+	},
+	{
+		name: 'roles.open: a vacant role opens a window that claims it, the opener then focuses it, another tab is told already-open',
+		guarantees: ['G17'],
+		async run(d) {
+			const ns = unique('open')
+			const role = 'viewer'
+			const a = await d.open()
+			const b = await d.open()
+			await ready(a, ns)
+			await ready(b, ns)
+			// precondition: nobody holds the role and both tabs read it vacant
+			assert.equal(kindOf(await a.agent.roleOwner(ns, role)), 'vacant')
+			assert.equal(named((await a.locks()).held, roleName(ns, role)).length, 0)
+			const url = `${d.baseUrl}?conf-ns=${enc(ns)}&conf-role=${enc(role)}`
+			const first = (await a.agent.open(ns, role, url)) as any
+			assert.equal(first.status, 'opened', `open: ${JSON.stringify(first)}`)
+			assert.equal(first.window, true, 'the opener holds the window')
+			assert.equal(first.owner.kind, 'owned')
+			assert.equal(first.owner.self, false, 'the opened page owns it, not the opener')
+			assert.equal(named((await b.locks()).held, roleName(ns, role)).length, 1, 'one holder')
+			// the same opener holds a live window bound to the owner: it is focused, not reopened
+			const second = (await a.agent.open(ns, role, url)) as any
+			assert.equal(second.status, 'focused', `second open: ${JSON.stringify(second)}`)
+			assert.equal(second.window, true)
+			assert.equal(second.owner.epochId, first.owner.epochId)
+			assert.equal(named((await b.locks()).held, roleName(ns, role)).length, 1, 'still one holder')
+			// another tab has no window of its own for it: already-open, naming the same owner
+			await d.until(
+				'b sees the owner',
+				async () => kindOf(await b.agent.roleOwner(ns, role)) === 'owned',
+			)
+			const third = (await b.agent.open(ns, role, url)) as any
+			assert.equal(third.status, 'already-open', `third open: ${JSON.stringify(third)}`)
+			assert.equal(third.window, false)
+			assert.equal(third.owner.epochId, first.owner.epochId)
+			assert.equal(named((await b.locks()).held, roleName(ns, role)).length, 1, 'still one holder')
+		},
+	},
+	{
+		name: 'roles.open: already-open sends a focus request that the owner handle hears',
+		guarantees: ['G17'],
+		async run(d) {
+			const ns = unique('focus')
+			const role = 'editor'
+			const a = await d.open()
+			const b = await d.open()
+			const ea = (await ready(a, ns)).epochId
+			await ready(b, ns)
+			assert.deepEqual(await a.agent.claim(ns, role), { status: 'claimed' })
+			// precondition: the owner has heard nothing, and b reads a as the owner
+			assert.equal(await a.agent.focusRequests(ns, role), 0)
+			await d.until(
+				'b sees the owner',
+				async () => kindOf(await b.agent.roleOwner(ns, role)) === 'owned',
+			)
+			const url = `${d.baseUrl}?unused=1`
+			assert.deepEqual(await b.agent.open(ns, role, url), {
+				status: 'already-open',
+				owner: { kind: 'owned', epochId: ea, self: false },
+				window: false,
+			})
+			await d.until(
+				'the owner hears the focus request',
+				async () => (await a.agent.focusRequests(ns, role)) === 1,
+			)
+			assert.equal(await b.agent.focusRequests(ns, role), 0, 'the asking tab hears nothing')
+			assert.equal(await a.agent.handleEnd(ns, role), null, 'the owner keeps the role')
+			assert.equal(named((await b.locks()).held, roleName(ns, role)).length, 1)
+		},
+	},
+	{
+		name: 'AbortSignal: an aborted signal answers aborted on claim and open and holds nothing; aborting a claim signal releases',
+		guarantees: ['G16', 'G17'],
+		async run(d) {
+			const ns = unique('abort')
+			const a = await d.open()
+			const b = await d.open()
+			await ready(a, ns)
+			await ready(b, ns)
+			const url = `${d.baseUrl}?conf-ns=${enc(ns)}&conf-role=r`
+			// claim: an already-aborted signal is answered aborted and the role stays free
+			assert.equal(named((await a.locks()).held, roleName(ns, 'r')).length, 0, 'precondition')
+			assert.deepEqual(await a.agent.claimSigned(ns, 'r', true), { status: 'aborted' })
+			assert.equal(named((await b.locks()).held, roleName(ns, 'r')).length, 0, 'no lock left')
+			assert.equal(kindOf(await b.agent.roleOwner(ns, 'r')), 'vacant')
+			// open: an already-aborted signal is answered aborted with no window and no claim
+			assert.deepEqual(await a.agent.open(ns, 'r', url, true), {
+				status: 'aborted',
+				owner: null,
+				window: false,
+			})
+			assert.equal(named((await b.locks()).held, roleName(ns, 'r')).length, 0, 'nothing opened')
+			// a live signal: the claim succeeds, aborting the signal releases the handle
+			assert.deepEqual(await a.agent.claimSigned(ns, 'live', false), { status: 'claimed' })
+			assert.equal(named((await b.locks()).held, roleName(ns, 'live')).length, 1, 'precondition')
+			assert.equal(await a.agent.handleEnd(ns, 'live'), null)
+			await a.agent.abortSignal(ns, 'claim:live')
+			await d.until(
+				'the handle is released',
+				async () => (await a.agent.handleEnd(ns, 'live')) === 'released',
+			)
+			await d.until(
+				'the lock is free',
+				async () => named((await b.locks()).held, roleName(ns, 'live')).length === 0,
+			)
+			assert.deepEqual(await b.agent.claim(ns, 'live'), { status: 'claimed' })
+		},
+	},
+	{
+		name: 'AbortSignal: an aborted listener signal never delivers; aborting it later removes only that listener',
+		guarantees: ['G19', 'G20'],
+		async run(d) {
+			const ns = unique('listen-abort')
+			const a = await d.open()
+			const b = await d.open()
+			await ready(a, ns)
+			await ready(b, ns)
+			await b.agent.listenSigned(ns, 'sig', 'dead', true)
+			await b.agent.listenSigned(ns, 'sig', 'gone', false)
+			await b.agent.listenSigned(ns, 'sig', 'kept', false)
+			// precondition: a live listener receives, the one aborted before the call does not
+			assert.equal(await a.agent.send(ns, 'sig', 1), 'sent')
+			await d.until('live listeners receive', async () => {
+				const list = (await b.agent.received(ns, 'kept')) as unknown[]
+				return list.length === 1 && (await b.agent.received(ns, 'gone')).length === 1
+			})
+			assert.deepEqual(await b.agent.received(ns, 'dead'), [], 'aborted before the call')
+			await b.agent.abortSignal(ns, 'gone')
+			assert.equal(await a.agent.send(ns, 'sig', 2), 'sent')
+			await d.until(
+				'the kept listener hears the second message',
+				async () => (await b.agent.received(ns, 'kept')).length === 2,
+			)
+			assert.equal((await b.agent.received(ns, 'gone')).length, 1, 'aborted: removed')
+			assert.deepEqual(await b.agent.received(ns, 'dead'), [])
+		},
+	},
+	{
+		name: 'query unsupported: locks work, reads are unknown, claim works, open is unsupported',
+		guarantees: ['G2', 'G6'],
+		async run(d) {
+			const plain = await d.open()
+			const nsp = unique('query-on')
+			assert.equal(((await ready(plain, nsp)).caps as any).query, 'supported', 'precondition')
+			const bare = await d.open({ query: false })
+			const ns = unique('query-off')
+			const created = await bare.agent.create(ns)
+			assert.equal(created.ok, true, 'createTabula never throws for a missing query')
+			assert.deepEqual(await bare.agent.ready(ns), {
+				locks: 'supported',
+				query: 'unsupported',
+				channel: 'supported',
+			})
+			assert.equal(await bare.agent.status(ns), 'active')
+			// exclusion works: the role is taken and visible in the lock table
+			assert.deepEqual(await bare.agent.claim(ns, 'editor'), { status: 'claimed' })
+			assert.equal(named((await plain.locks()).held, roleName(ns, 'editor')).length, 1)
+			assert.deepEqual(await bare.agent.claim(ns, 'editor'), {
+				status: 'held',
+				owner: { kind: 'unknown' },
+			})
+			// reads stay unknown or null, never vacant or empty
+			assert.equal(kindOf(await bare.agent.leaderOwner(ns)), 'unknown')
+			assert.equal(kindOf(await bare.agent.roleOwner(ns, 'other')), 'unknown')
+			assert.equal(await bare.agent.members(ns), null)
+			// open cannot confirm anything without observation
+			const url = `${d.baseUrl}?conf-ns=${enc(ns)}&conf-role=viewer`
+			assert.deepEqual(await bare.agent.open(ns, 'viewer', url), {
+				status: 'unsupported',
+				owner: null,
+				window: false,
+			})
+			assert.equal(named((await plain.locks()).held, roleName(ns, 'viewer')).length, 0, 'no popup')
+			// the leader still runs
+			await bare.agent.leaderRun(ns)
+			await d.until('the leader task starts', async () =>
+				(await bare.agent.leaderLog(ns)).includes('start'),
+			)
 		},
 	},
 ]

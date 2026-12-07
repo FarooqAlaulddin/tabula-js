@@ -263,6 +263,13 @@ type Barrier = 'grant' | 'nudge' | 'release'
 type Event = 'freeze' | 'bfcache' | 'remount' | 'crash'
 const BARRIERS: Barrier[] = ['grant', 'nudge', 'release']
 const EVENTS: Event[] = ['freeze', 'bfcache', 'remount', 'crash']
+const PROFILES: EngineProfile[] = [
+	'chrome-158',
+	'chromium-145',
+	'firefox-161',
+	'webkit-26',
+	'unknown',
+]
 
 async function cell(barrier: Barrier, event: Event, channel: boolean, profile: EngineProfile) {
 	const rig = new Rig(profile, channel, 7)
@@ -355,8 +362,16 @@ async function cell(barrier: Barrier, event: Event, channel: boolean, profile: E
 		expect(A.doc.state).toBe('active')
 	} else if (event === 'bfcache') {
 		await A.doc.enterCache()
-		expect(A.doc.log).toContain('pagehide:persisted')
-		expect(['cached', 'dead'], 'cached, or evicted by the engine').toContain(A.doc.state)
+		if (profile === 'firefox-161') {
+			// G9/G10: Firefox never caches a page that holds a lock (A holds membership and
+			// leadership): the navigation is a plain close, with no persisted pagehide.
+			expect(A.doc.log).toContain('pagehide')
+			expect(A.doc.log).not.toContain('pagehide:persisted')
+			expect(A.doc.state, 'a lock-holding page is closed, not cached').toBe('dead')
+		} else {
+			expect(A.doc.log).toContain('pagehide:persisted')
+			expect(['cached', 'dead'], 'cached, or evicted by the engine').toContain(A.doc.state)
+		}
 		await rig.step(5, 20)
 		if (A.doc.state === 'cached') A.doc.restore()
 	} else if (event === 'remount') {
@@ -437,7 +452,7 @@ async function cell(barrier: Barrier, event: Event, channel: boolean, profile: E
 }
 
 describe('composed barrier matrix (A owns, B waits, C opens)', () => {
-	for (const profile of ['chrome-158', 'chromium-145'] as EngineProfile[])
+	for (const profile of PROFILES)
 		for (const channel of [true, false])
 			describe(`${profile}, ${channel ? 'channel on' : 'channel disabled'}`, () => {
 				for (const barrier of BARRIERS)

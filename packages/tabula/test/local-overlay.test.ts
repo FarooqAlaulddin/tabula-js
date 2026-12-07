@@ -2,11 +2,14 @@ import { NS, leaderName, newWorld, roleName, tracked } from './helpers'
 
 type T = ReturnType<typeof tracked>
 
-/** Every read of this epoch reflects its own locks, for leader, role and membership. */
-function expectOwnLocks(tab: T, roles: string[], label: string) {
+/**
+ * Every read of this epoch reflects its own locks, for leader, role and membership. Right after
+ * a resume (`resuming`) every read may still be unknown, all together, until the next snapshot.
+ */
+function expectOwnLocks(tab: T, roles: string[], label: string, resuming = false) {
 	const { t, held } = tab
-	if (t.status() !== 'active') return
-	if (tab.doc.state === 'frozen') {
+	if (t.status() !== 'active' && t.status() !== 'frozen') return
+	if (tab.doc.state === 'frozen' || (resuming && t.members.list() === null)) {
 		expect(t.leader.owner(), `${label}: frozen leader`).toEqual({ kind: 'unknown' })
 		expect(t.members.list(), `${label}: frozen members`).toBeNull()
 		for (const role of roles)
@@ -88,9 +91,15 @@ describe("local overlay: reads reflect this epoch's own grants and releases", ()
 			]
 			const regs = new Map<T, Array<{ stop(): Promise<void> }>>()
 			const handles = new Map<T, Array<{ release(): Promise<void> }>>()
+			const resumedAt = new Map<T, number>()
 			const check = (label: string) => {
 				for (const [i, tab] of tabs.entries())
-					expectOwnLocks(tab, ROLES, `seed ${seed} tab ${i} ${label}`)
+					expectOwnLocks(
+						tab,
+						ROLES,
+						`seed ${seed} tab ${i} ${label}`,
+						w.now - (resumedAt.get(tab) ?? Number.NEGATIVE_INFINITY) <= 20,
+					)
 			}
 			await w.settle()
 			check('start')
@@ -138,7 +147,10 @@ describe("local overlay: reads reflect this epoch's own grants and releases", ()
 					if (had && tab.doc.state === 'frozen')
 						expect(tab.t.leader.owner(), `${label}: frozen leader`).toEqual({ kind: 'unknown' })
 				}
-				if (op === 'resume') tab.doc.resume()
+				if (op === 'resume' && tab.doc.state === 'frozen') {
+					tab.doc.resume()
+					resumedAt.set(tab, w.now)
+				}
 				if (op === 'cache') await tab.doc.enterCache()
 				if (op === 'restore') tab.doc.restore()
 				await w.advance(0)

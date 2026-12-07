@@ -468,6 +468,10 @@ addEventListener('pageshow', (e) => note('pageshow', { persisted: e.persisted })
 const auto = params.get('auto')
 const ns = params.get('ns')
 if (auto && ns) {
-	api.create({ namespace: ns })
+	const freeze = params.get('freeze')
+	api.create({
+		namespace: ns,
+		...(freeze === 'keep' || freeze === 'release-leader' ? { freeze } : {}),
+	})
 	void api.ready().then(() => api.claim(auto))
 }

@@ -26,9 +26,9 @@ command that proves its exit check and the result observed when it was run.
 | First consumer named (Thread), its jobs and scenarios T1-T9 cite its code | PASS | `CONSUMER-THREAD.md` |
 | Contract: every guarantee names its lane and limits | PASS | `docs/CONTRACT-v2.md` G1-G22, section 5 table |
 | agy review of the contract, every finding resolved | PASS | 18 findings below, 17 accepted, 1 partly accepted |
-| Codex review of the contract | BLOCKED | `codex exec` -> `ERROR: You've hit your usage limit ... try again at Dec 9th, 2026 11:59 PM.` Re-run the same prompt when the quota returns; see Owner actions |
+| Codex review of the contract | REPLACED | `codex exec` -> `ERROR: You've hit your usage limit ... try again at Dec 9th, 2026 11:59 PM.` Owner decision 2026-12-07: Codex is skipped and replaced by agy `gemini-4-carbon-high` (a third model, no Claude models); see "Third critic" below |
 | Substitute second critic (agy, `gemini-4-hydrogen-xhigh`, a different model from the first agy run; no Claude models) | PASS | same prompt and files; 16 findings (H1-H16), output `reviews/hydrogen-contract.md`; resolutions below; contract changes landed first, then the core |
-| API freeze | PASS on two critics; Codex OWNER ACTION | frozen on agy and the substitute critic. Codex was still blocked when 1.0.0 was packed: `codex exec` on 2026-12-07 -> `ERROR: You've hit your usage limit ... try again at Dec 9th, 2026 11:59 PM.` 1.0.0 is packed but not published, so the rule becomes: any breaking Codex finding is fixed, and 1.0.0 is re-packed and its checks re-run, before the owner publishes (Owner actions 2 and 8) |
+| API freeze | PASS on three critics | frozen on agy and the substitute critic; the third critic (Codex's replacement) changed the API after the freeze, and every change is listed under "API changes after the freeze" with 0.7.0 re-packed and its checks re-run |
 
 ### Question asked (both critics, read-only)
 
@@ -168,6 +168,7 @@ API changes after the freeze:
 - Commit `fix: core review findings C1-C25` (testing entry only; the main entry's declarations are unchanged): `DocumentFaults` exported; `WorldOptions.queryLatency` and `channelJitter`; `EngineProfile` adds `firefox-161`, `webkit-26`; `DocumentOptions.clientId`, `secure`, `coop`; `MemoryDocument.faults`, `reload()`, `windows`; `MemoryWindow.gone`; `World.uuid()`, `World.waits()`. Reason: the review found the simulation kinder than browsers (C22); the realistic simulation and its fault injection are what reproduce C1-C25. The baseline `1.0.0-next.0` was regenerated in the same commit.
 - Commit `chore: version 1.0.0`: no API change. The baseline `v1-milestone/api-baselines/1.0.0` is added in the same commit; `diff -r` against `1.0.0-next.0` differs only in the version, the package tree hash and the tarball file name.
 - Commit `chore: release the new core as 0.7.0, not 1.0.0` (owner decision, 2026-12-07: the redesign is a large change, not a stable 1.0): no API change. Baseline `1.0.0` removed (never published), `v1-milestone/api-baselines/0.7.0` added in the same commit; `diff -r` against `1.0.0-next.0` differs only in the version, the package tree hash and the tarball file name.
+- Commit `fix: third critic findings K1-K14 and R1-R18`, baseline `0.7.0` regenerated in the same commit (`diff` against `1.0.0-next.0`). Main entry: `Status` adds `frozen` (K2: a frozen instance says so); `LeaderAbortReason` adds `completed` and `error` (K1: the task signal aborts however the invocation ends); `OpenResult`'s `owner` narrowed to the owned case (K13: an open result always names a holder); `WindowLike.close()` (K3: a window that is not ours is closed); `announce(meta: P & ({} | null))` (K4a: `undefined` is refused, and now by the type too); `send` takes no data argument when the message type allows `undefined` (K4b). Testing entry: the same, plus `Runtime.now()` removed (nothing called it), `Runtime.clearTimeout` documented to ignore null, and the memory runtime's test hooks used by the R10 cells and R14-R16 (`Task.timer` and `port`, `World.options` readable, `World.timersOf`, `World.hasPendingDelivery`, `MemoryWindow.severed` and `close()`, `MemoryWindow.opener` reassignable). The `0.7.0` declaration files are now tracked (`git add -f`: a `dist` ignore rule had kept them out of the commit that created the baseline; its manifest's hashes were already checked).
 
 ### Budget
 
@@ -186,6 +187,7 @@ Measurement rules, fixed so the number cannot drift:
 | After removing the unreachable `send` result and adding the wire-compatibility rule | 1,332 + 31 + 115 = 1,478 | 6,970 B |
 | After G21 meta copying and freezing (N1) and the `WindowLike` export | 1,346 + 32 + 115 = 1,493 | 7,038 B |
 | After the core review fixes C1-C25 (see Core hardening) | 1,516 + 32 + 132 = 1,680 | 7,835 B |
+| After the third critic's fixes K1-K14 and R1-R18 (see Third critic) | 1,623 + 32 + 125 = 1,780 | 8,160 B (8,179 B as the package gate measures it) |
 
 The third row's step removed duplicated paths (four shared helpers replacing repeated try/catch, rebuild and freeze-and-resolve code), dead state (an unread registry version, a write-only hold state, a settled flag made redundant by promises settling once, and a flag that always equalled `frozen`) and pass-through wrappers, and shortened multi-line comments to one line each with their guarantee ids kept. The wire envelope's one-letter keys are a deliberate size choice and carry a legend in `core.ts`. Command output (2026-12-07):
 
@@ -209,6 +211,18 @@ $ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula
     1680 total
 $ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
     7835
+```
+
+**Owner decision: the line limit after the third critic (decided 2026-12-07: the limit is raised to 1,780 lines, the measured size after the third critic's fixes; the 8,192 B size limit stands).** The fixes take the core from 1,680 to 1,780 lines; the size, 8,160 B from source and 8,179 B as the package gate measures the packed bundle, stays under 8,192 B. What pushed it over, each a contract rule with a test that failed before it (`test/hardening-carbon.test.ts`): no observation before the membership lock is held (R1); nothing turns active, is requested or applied while frozen, including a snapshot read before a freeze (R2); reads unknown and no leader task after `resume` until a fresh snapshot, with the `frozen` status (R3, K2); a listener never called after its signal aborted (R5); argument checks for options, signals and handle listeners (R12.1, K6); the lingering channel closed at `pagehide` (R7); claim refusal order (R8); the membership lock wherever locks work, and vacant events after a restore (R9); joined opens with per-caller signals and confirmation by token (R11, K13); the task signal aborted on completion (K1); same-origin `open` URLs and `WindowLike.close` (K3); a lock lost to a steal read as unknown, never vacant, until a later snapshot (R10). The size went over 8,192 B on the way (8,284 B) and was brought back by removing code, not by compressing it: duplicated argument checks merged into one rule each (name, URL, `features`, the `on` methods), a redundant `frozen` test where the status already says it, a settled flag that duplicated the pending-open map, `Runtime.now()`, which nothing called, a browser lock adapter that only repeated the native `navigator.locks` shape, a listener wrapper that repeated the destroyed check every `on` already makes, null guards around `clearTimeout`, which ignores null, wrappers around the native timers (now bound), and a separate options check that the namespace check already makes (no options has no namespace: the same `invalid-argument`). The package gate measures the built `dist` bundle, 19 B above the source measure, so both are recorded. Command output (2026-12-07):
+
+```
+$ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula/src/runtime.ts
+    1623 packages/tabula/src/core.ts
+      32 packages/tabula/src/index.ts
+     125 packages/tabula/src/runtime.ts
+    1780 total
+$ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
+    8160
 ```
 
 Before the review fixes, 1,493 lines left 7 under the limit. A further fix that crosses it is recorded here as an owner decision with its size and cause; the code is not compressed to fit.
@@ -325,6 +339,68 @@ Exit (2026-12-07, commit `fix: core review findings C1-C25`):
 | Whole repository tests | PASS | `pnpm test` -> `Test Files 39 passed (39)`, `Tests 755 passed (755)` |
 | Budget | PASS | 1,680 lines (limit raised by the owner from 1,500 to the measured 1,680), 7,835 B (limit 8,192); see Budget |
 
+## Third critic (agy `gemini-4-carbon-high`): findings K1-K14 and R1-R18
+
+Codex was skipped by owner decision (2026-12-07) and replaced by agy on `gemini-4-carbon-high`, a third model. It reviewed the contract (`reviews/carbon-contract.md`, findings F1-F14, here K1-K14) and the core (`reviews/carbon-core.md`, F1-F18, here R1-R18), both with the same prompts as the first two critics. Each fixed finding has a test in `packages/tabula/test/hardening-carbon.test.ts` (21 tests) that fails on the core before the fix (checked with the fix stashed) and passes after it; the simulation findings (R13-R16) were fixed in `memory.ts` first, with `memory-realism.test.ts`.
+
+### Core (R1-R18)
+
+| ID | Result | Rule that now holds (contract) | Before the fix |
+|---|---|---|---|
+| R1 | FIXED | nothing is observed before this epoch holds its membership lock (G3, G13) | a restore read the old epoch's locks as live owners |
+| R2 | FIXED | nothing turns active, is requested or applied while frozen; a snapshot read before a freeze is not applied after it (G11) | `active`, `ready`, presence and a watcher request while frozen |
+| R3 | FIXED | after `resume`, reads are unknown and no leader task starts until a fresh snapshot (G1, G6, G15) | own `self: true` published while another tab led; a task started after a steal |
+| R4 | NARROWED | a lock granted just before `freeze` or `pagehide`, whose callback has not run, cannot be released then (no handle before the callback, S1 A10); stated in G10 and G11 limits | n/a: platform limit |
+| R5 | FIXED | a listener is never called once its signal aborted, even when another abort listener emits first (G20) | called with an aborted signal |
+| R6 | FIXED | options, signals and `features` are checked at call time and throw `invalid-argument` before anything starts; an `open` whose `window.open` ends the instance settles `destroyed` or `suspended` (G16, G17, G21) | a claim that never settled, a raw `TypeError`, a popup and a timer left behind |
+| R7 | FIXED | a `destroy()` still waiting for releases closes its lingering channel at `pagehide` (G10) | the open port kept the page out of the bfcache |
+| R8 | FIXED | a refused claim answers not-ready, then aborted, then unsupported, then held (G16) | `held` after an abort; `held` for a rejected request |
+| R9 | FIXED | the membership lock is held wherever locks work; after a restore, roles last heard owned and now vacant are announced (G3, G6) | no membership with `query` unsupported; no vacant event |
+| R10 | FIXED, cells added | untested cells added (below); one found a defect: a lock of this epoch's lost to a steal reads unknown until a snapshot taken after the loss, never vacant (G6) | the stolen tab emitted and read its role, and the leader, as vacant for one snapshot round |
+| R11 | FIXED | joined opens keep each caller's signal; a late confirmation binds the window by token (G17) | one caller's abort settled the other; `already-open` instead of `focused` |
+| R12.1 | FIXED | `RoleHandle.on` checks `destroyed` first, then its arguments (calls list) | `() => {}` after destroy |
+| R12.2 | FIXED (text) | `ready` settles when the instance first becomes active, also when the first epoch was suspended first | contract said "for the first epoch" |
+| R12.3 | REJECTED | a task returning synchronously settles a microtask later; only a sibling's `stop()` or `destroy()` can abort in between, and then that is the true end | n/a |
+| R12.4 | REJECTED | `send` posts on a live port; the only failure left is `DataCloneError`, which the call-time clone check already reports as `invalid-argument` | n/a |
+| R12.5 | REJECTED | the pending request's signal is Tabula's own, so an `AbortError` there is always Tabula's withdrawal | n/a |
+| R13 | REJECTED | releases go through one ordered pipe, the membership lock last; a crash releases all at once in the browser. The mid-release reading is the G13 limit already stated | n/a |
+| R14 | FIXED (simulation) | an initial `pageshow(false)` task on every new document | never fired |
+| R15 | FIXED (simulation) | one popup per activation; severed named windows not reused; `onOpen` as a task; reload changes `clientId` on Firefox and WebKit profiles and updates `opener` | kinder than browsers |
+| R16 | FIXED (a, c), REJECTED (b) (simulation) | (a) a message pending at bfcache entry evicts; (c) hidden timers realigned, `webkit-26` bfcache as unknown; (b) a grant whose callback is queued before a steal runs, as in browsers (S1 A10) | |
+| R17 | FIXED | teardown is a plain deferred resolved after the registry cleanup | relied on promise assimilation |
+| R18 | FIXED by R1, R3 | (a) commented; (b) the R1 guard; (c) no publish at resume | |
+
+### Contract (K1-K14)
+
+| ID | Result | Change |
+|---|---|---|
+| K1 | FIXED | a task's signal aborts with `completed` or `error` when the task ends; `stop()` settles at `destroy()` for a task that ignores its signal; a registration made under a held lock starts at once (G15). Rejected: typing `task` as returning `PromiseLike` (any return is allowed) |
+| K2 | FIXED | `Status` adds `frozen` (calls list, G11) |
+| K3 | FIXED | `WindowLike.close()`; `OpenResult.owner` narrowed to owned; `open` URLs must be same-origin `http(s)` |
+| K4 | FIXED (a, b), REJECTED and NARROWED (c) | `announce` refuses `undefined` in its type; `send` data optional only where the message type allows `undefined`. Per-run freeze policy rejected (one leader lock per namespace, so one policy); prerendered documents recorded as an unmeasured G3 limit |
+| K5 | FIXED (text) | G2: a throwing probe `query()` makes only `query` unsupported; G6: unknown after resume, no change events when reads go unknown, which vacant roles a restore announces |
+| K6 | FIXED, NARROWED | options, signals and listeners are checked at call time; `Map`, `Set`, `Date` and typed-array contents stay mutable copies (G21) |
+| K7 | FIXED (text) | limits added: G3 discarded and prerendered tabs, G4 N(N-1) watchers measured to 20 tabs, G5 15 s visible backstop, G11 Safari unmeasured and sockets through a freeze, G12 the server keeps the current `claimId`, G17 one popup per click, G18 popup focus 0 of 3, G22 a 0.5 tab holds the leader, the registry not seeing 0.5 |
+| K8 | RECORDED (consumer) | Thread's 2.5 s `ready` wait, hidden-leader handover and cursorless takeover are consumer design items for the owner's consumer sign-off (Owner action 3); T4, T5 and T5f pass |
+| K9 | RECORDED (consumer), REJECTED (announce) | the integration always announces an object (`{ ws }`), never `undefined`; logout ordering and skew reload are consumer items (Owner action 3) |
+| K10 | NARROWED | the in-flight grant at freeze (R4); a claim in flight resolves `not-ready` if suspended or destroyed meanwhile (G11, G16) |
+| K11 | REJECTED | presence from an unseen epoch is kept at any time, not only before the first snapshot; G8 text clarified |
+| K12 | REJECTED | (1) the own-lock overlay wins over an older snapshot by design (G6); (2) as R13 |
+| K13 | NARROWED, FIXED, FIXED (text) | (1) a copied popup URL can confirm the token (G17 limit); (2) joined opens and `superseded` defined; (3) a reloaded opener gets `already-open`, recovery by name rejected (it opens a blank popup) |
+| K14 | REJECTED, FIXED (text) | an ended epoch drops channel messages, so a remount overlap acts on nothing; the registry shape is now stated |
+
+### R10: untested cells
+
+The critic named cells the suites did not cross. Each is now a test, and every test asserts its own precondition (who holds the lock, what each tab reads, the document state) before the event under test.
+
+| Lane | Cells added | Result |
+| --- | --- | --- |
+| 1 (simulation) | `test/r10-cells.test.ts`: a role stolen by another tab crossed with freeze (both policies), bfcache (stolen then cached, cached then stolen), destroy (after and in the same turn as the loss) and remount (after and before the loss is heard); each checks the handle ends exactly once with the right reason, no tab reads the thief's role as vacant while the thief holds it, and no tabula lock is left after teardown. `test/hardening-carbon.test.ts`: the same rule for the leader. `test/barrier.test.ts`: the composed barrier runs on every engine profile (`chrome-158`, `chromium-145`, `firefox-161`, `webkit-26`, `unknown`), with Firefox asserting its closed-not-cached pages | `pnpm vitest run test/barrier.test.ts test/r10-cells.test.ts` -> `Tests  129 passed (129)`; whole package `Tests  589 passed (589)` |
+| 2 (conformance) | five scenarios on the memory runtime and Chromium, Firefox, WebKit: `roles.open` opened / focused / already-open; the focus request heard by the owner; aborted signals on claim and open; aborted listener signals; `query()` unsupported with locks working | `pnpm test:conformance` -> `78 passed`; memory runtime `Tests  18 passed (18)` |
+| 3 (real Chrome) | the barrier matrix gains the freeze policy: 2 policies x 2 channel modes x 3 barriers x 4 events = 48 cells, each sampling the lock table (at most one leader holder in every sample); the freeze event checks, while A is frozen, that `keep` holds the leader lock with no abort and `release-leader` hands it to B with exactly one abort with reason `frozen`. Two allowances removed: the 250 ms slack after an epoch died (now any message from a dead epoch after its death fails) and the self-vacant waiver (now a failure) | `node lane3/run.mjs barrier` -> `SUMMARY 48 passed, 0 failed of 48`, twice, both on the current core |
+
+The steal cells found one defect, fixed in the core (row R10 above): a tab whose lock was stolen read and emitted its role, or the leader, as vacant for one snapshot round. The 5 tests that showed it failed before the fix and pass after it.
+
 ## Phase 5: real-browser hardening
 
 Lane 3 runs the real core, unbundled from `packages/tabula/src`, in real Chrome headless over raw CDP (`lane3/run.mjs`, server 127.0.0.1:54200, Chrome for Testing 158.0.8127.108). Each scenario asserts its precondition in the page before its outcome. Run on the hardened core (commit `fix: core review findings C1-C25`), 2026-12-07: `node lane3/run.mjs all` -> `SUITE 9 passed, 0 failed, 0 not produced of 9`, `SUMMARY 24 passed, 0 failed of 24`, exit 0.
@@ -429,11 +505,11 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 ## Owner actions
 
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
-2. Codex reviews (contract before API freeze, core before Phase 5): the Codex account hit its usage limit until 2026-12-09. The prompts are kept in `research/redesign-2026-12/reviews/`; re-run them and resolve the findings.
+2. DONE (2026-12-07): Codex was replaced by agy `gemini-4-carbon-high` by owner decision; its findings are resolved under "Third critic".
 3. Contract and consumer sign-off for Thread (`CONSUMER-THREAD.md`, `docs/CONTRACT-v2.md`).
 4. Lane 4: enable Safari remote automation (`safaridriver --enable`) and run the Safari checks (A1, A3, A12, A20, A27, bfcache release); it runs visible.
 5. Lane 5 manual checklist: real Firefox tab unloading (`about:unloads`), real-click popups in Firefox and Safari, OS sleep, PWA window, private windows, notification-click focus, headed hidden tabs.
 6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
 7. Port or retire the 0.5 suites: `demo/` (with `scripts/build-demo.mjs`), `packages/example-excalidraw`, `e2e/` (the 0.5 browser suite) and `compat/` (the 0.2-0.4 cross-version suite, which the Phase 8 mixed-deployment test supersedes). Until the owner decides they are kept, pinned to 0.5: dev configs resolve `packages/tabula-legacy/src`, and the demo and compat builds install the published 0.5.0 tarball (`compat/fixtures/0.5.0/package.tgz`) instead of packing `packages/tabula`.
 8. Publish 1.0.0 to npm (by [docs/RELEASING.md](../../docs/RELEASING.md), from a clean checkout of the reviewed branch) and deprecate 0.5.x with a pointer to `docs/MIGRATION.md`. This run packs 1.0.0 and checks the artifact; it does not publish.
-9. DONE (2026-12-07): the owner raised the core line limit to the measured 1,680 lines. The honest-reduction pass (1,642 lines, commit `2ec9ef6` on local branch `worktree-agent-ae097979382dd5329`) is not adopted.
+9. DONE (2026-12-07): the owner raised the core line limit to the measured 1,680 lines. The honest-reduction pass (1,642 lines, commit `2ec9ef6` on local branch `worktree-agent-ae097979382dd5329`) is not adopted. After the third critic's fixes, the owner raised it again to the measured 1,780 lines (same day); the 8,192 B size limit stands.
