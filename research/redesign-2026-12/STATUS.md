@@ -129,15 +129,53 @@ Rule: this proves the 0.5 docs only. The Phase 4 and Phase 8 exits run `node scr
 with no `--package`, so it packs the fresh 1.0 tarball; a stale tarball cannot hide broken 1.0
 links or API examples.
 
-## Phase 3: protocol prototype budget (measured before Phase 4)
+## Phase 3: runtime, simulation, prototype
 
-| Measure | Result | Command |
+| Step | State | Proof |
 |---|---|---|
-| Source lines (core.ts 1291 + runtime.ts 118) | 1,409 of 1,500 | `wc -l packages/tabula/src/core.ts packages/tabula/src/runtime.ts` |
-| Gzipped size (esbuild bundle, minified, `gzip -9`) | 6,640 B of 8,192 B | `esbuild packages/tabula/src/index.ts --bundle --minify --format=esm \| gzip -9 \| wc -c` |
+| Runtime interface and browser runtime | PASS | `packages/tabula/src/runtime.ts`; `node scripts/lint-platform-api.mjs` -> `platform API lint: 5 files, no violations` (the core reaches the platform only through the runtime); `pnpm exec vitest run scripts/lint-platform-api.test.js` -> `Tests 3 passed (3)` |
+| Memory runtime with permitted schedules and engine profiles | PASS | `packages/tabula/src/memory.ts`; lane 1: `pnpm exec vitest run packages/tabula/test` -> `Test Files 11 passed (11)`, `Tests 341 passed (341)` (includes 60-seed G1 exclusion, 40-seed self-grant property, frozen reads, wire compatibility, contract-union drift guard) |
+| Conformance promoted to lane 2 | PASS | `pnpm exec vitest run --config conformance/vitest.config.ts` -> `Tests 13 passed (13)`; `pnpm exec playwright test --config conformance/playwright.config.ts` -> `39 passed` (13 scenarios x Chromium, Firefox, WebKit, server 127.0.0.1:54137) |
+| Composed barrier test, lane 1 | PASS | `packages/tabula/test/barrier.test.ts`: 48 cells (grant, nudge, release barriers x freeze, bfcache, destroy, crash x channel on/off x engine profile), each asserting it reached its barrier |
+| Composed barrier test, lane 3 (raw CDP, real Chrome `--headless=new`) | PASS | `node lane3/run.mjs barrier` -> `chrome Chrome/158.0.8127.108 ... server 127.0.0.1:54200`, `SUMMARY 24 passed, 0 failed of 24`; each cell asserts its precondition (freeze/resume fired with a >= 1 s frozen gap, `pageshow.persisted`, `Target.targetCrashed`, the gate waiting at the barrier); no Chrome or listener left after the run |
+| Defect found by lane 2 and fixed at the root: a leader read itself as vacant after its own grant | PASS | every local lock transition goes through one function and reads overlay this epoch's own locks; seeded property test failed 41/42 seeds before the fix, passes 40/40 after; named regression in conformance scenario 13 |
+| Contract mismatch fixed: reads and presence while frozen | PASS | `packages/tabula/test/frozen.test.ts`: 6 of 8 failed before the fix, 8/8 after; G6 states that a frozen epoch reads unknown |
+| Contract drift fixed: `send` declared an unreachable `not-ready` | PASS | the current epoch is created synchronously and never cleared, so the result is removed; `test/contract.test.ts` compares 11 public unions between the contract and `core.ts` (re-adding `not-ready` fails it) |
+| Lane 1 tests typechecked | PASS | `pnpm --filter @thinkly/tabula-js typecheck` runs `tsc --noEmit && tsc -p tsconfig.test.json`, both clean |
+| Exit: conformance passes on the memory runtime and three engines; the barrier test passes on the prototype | PASS | rows above |
 
-| After H1-H16: source lines (core.ts 1349 + runtime.ts 117) | 1,466 of 1,500 | same command |
-| After H1-H16: gzipped size | 6,871 B of 8,192 B | same command |
+Release gates that still describe 0.5 and are red on this branch until Phase 8 regenerates them:
+`pnpm package:check` (`tarball contents differ; unexpected=[package/dist/core-<hash>.d.cts, package/dist/core-<hash>.d.ts]`,
+the file list is 0.5's), `pnpm api:check` (the baseline in `v1-milestone/api-baselines` is the 0.5 API) and
+`pnpm docs:check` (the package docs are 0.5's until Phase 8). The Phase 8 exit requires all three green on the 1.0 tarball.
+
+### Budget
+
+Measurement rules, fixed so the number cannot drift:
+
+- Files that count: `packages/tabula/src/core.ts`, `index.ts` and `runtime.ts`, i.e. everything a browser build ships. `memory.ts` and `testing.ts` are test support and do not count.
+- Lines: every physical line, blank and comment lines included, as `wc -l` prints them.
+- Size: `pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c`.
+- Limits: 1,500 lines and 8,192 B. They were recommended by the plan review and are not yet confirmed by the owner. The budget is met with readable code or not at all: no merged statements, one-letter names, clever chaining, or removal of comments that state an invariant. If honest code goes over, the measured size and what pushed it over are recorded here as an owner decision; features and readability are not cut to fit.
+
+| Point | Lines | Gzipped |
+|---|---|---|
+| First prototype (core + runtime only; index.ts was not measured then) | 1,291 + 118 = 1,409 | 6,640 B |
+| After H1-H16 (core + runtime only) | 1,349 + 117 = 1,466 | 6,871 B |
+| After the self-grant and frozen-read fixes, then removal of duplication and dead code (core + index + runtime) | 1,330 + 31 + 115 = 1,476 | 6,988 B |
+| After removing the unreachable `send` result and adding the wire-compatibility rule | 1,332 + 31 + 115 = 1,478 | 6,970 B |
+
+The last step removed duplicated paths (four shared helpers replacing repeated try/catch, rebuild and freeze-and-resolve code), dead state (an unread registry version, a write-only hold state, a settled flag made redundant by promises settling once, and a flag that always equalled `frozen`) and pass-through wrappers, and shortened multi-line comments to one line each with their guarantee ids kept. The wire envelope's one-letter keys are a deliberate size choice and carry a legend in `core.ts`. Command output (2026-12-06):
+
+```
+$ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula/src/runtime.ts
+    1332 packages/tabula/src/core.ts
+      31 packages/tabula/src/index.ts
+     115 packages/tabula/src/runtime.ts
+    1478 total
+$ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
+    6970
+```
 
 ## Owner actions
 

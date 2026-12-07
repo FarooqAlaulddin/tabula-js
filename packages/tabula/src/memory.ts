@@ -1,0 +1,600 @@
+// In-memory browser: documents, a Web Locks lock table, BroadcastChannel, a virtual
+// clock and page lifecycle. It implements what the specs permit, not what one engine
+// happened to do: grant order among waiters is a seeded permutation, and the engine
+// profiles switch the behaviours the experiments found to differ (S2, S4, S7).
+import type {
+	LifecycleEvent,
+	LockInfo,
+	LockMode,
+	LockOptions,
+	LockTable,
+	Locks,
+	Port,
+	Runtime,
+	WindowLike,
+} from './runtime'
+
+export type EngineProfile = 'chrome-158' | 'chromium-145' | 'unknown'
+
+export interface WorldOptions {
+	seed?: number
+	profile?: EngineProfile
+	/** 'fifo' grants waiters in request order; 'random' permutes them (default). */
+	grantOrder?: 'fifo' | 'random'
+	/** Delay between a lock change and the waiter's grant callback, in ms. */
+	latency?: number
+	/** Delay before a crashed document's locks are released (S1: about 250 ms). */
+	crashDelay?: number
+}
+
+export interface DocumentOptions {
+	url?: string
+	hidden?: boolean
+	locks?: boolean
+	query?: boolean
+	channel?: boolean
+	opener?: MemoryDocument
+}
+
+type DocState = 'active' | 'frozen' | 'cached' | 'dead'
+
+interface Task {
+	at: number
+	seq: number
+	doc: MemoryDocument | null
+	fn: () => void
+	/** Runs even while its document is frozen (Chrome delivers channel messages). */
+	whileFrozen?: boolean
+	cancelled?: boolean
+}
+
+interface Request {
+	id: number
+	name: string
+	mode: LockMode
+	doc: MemoryDocument
+	callback: (lock: { name: string } | null) => unknown
+	resolve: (value: unknown) => void
+	reject: (error: unknown) => void
+	held: boolean
+	/** The callback's task has been scheduled (grant made in the table). */
+	granted: boolean
+}
+
+const domError = (name: string, message: string) => {
+	const error = new Error(message)
+	error.name = name
+	return error
+}
+
+/**
+ * Drains the microtask queue (and anything it schedules) before the next task. A
+ * MessageChannel macrotask works in Node and browsers and is not replaced by fake timers.
+ */
+const drain = () =>
+	new Promise<void>((resolve) => {
+		const { port1, port2 } = new MessageChannel()
+		port1.onmessage = () => {
+			port1.close()
+			resolve()
+		}
+		port2.postMessage(null)
+	})
+
+export class World {
+	now = 0
+	readonly profile: EngineProfile
+	readonly errors: unknown[] = []
+	readonly documents = new Set<MemoryDocument>()
+	focused: MemoryDocument | null = null
+	/** Called when a document opens a window; returns the new document. */
+	onOpen: ((url: string, opener: MemoryDocument) => MemoryDocument | null) | null = null
+	popupsAllowed = true
+	private readonly options: Required<Omit<WorldOptions, 'profile'>>
+	private random: () => number
+	private tasks: Task[] = []
+	private seq = 0
+	private nextId = 0
+	private requests: Request[] = []
+	readonly ports = new Map<string, Set<MemoryPort>>()
+
+	constructor(options: WorldOptions = {}) {
+		this.options = {
+			seed: options.seed ?? 1,
+			grantOrder: options.grantOrder ?? 'random',
+			latency: options.latency ?? 1,
+			crashDelay: options.crashDelay ?? 250,
+		}
+		this.profile = options.profile ?? 'chrome-158'
+		let state = this.options.seed >>> 0 || 1
+		this.random = () => {
+			state ^= state << 13
+			state ^= state >>> 17
+			state ^= state << 5
+			return (state >>> 0) / 4294967296
+		}
+	}
+
+	document(options: DocumentOptions = {}): MemoryDocument {
+		const doc = new MemoryDocument(this, options, `client-${++this.nextId}`)
+		this.documents.add(doc)
+		return doc
+	}
+
+	/** Schedules fn at now + delay in doc's task queue (null: the browser's own). */
+	schedule(doc: MemoryDocument | null, delay: number, fn: () => void, whileFrozen = false): Task {
+		const task: Task = { at: this.now + Math.max(0, delay), seq: ++this.seq, doc, fn, whileFrozen }
+		this.tasks.push(task)
+		return task
+	}
+
+	private runnable(task: Task): boolean {
+		if (task.cancelled) return false
+		const doc = task.doc
+		if (!doc) return true
+		if (doc.state === 'active') return true
+		if (doc.state === 'frozen') return task.whileFrozen === true
+		return false
+	}
+
+	private next(limit: number): Task | null {
+		let best: Task | null = null
+		for (const task of this.tasks) {
+			if (task.at > limit || !this.runnable(task)) continue
+			if (!best || task.at < best.at || (task.at === best.at && task.seq < best.seq)) best = task
+		}
+		return best
+	}
+
+	/** Runs every task due within ms of virtual time, draining microtasks between tasks. */
+	async advance(ms = 0): Promise<void> {
+		const limit = this.now + ms
+		await drain()
+		for (;;) {
+			const task = this.next(limit)
+			if (!task) break
+			this.tasks.splice(this.tasks.indexOf(task), 1)
+			if (task.at > this.now) this.now = task.at
+			try {
+				task.fn()
+			} catch (error) {
+				this.errors.push(error)
+			}
+			await drain()
+		}
+		this.now = limit
+		this.tasks = this.tasks.filter((task) => !task.cancelled && task.doc?.state !== 'dead')
+	}
+
+	/** Advances until no task is due within ms, in steps (default: settle). */
+	settle(ms = 5000): Promise<void> {
+		return this.advance(ms)
+	}
+
+	// --- locks -------------------------------------------------------------------
+
+	request(
+		doc: MemoryDocument,
+		name: string,
+		options: LockOptions,
+		callback: (lock: { name: string } | null) => unknown,
+	): Promise<unknown> {
+		const mode = options.mode ?? 'exclusive'
+		if (name.startsWith('-'))
+			return Promise.reject(domError('NotSupportedError', 'name starts with -'))
+		if (options.ifAvailable && options.signal)
+			return Promise.reject(domError('NotSupportedError', 'ifAvailable with signal'))
+		if (options.signal?.aborted) return Promise.reject(options.signal.reason)
+		if (doc.state === 'dead') return new Promise(() => {})
+		return new Promise((resolve, reject) => {
+			const request: Request = {
+				id: ++this.nextId,
+				name,
+				mode,
+				doc,
+				callback,
+				resolve,
+				reject,
+				held: false,
+				granted: false,
+			}
+			if (options.ifAvailable && !this.grantable(request)) {
+				this.schedule(doc, 0, () => this.runCallback(request, null))
+				return
+			}
+			this.requests.push(request)
+			options.signal?.addEventListener('abort', () => {
+				if (request.held || !this.requests.includes(request)) return
+				this.requests.splice(this.requests.indexOf(request), 1)
+				reject(options.signal?.reason)
+				this.process(name)
+			})
+			this.process(name)
+		})
+	}
+
+	/**
+	 * Test hook: a `steal: true` request. Every holder of name is dropped (its request
+	 * rejects with AbortError, as in the browser) and the stealer is granted first.
+	 */
+	steal(doc: MemoryDocument, name: string, callback: (lock: { name: string } | null) => unknown) {
+		for (const r of this.requests.filter((q) => q.name === name && q.held)) {
+			this.requests.splice(this.requests.indexOf(r), 1)
+			r.reject(domError('AbortError', 'stolen'))
+		}
+		return new Promise((resolve, reject) => {
+			const request: Request = {
+				id: ++this.nextId,
+				name,
+				mode: 'exclusive',
+				doc,
+				callback,
+				resolve,
+				reject,
+				held: false,
+				granted: false,
+			}
+			this.requests.push(request)
+			this.grant(request)
+		})
+	}
+
+	/** ifAvailable: grantable only if nothing waits for the name and the held set allows it. */
+	private grantable(request: Request): boolean {
+		const same = this.requests.filter((r) => r.name === request.name)
+		if (same.some((r) => !r.held)) return false
+		if (request.mode === 'exclusive') return same.length === 0
+		return !same.some((r) => r.mode === 'exclusive')
+	}
+
+	/** Grants what the table allows for name. Among waiters the order is permuted. */
+	private process(name: string): void {
+		for (;;) {
+			const held = this.requests.filter((r) => r.name === name && r.held)
+			const waiting = this.requests.filter((r) => r.name === name && !r.held)
+			if (waiting.length === 0) return
+			if (held.some((r) => r.mode === 'exclusive')) return
+			const head =
+				this.options.grantOrder === 'random'
+					? waiting[Math.floor(this.random() * waiting.length)]
+					: waiting[0]
+			if (head.mode === 'exclusive') {
+				if (held.length > 0) return
+				this.grant(head)
+				return
+			}
+			// Shared: grant the chosen head and every other shared waiter with it.
+			for (const r of waiting) if (r.mode === 'shared') this.grant(r)
+			return
+		}
+	}
+
+	private grant(request: Request): void {
+		request.held = true
+		request.granted = true
+		this.schedule(request.doc, this.options.latency, () =>
+			this.runCallback(request, { name: request.name }),
+		)
+	}
+
+	private runCallback(request: Request, lock: { name: string } | null): void {
+		let result: unknown
+		try {
+			result = request.callback(lock)
+		} catch (error) {
+			this.finish(request, () => request.reject(error))
+			return
+		}
+		Promise.resolve(result).then(
+			(value) => this.finish(request, () => request.resolve(value)),
+			(error) => this.finish(request, () => request.reject(error)),
+		)
+	}
+
+	private finish(request: Request, settle: () => void): void {
+		if (request.doc.state === 'dead') return
+		const index = this.requests.indexOf(request)
+		if (index !== -1) this.requests.splice(index, 1)
+		settle()
+		if (request.held) this.process(request.name)
+	}
+
+	/** Drops every lock and request of a document, as the browser does at its death. */
+	releaseAll(doc: MemoryDocument): void {
+		const names = new Set<string>()
+		this.requests = this.requests.filter((r) => {
+			if (r.doc !== doc) return true
+			names.add(r.name)
+			return false
+		})
+		for (const name of names) this.process(name)
+	}
+
+	/** Test inspection: every request in the table, held or pending, with its document. */
+	lockTable(): Array<{ name: string; mode: LockMode; held: boolean; doc: MemoryDocument }> {
+		return this.requests.map((r) => ({ name: r.name, mode: r.mode, held: r.held, doc: r.doc }))
+	}
+
+	holds(doc: MemoryDocument): boolean {
+		return this.requests.some((r) => r.doc === doc && r.held)
+	}
+
+	query(doc: MemoryDocument): Promise<LockTable> {
+		// Chrome 158: a query evicts any cached page still holding a lock (S4 A5).
+		if (this.profile !== 'chromium-145')
+			for (const other of this.documents)
+				if (other.state === 'cached' && this.holds(other)) other.evict()
+		const info = (r: Request): LockInfo => ({
+			name: r.name,
+			mode: r.mode,
+			clientId: r.doc.clientId,
+		})
+		const table = {
+			held: this.requests.filter((r) => r.held).map(info),
+			pending: this.requests.filter((r) => !r.held).map(info),
+		}
+		return new Promise((resolve) => this.schedule(doc, 0, () => resolve(table)))
+	}
+
+	// --- channel -------------------------------------------------------------------
+
+	post(from: MemoryPort, message: unknown): void {
+		const data = structuredClone(message)
+		for (const port of this.ports.get(from.name) ?? []) {
+			if (port === from) continue
+			const target = port.doc
+			if (target.state === 'cached') {
+				// Any message evicts a cached page that still listens (S2 A12).
+				target.evict()
+				continue
+			}
+			this.schedule(
+				target,
+				this.options.latency,
+				() => {
+					if (!port.closed && target.state !== 'dead') port.onmessage?.(structuredClone(data))
+				},
+				this.profile === 'chrome-158',
+			)
+		}
+	}
+
+	coin(): boolean {
+		return this.random() < 0.5
+	}
+
+	crashDelay(): number {
+		return this.options.crashDelay
+	}
+}
+
+export class MemoryPort implements Port {
+	onmessage: ((data: unknown) => void) | null = null
+	closed = false
+	constructor(
+		readonly world: World,
+		readonly doc: MemoryDocument,
+		readonly name: string,
+	) {
+		let set = world.ports.get(name)
+		if (!set) {
+			set = new Set()
+			world.ports.set(name, set)
+		}
+		set.add(this)
+	}
+	post(message: unknown): void {
+		if (this.closed) throw domError('InvalidStateError', 'channel closed')
+		this.world.post(this, message)
+	}
+	close(): void {
+		this.closed = true
+		this.world.ports.get(this.name)?.delete(this)
+	}
+}
+
+export class MemoryDocument {
+	state: DocState = 'active'
+	hidden: boolean
+	readonly url: string
+	readonly log: string[] = []
+	private hiddenSince: number | null
+	activation = false
+	private listeners = new Map<LifecycleEvent, Set<(persisted: boolean) => void>>()
+	private readonly registryMap = new Map<string, unknown>()
+	private windows = new Map<string, { win: MemoryWindow }>()
+	readonly runtime: Runtime
+
+	constructor(
+		readonly world: World,
+		readonly options: DocumentOptions,
+		readonly clientId: string,
+	) {
+		this.url = options.url ?? 'https://app.test/'
+		this.hidden = options.hidden ?? false
+		this.hiddenSince = this.hidden ? world.now : null
+		const doc = this
+		const locks: Locks | null =
+			options.locks === false
+				? null
+				: {
+						request: (name, opts, callback) => world.request(doc, name, opts, callback),
+						query: () => {
+							if (options.query === false)
+								return Promise.reject(domError('SecurityError', 'query blocked'))
+							return world.query(doc)
+						},
+					}
+		this.runtime = {
+			locks,
+			channel: (name) =>
+				options.channel === false || doc.state === 'dead' ? null : new MemoryPort(world, doc, name),
+			now: () => world.now,
+			setTimeout: (fn, ms) => world.schedule(doc, doc.timerDelay(ms), fn),
+			clearTimeout: (handle) => {
+				if (handle) (handle as Task).cancelled = true
+			},
+			listen(event, fn) {
+				let set = doc.listeners.get(event)
+				if (!set) {
+					set = new Set()
+					doc.listeners.set(event, set)
+				}
+				set.add(fn)
+				return () => set?.delete(fn)
+			},
+			hidden: () => doc.hidden,
+			open: (url, target, features) => doc.openWindow(url, target, features),
+			location: () => doc.url,
+			randomUUID: () => crypto.randomUUID(),
+			registry: () => doc.registryMap,
+			reportError: (error) => world.errors.push(error),
+		}
+	}
+
+	/** Hidden-tab throttling: 1 s alignment, 60 s after 5 minutes hidden (S3). */
+	private timerDelay(ms: number): number {
+		if (!this.hidden || this.hiddenSince === null) return ms
+		const at = this.world.now + ms
+		const step = this.world.now - this.hiddenSince >= 300_000 ? 60_000 : 1000
+		return Math.ceil(at / step) * step - this.world.now
+	}
+
+	/** Test hook: delivers a lifecycle event to this document's listeners. */
+	fire(event: LifecycleEvent, persisted = false): void {
+		this.dispatch(event, persisted)
+	}
+
+	private dispatch(event: LifecycleEvent, persisted = false): void {
+		this.log.push(`${event}${persisted ? ':persisted' : ''}`)
+		for (const fn of [...(this.listeners.get(event) ?? [])]) {
+			try {
+				fn(persisted)
+			} catch (error) {
+				this.world.errors.push(error)
+			}
+		}
+	}
+
+	/** Runs fn synchronously with transient user activation, like a click handler. */
+	gesture<T>(fn: () => T): T {
+		this.activation = true
+		try {
+			return fn()
+		} finally {
+			this.activation = false
+		}
+	}
+
+	private openWindow(url: string, target: string, _features?: string): WindowLike | null {
+		if (!this.world.popupsAllowed || !this.activation) return null
+		const existing = this.windows.get(target)
+		if (existing && !existing.win.closed) {
+			existing.win.navigate(url)
+			return existing.win
+		}
+		const win = new MemoryWindow(this.world, this, url)
+		this.windows.set(target, { win })
+		return win
+	}
+
+	setHidden(hidden: boolean): void {
+		if (this.hidden === hidden || this.state === 'dead') return
+		this.hidden = hidden
+		this.hiddenSince = hidden ? this.world.now : null
+		this.dispatch('visibilitychange')
+		if (!hidden) {
+			this.world.focused = this
+			this.dispatch('focus')
+		}
+	}
+
+	freeze(): void {
+		if (this.state !== 'active') return
+		this.dispatch('freeze')
+		this.state = 'frozen'
+	}
+
+	resume(): void {
+		if (this.state !== 'frozen') return
+		this.state = 'active'
+		this.dispatch('resume')
+	}
+
+	/** Navigates away into the bfcache: pagehide(persisted), then cached or evicted. */
+	async enterCache(): Promise<void> {
+		if (this.state !== 'active') return
+		this.dispatch('pagehide', true)
+		await drain()
+		this.state = 'cached'
+		const evicts =
+			this.world.profile === 'chromium-145' ||
+			(this.world.profile === 'unknown' && this.world.coin())
+		if (evicts && this.world.holds(this)) this.evict()
+	}
+
+	/** Returns from the bfcache: pageshow(persisted). False if it was evicted. */
+	restore(): boolean {
+		if (this.state !== 'cached') return false
+		this.state = 'active'
+		this.dispatch('pageshow', true)
+		return true
+	}
+
+	evict(): void {
+		if (this.state === 'dead') return
+		this.state = 'dead'
+		this.closePorts()
+		this.world.releaseAll(this)
+	}
+
+	/** Closes the tab: pagehide (not persisted), then the document dies. */
+	async close(): Promise<void> {
+		if (this.state === 'dead') return
+		if (this.state === 'active') {
+			this.dispatch('pagehide', false)
+			await drain()
+		}
+		this.state = 'dead'
+		this.closePorts()
+		this.world.releaseAll(this)
+	}
+
+	/** Crash or discard: no event runs; locks are released after the crash delay. */
+	crash(): void {
+		if (this.state === 'dead') return
+		this.state = 'dead'
+		this.closePorts()
+		this.world.schedule(null, this.world.crashDelay(), () => this.world.releaseAll(this))
+	}
+
+	private closePorts(): void {
+		for (const set of this.world.ports.values())
+			for (const port of [...set]) if (port.doc === this) port.close()
+	}
+}
+
+export class MemoryWindow implements WindowLike {
+	doc: MemoryDocument | null = null
+	focusCount = 0
+	constructor(
+		readonly world: World,
+		readonly opener: MemoryDocument,
+		url: string,
+	) {
+		this.navigate(url)
+	}
+	get closed(): boolean {
+		return !this.doc || this.doc.state === 'dead'
+	}
+	navigate(url: string): void {
+		const old = this.doc
+		if (old) void old.close()
+		this.doc = this.world.onOpen?.(url, this.opener) ?? null
+	}
+	focus(): void {
+		this.focusCount += 1
+		// Only the opener's own proxy inside a gesture moves focus (S5, S6 A35).
+		if (this.doc && this.opener.activation) this.world.focused = this.doc
+	}
+}

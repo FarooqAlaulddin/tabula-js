@@ -191,6 +191,12 @@ the real protocol.
 names are exactly the 0.5 names, so 0.5 and 1.0 tabs exclude each other. The window
 name used by `open` is derived from the namespace and role and is not configurable.
 
+Wire compatibility: channel messages carry no version field. A receiver ignores a message
+kind it does not know and any extra keys on a kind it knows, so a later 1.x may add kinds
+and keys and still share the channel with 1.0 tabs. A change that 1.0 would misread
+moves to a new channel name (`tabula-js:v3:<ns>`), and a change to the meaning of a lock
+name moves to a new lock name.
+
 ## 3. Guarantees
 
 ### Exclusion
@@ -247,9 +253,10 @@ name used by `open` is derived from the namespace and role and is not configurab
     freeze or bfcache transitions).
   - Limits: without `BroadcastChannel` there are no nudges: joins and owner changes
     are seen at the next lifecycle event or backstop (up to about a minute hidden).
-- **G6. Unknown is a value.** Before the first snapshot, while `suspended`, and when
-  locks or `query()` are unsupported, reads return `{ kind: 'unknown' }` (owners) or
-  `null` (members), never "vacant" or "empty".
+- **G6. Unknown is a value.** Before the first snapshot, while `suspended`, while
+  frozen, after `destroy()`, and when locks or `query()` are unsupported, reads return
+  `{ kind: 'unknown' }` (owners) or `null` (members), never "vacant" or "empty". This
+  epoch's own grants and releases show in its reads at once, before any refresh.
   - Lane: L1.
 - **G7. Snapshots are ordered.** A snapshot from an older epoch or an older sequence
   is dropped, so the lock-derived fields (membership, `self`, `isLeader`, `roles`,

@@ -19,6 +19,8 @@
 		"compat:snapshot": "node scripts/snapshot-compat-fixture.mjs",
 		"clean": "pnpm -r clean",
 		"test:e2e": "pnpm exec playwright test --config e2e/playwright.config.ts",
+		"test:conformance": "pnpm exec playwright test --config conformance/playwright.config.ts",
+		"lint:platform": "node scripts/lint-platform-api.mjs",
 		"demo:build": "node scripts/build-demo.mjs",
 		"demo:test": "pnpm exec playwright test --config demo/playwright.config.ts",
 		"demo": "pnpm build && vite --config demo/vite.config.ts",
