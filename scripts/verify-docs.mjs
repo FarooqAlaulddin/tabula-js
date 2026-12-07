@@ -22,18 +22,18 @@ const tempRoot = await mkdtemp(path.join(tmpdir(), 'tabula-docs-gate-'))
 
 // Two documentation sets. The default checks the 1.0 package README against a freshly
 // packed 1.0 tarball. --legacy checks the 0.5 READMEs against the published 0.5.0
-// artifact, until Phase 8 replaces the root README.
+// artifact.
 const legacy = process.argv.includes('--legacy')
 const docSet = legacy
 	? {
 			tarball: path.join(root, 'compat/fixtures/0.5.0/package.tgz'),
 			apiReadme: path.join(root, 'packages/tabula-legacy/README.md'),
-			samples: [path.join(root, 'README.md'), path.join(root, 'packages/tabula-legacy/README.md')],
+			samples: [path.join(root, 'packages/tabula-legacy/README.md')],
 		}
 	: {
 			tarball: null,
 			apiReadme: path.join(packageDir, 'README.md'),
-			samples: [path.join(packageDir, 'README.md')],
+			samples: [path.join(packageDir, 'README.md'), path.join(root, 'docs/MIGRATION.md')],
 		}
 
 function run(command, args, options = {}) {
@@ -264,6 +264,47 @@ ${checks.join('\n')}
 	return CONTRACT_TYPES.length + 2
 }
 
+// Recipes are source that uses only the public API: each compiles, strict, against the
+// packed declarations, with no path mapping to the package source.
+const RECIPES = ['leader-connection.ts', 'version-skew.ts', 'logout-everywhere.ts']
+
+async function verifyRecipes(consumer) {
+	const directory = path.join(consumer, 'recipes')
+	await mkdir(directory)
+	for (const recipe of RECIPES) {
+		const source = await readFile(path.join(root, 'docs/recipes', recipe), 'utf8')
+		if (/from '(?!@thinkly\/tabula-js')/.test(source)) {
+			throw new Error(`docs/recipes/${recipe} imports something other than the public package`)
+		}
+		await writeFile(path.join(directory, recipe), source)
+	}
+	await writeFile(
+		path.join(directory, 'tsconfig.json'),
+		`${JSON.stringify(
+			{
+				compilerOptions: {
+					target: 'ES2022',
+					module: 'ESNext',
+					moduleResolution: 'Bundler',
+					lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+					strict: true,
+					noEmit: true,
+					skipLibCheck: false,
+				},
+				include: RECIPES,
+			},
+			null,
+			2,
+		)}\n`,
+	)
+	run(path.join(consumer, 'node_modules/typescript/bin/tsc'), ['-p', 'tsconfig.json'], {
+		capture: true,
+		cwd: directory,
+		env: { NODE_OPTIONS: '' },
+	})
+	return RECIPES.length
+}
+
 async function serveBundle(bundle, verify) {
 	const server = createServer((request, response) => {
 		if (request.url === '/bundle.js') {
@@ -343,10 +384,12 @@ try {
 	await verifyCanonicalApi(packageReadme, consumer)
 	const result = await verifySamples(docSet.samples, consumer)
 	const contractTypes = legacy ? 0 : await verifyContract(consumer)
+	const recipes = legacy ? 0 : await verifyRecipes(consumer)
 	console.log(
 		JSON.stringify({
 			browserSamples: result.browserCount,
 			contractTypes,
+			recipes,
 			documentedPackage: packageName,
 			docSet: legacy ? '0.5' : '1.0',
 			markdownFiles: files.length,

@@ -481,6 +481,10 @@ name moves to a new lock name.
     reads a 0.5 release at its next refresh (G5): a lifecycle event or the backstop,
     15 s while visible. `claim` asks the lock table and is never stale. Exclusion is
     never at risk.
+  - Limits: the 0.5 side cannot name a 1.0 owner. 0.5 builds its owner view from its
+    own broadcasts, which 1.0 does not send, so a 0.5 `claim` of a role a 1.0 tab
+    holds returns `conflict` with `owner: null`, and `views.has(role)` is false.
+    Measured on all three engines; 0.5.x is not patched, so this stays.
 
 ## 4. Non-guarantees
 

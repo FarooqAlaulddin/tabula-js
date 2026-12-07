@@ -1,13 +1,18 @@
 # Tabula
 
-**Coordinate browser tabs as views of one workspace.**
+**Coordinate the tabs and windows of one web app.**
 
-Tabula is a small, framework-neutral coordination library for desktop web
-applications that use multiple same-origin tabs or windows. It provides typed
-ephemeral state, presence, one leader for restartable background work, and exclusive
-named views. The core has zero runtime dependencies.
+`@thinkly/tabula-js` lets the same-origin tabs of an app see each other, elect one
+leader for background work, hold exclusive named roles, open or focus the window that
+owns a role, and send typed messages to each other. It has zero runtime dependencies.
 
-[Open the live multi-tab demo](https://farooqalaulddin.github.io/tabula-js/).
+Authority comes from the browser's Web Locks lock table, not from heartbeats or
+storage. A tab that holds a lock owns it, and the browser releases the locks of a
+tab that closes or crashes. Messages are only hints that make other tabs look again.
+Where the browser cannot provide exclusion, Tabula reports `unsupported`; it never
+fakes it.
+
+Supported browsers: Chrome and Edge 98, Firefox 96, Safari 15.4 and later.
 
 ## Install
 
@@ -15,133 +20,58 @@ named views. The core has zero runtime dependencies.
 npm install @thinkly/tabula-js@next
 ```
 
-During the pre-1.0 release train, install explicit preview tags. Untagged installs
-are reserved for a future stable release decision.
+1.0 is in its release train (`1.0.0-next`). The quick start, the API reference and
+the testing entry are in the [package README](./packages/tabula/README.md).
 
-## Quick start
+## Who it is for
 
-```ts verify=browser
-import { createWorkspace } from '@thinkly/tabula-js'
+One person keeps several windows of one web app open at once, on one desktop
+browser. Each window has its own job: a trading, dispatch or control-room screen, an
+observability tool, or a panel-based design tool. Tabula coordinates those windows:
 
-interface AppState {
-	theme: 'light' | 'dark'
-	filter: 'all' | 'open'
-}
+- **Members:** the live tabs of the app, without heartbeats.
+- **Leader:** one tab at a time runs a task, such as the app's one server connection.
+- **Roles:** exclusive named roles. A tab claims a role, sees who owns it, releases
+  it, and is told when it loses it.
+- **Channel:** typed messages between tabs. A message also makes hidden tabs look
+  again.
+- **Open:** opens a role in a window, or reports that it is already open. It focuses
+  that window where the platform allows.
 
-const workspace = createWorkspace<AppState>('my-app')
-await workspace.ready
-
-workspace.state.on('theme', (theme) => {
-	document.documentElement.dataset.theme = theme
-})
-workspace.state.set('theme', 'dark')
-
-workspace.onLeader(() => {
-	document.documentElement.dataset.backgroundOwner = workspace.tabs.current().id
-	return () => {
-		delete document.documentElement.dataset.backgroundOwner
-	}
-})
-
-workspace.on('tab:join', (tab) => console.log(`${tab.id} joined`))
-workspace.on('tab:leave', (tab) => console.log(`${tab.id} left`))
-```
-
-Tabs coordinate only when they use the same workspace namespace on the same origin.
-
-## Product scope
-
-Tabula deliberately owns seven browser-local coordination capabilities:
-
-1. Workspace lifecycle with bounded usable readiness and observable repair.
-2. Stable per-tab identity across refresh.
-3. Typed, in-memory, deterministic last-write-wins state.
-4. Eventual tab presence.
-5. Web-Lock-authorized leader work with cleanup on voluntary transfer.
-6. Web-Lock-authorized, token-fenced named views.
-7. Deterministic Node.js test adapters through the `testing` export.
-
-It is not a persistence layer, database, server lock, cross-device transport, window
-manager, router, or collaborative document engine. It does not merge concurrent text,
-rich documents, or drawing scenes. Use one claimed writer with read-only mirrors, or
-use a CRDT/server-authoritative data layer for document collaboration.
-
-## Why it exists
-
-The browser already provides windows, focus, tiling, session restore, and multiple
-monitors. Applications still need a coordination layer when an editor, preview,
-settings view, or dashboard moves into another tab:
-
-- shared UI hints must converge;
-- logout and other same-device events must reach every tab;
-- only one tab should own a WebSocket or polling responsibility;
-- presence must be observable; and
-- opening an exclusive view should focus or reject instead of creating two writers.
-
-Tabula supplies that layer without introducing UI or framework ownership.
-
-## Framework integration
-
-Tabula v1 has no React wrapper. React, Vue, Svelte, and vanilla applications consume
-the same core API at their integration boundary. The npm package documentation includes
-an executable React `useSyncExternalStore` example built directly against the packed
-core artifact.
-
-## Known issues in 0.5.x
-
-- **M1:** a hidden, throttled tab is pruned by its peers after 15 s and is not re-admitted until it is visible. Workaround: set `timeout: 60000` or more.
-- **D1:** an invalid pre-ready `state.set`, or a throwing listener during the queue flush, fails the workspace and drops the rest of the queued calls.
-- **D2 and N3:** calling `destroy()` while a claim waits for its lock leaves the lock held until unload, so a remount conflicts with itself. Held-lock callbacks keep a lock after teardown.
-- **D3:** after sleep or a forward clock jump, the first tab to tick prunes every peer and membership stays one-sided. A backward jump keeps ghost peers alive.
-
-Minimum browser floor: Chrome/Edge 98, Firefox 96, Safari 15.4.
-
-New adoption is not recommended until the 1.0 core ships. See [the redesign master plan](research/redesign-2026-12/MASTERPLAN.md).
-
-## Important boundaries
-
-- State is memory-only and disappears when the final tab closes.
-- State uses deterministic last-write-wins operations, not field merging or a CRDT.
-- Presence is an eventual liveness estimate under browser scheduling and suspension.
-- Leadership and named-view exclusion are authoritative only while their Web Locks are held.
-- Exactly-once external effects still require server-side idempotency or locking.
-- `open()` must be called from a user gesture; focus remains browser policy.
-- All participating scripts share one same-origin trust boundary.
-- Never put credentials, tokens, raw PII, or server authorization decisions in shared state.
+It is not a database, a server lock, a cross-device transport or shared state. The
+server owns the truth. A tab's authority ends at the tab: work with effects outside
+the page must be fenced by the server, using the claim id Tabula provides.
 
 ## Documentation
 
-- [Canonical npm documentation and API reference](./packages/tabula/README.md)
-- [Normative v1 behavioral contract](./docs/CONTRACT.md)
-- [Browser behavior and tested support](./docs/BEHAVIOR.md)
+- [Package README: quick start, API, testing](./packages/tabula/README.md)
+- [Behaviour contract for 1.0](./docs/CONTRACT-v2.md): every guarantee, its limits,
+  and the test lane that proves it
+- [Migrating from 0.5](./docs/MIGRATION.md)
+- [Recipes](./docs/recipes/README.md): one shared server connection, version skew,
+  logout everywhere
 - [Design decisions and non-goals](./DECISIONS.md)
 - [Release procedure](./docs/RELEASING.md)
-- [Live demo](https://farooqalaulddin.github.io/tabula-js/)
-- [Exclusive Excalidraw example](https://farooqalaulddin.github.io/tabula-js/excalidraw/)
 
-The package README is the canonical public API reference because npm renders that
-file. Repository documents provide the normative protocol, lifecycle, support, and
-release evidence behind it.
+### Version 0.5
 
-## Alternatives
-
-Use the smallest primitive that fits the requirement:
-
-| Alternative | Prefer it when |
-|-------------|----------------|
-| `BroadcastChannel` | You need a few messages and will own validation, synchronization, presence, and lifecycle. |
-| Web Locks | You only need one tab to own a bounded responsibility. |
-| `broadcast-channel` | You need fallback transports, older runtimes, or its channel/election API is sufficient. |
-| SharedWorker | A centralized in-browser process and its lifecycle fit the application. |
-| Server WebSocket fan-out | State must persist or cross origins, devices, users, or authorization boundaries. |
-| Yjs or another CRDT | Multiple writers must merge document edits. |
-
-Tabula can complement a server or CRDT by coordinating ephemeral UI surfaces on one
-device; it does not replace either.
+0.5.x is superseded and is not patched. Its documentation and known issues are in
+the [0.5 README](./packages/tabula-legacy/README.md). Its operational guide is
+[BEHAVIOR.md](./docs/BEHAVIOR.md) and its contract is [CONTRACT.md](./docs/CONTRACT.md).
+A 0.5 tab and a 1.0 tab of one namespace exclude each other on the leader and on
+roles. Nothing else crosses between versions. The [live demo](https://farooqalaulddin.github.io/tabula-js/)
+and the [Excalidraw example](https://farooqalaulddin.github.io/tabula-js/excalidraw/)
+run 0.5.0.
 
 ## Development
 
-The repository uses the pnpm version pinned in `packageManager`.
+The repository uses the pnpm version pinned in `packageManager`. Tests run in three
+automated lanes:
+
+- lane 1 simulates browsers in memory;
+- lane 2 runs headless Chromium, Firefox and WebKit through Playwright;
+- lane 3 drives real headless Chrome over raw CDP, for freeze, bfcache, discard,
+  crash, popups and focus.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -150,13 +80,8 @@ pnpm typecheck
 pnpm test
 pnpm docs:check
 pnpm package:check
-pnpm test:e2e
+pnpm api:check
 ```
-
-The documentation gate packs the package, installs it in an isolated consumer,
-compiles every TypeScript/TSX example, executes ESM/CJS examples, runs browser and
-React samples, compares documented exports with declarations, and validates relative
-links.
 
 ## License
 
