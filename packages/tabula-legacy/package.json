@@ -1,0 +1,10 @@
+{
+	"name": "@tabula-internal/legacy",
+	"version": "0.5.0",
+	"private": true,
+	"description": "Tabula 0.5 source, unpatched; kept only to run the defect invariants against 0.5 semantics",
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	}
+}

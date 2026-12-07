@@ -19,13 +19,13 @@ Tabula admits a page by capabilities, not by user-agent string.
 
 | Requirement | Behavior | Evidence |
 |-------------|----------|----------|
-| Top-level secure context | Creation fails synchronously before resources attach when the context is insecure or embedded. Iframes are unsupported. | **Automated:** [lifecycle unit tests](../packages/tabula/src/__tests__/lifecycle.test.ts); **Standard:** [Secure Contexts](https://w3c.github.io/webappsec-secure-contexts/) |
+| Top-level secure context | Creation fails synchronously before resources attach when the context is insecure or embedded. Iframes are unsupported. | **Automated:** [lifecycle unit tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts); **Standard:** [Secure Contexts](https://w3c.github.io/webappsec-secure-contexts/) |
 | Web Locks | `navigator.locks` supplies held-lock authority for leadership and named views. | **Automated:** [capability browser tests](../e2e/tests/capability.spec.ts), [leader tests](../e2e/tests/leader.spec.ts), [view tests](../e2e/tests/views.spec.ts); **Standard:** [Web Locks](https://www.w3.org/TR/web-locks/) |
-| BroadcastChannel | Same-origin protocol messages require `BroadcastChannel`. | **Automated:** [capability browser tests](../e2e/tests/capability.spec.ts), [channel unit tests](../packages/tabula/src/__tests__/channel.test.ts); **Standard:** [HTML BroadcastChannel](https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts) |
-| Random identifiers | `crypto.randomUUID()` supplies document, operation, intent, and claim identifiers. | **Automated:** [lifecycle and identity tests](../packages/tabula/src/__tests__/lifecycle.test.ts); **Standard:** [Web Cryptography Level 2](https://w3c.github.io/webcrypto/#Crypto-method-randomUUID) |
-| Structured cloning | `structuredClone()` validates and isolates supported state values before they are committed. | **Automated:** [lifecycle capability tests](../packages/tabula/src/__tests__/lifecycle.test.ts), [state value tests](../packages/tabula/src/__tests__/state.test.ts); **Standard:** [HTML structured clone](https://html.spec.whatwg.org/multipage/structured-data.html#structured-cloning) |
-| Browser storage | Read/write/remove probes for both `localStorage` and `sessionStorage` must succeed at creation. | **Automated:** [lifecycle storage tests](../packages/tabula/src/__tests__/lifecycle.test.ts); **Standard:** [HTML Web Storage](https://html.spec.whatwg.org/multipage/webstorage.html) |
-| Coordination scope | Participants must use the same origin and workspace namespace on one browser/device. | **Automated:** [workspace isolation tests](../packages/tabula/src/__tests__/coordinator.test.ts); **Standard:** BroadcastChannel and Web Locks are origin-scoped in the standards linked above. |
+| BroadcastChannel | Same-origin protocol messages require `BroadcastChannel`. | **Automated:** [capability browser tests](../e2e/tests/capability.spec.ts), [channel unit tests](../packages/tabula-legacy/src/__tests__/channel.test.ts); **Standard:** [HTML BroadcastChannel](https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts) |
+| Random identifiers | `crypto.randomUUID()` supplies document, operation, intent, and claim identifiers. | **Automated:** [lifecycle and identity tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts); **Standard:** [Web Cryptography Level 2](https://w3c.github.io/webcrypto/#Crypto-method-randomUUID) |
+| Structured cloning | `structuredClone()` validates and isolates supported state values before they are committed. | **Automated:** [lifecycle capability tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts), [state value tests](../packages/tabula-legacy/src/__tests__/state.test.ts); **Standard:** [HTML structured clone](https://html.spec.whatwg.org/multipage/structured-data.html#structured-cloning) |
+| Browser storage | Read/write/remove probes for both `localStorage` and `sessionStorage` must succeed at creation. | **Automated:** [lifecycle storage tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts); **Standard:** [HTML Web Storage](https://html.spec.whatwg.org/multipage/webstorage.html) |
+| Coordination scope | Participants must use the same origin and workspace namespace on one browser/device. | **Automated:** [workspace isolation tests](../packages/tabula-legacy/src/__tests__/coordinator.test.ts); **Standard:** BroadcastChannel and Web Locks are origin-scoped in the standards linked above. |
 
 The final expanded matrix was run on 2026-08-14 with retries disabled.
 
@@ -46,7 +46,7 @@ versions are evidence floors, not claims that older versions fail.
 the configured heartbeat interval. A peer without a storage lease is suspected after
 the configured timeout; a peer with a lease is retained until three times that timeout.
 All bounds also include runnable scheduling delay, so they are not wall-clock deadlines.
-See [presence unit tests](../packages/tabula/src/__tests__/presence.test.ts) and
+See [presence unit tests](../packages/tabula-legacy/src/__tests__/presence.test.ts) and
 [browser presence tests](../e2e/tests/presence.spec.ts).
 
 **Automated:** a synthetic bfcache suspension lasting beyond the presence timeout can
@@ -68,14 +68,14 @@ mode, multi-monitor focus, and recovery after a wall-clock change remain checks 
 browser runs the page again, not progress while JavaScript is suspended.
 
 **Automated:** state operation clocks remain monotonic when `Date.now()` moves backward
-and advance from accepted remote clocks. See [state unit tests](../packages/tabula/src/__tests__/state.test.ts).
+and advance from accepted remote clocks. See [state unit tests](../packages/tabula-legacy/src/__tests__/state.test.ts).
 
 ## Close, crash, refresh, bfcache, and restart
 
 **Automated:** `destroy()` and non-persisted `pagehide` perform terminal cleanup.
 Abrupt page or worker termination releases browser-held authority, after which a live
 peer eventually becomes leader and a view eventually becomes vacant and reclaimable.
-See [lifecycle unit tests](../packages/tabula/src/__tests__/lifecycle.test.ts),
+See [lifecycle unit tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts),
 [leader browser tests](../e2e/tests/leader.spec.ts), and
 [portable adversity tests](../e2e/tests/adversarial.spec.ts).
 
@@ -100,9 +100,9 @@ does not promise state, ownership continuity, or cleanup callbacks after process
 before transport, lifecycle listeners, or lock requests attach. Loss during initialization
 enters a terminal failed state, and a quota-blocked view claim leaves no partial local
 claim. Corrupt discovery projections are quarantined; corrupt authority generation
-records are not reset. See [lifecycle storage tests](../packages/tabula/src/__tests__/lifecycle.test.ts),
-[registry tests](../packages/tabula/src/__tests__/registry.test.ts), and
-[authority storage tests](../packages/tabula/src/__tests__/leader.test.ts).
+records are not reset. See [lifecycle storage tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts),
+[registry tests](../packages/tabula-legacy/src/__tests__/registry.test.ts), and
+[authority storage tests](../packages/tabula-legacy/src/__tests__/leader.test.ts).
 
 **Manual pending:** private browsing, browser-specific storage partitioning, user-disabled
 storage, and real post-readiness access/quota failures during state, claim, and open
@@ -129,7 +129,7 @@ a direct user gesture. See the [HTML window open steps](https://html.spec.whatwg
 **Automated:** when a popup is blocked, Tabula rejects `open()` and removes the pending
 handoff intent. A successful handoff transfers only selected validated state operations;
 intent metadata expires after `openTimeout`, 10 seconds by default. See
-[lifecycle unit tests](../packages/tabula/src/__tests__/lifecycle.test.ts) and
+[lifecycle unit tests](../packages/tabula-legacy/src/__tests__/lifecycle.test.ts) and
 [view browser tests](../e2e/tests/views.spec.ts).
 
 **Automated + Standard:** `focus()` sends a fenced request only to the current view
@@ -144,13 +144,13 @@ Real cross-window/desktop behavior remains **manual pending** in the
 **Automated:** the current protocol emits major 1 revision 1 and accepts compatible
 revisions 0 through 1. Additive unknown fields and message types are ignored after
 validation; malformed or non-overlapping traffic cannot reach domain state. See
-[protocol unit tests](../packages/tabula/src/__tests__/protocol.test.ts).
+[protocol unit tests](../packages/tabula-legacy/src/__tests__/protocol.test.ts).
 
 **Automated:** an incompatible peer episode emits one `protocol:incompatible` event
 with the recovery instruction `Save work and reload all application tabs.` Repeated
 messages from that episode do not repeatedly notify or mutate state. See
 [portable adversity tests](../e2e/tests/adversarial.spec.ts) and
-[protocol unit tests](../packages/tabula/src/__tests__/protocol.test.ts).
+[protocol unit tests](../packages/tabula-legacy/src/__tests__/protocol.test.ts).
 
 The automated recovery instruction is to reload every application tab together after
 a mixed-version warning; it does not promise that independently deployed protocol
@@ -162,14 +162,14 @@ majors can interoperate.
 operation tie-breakers. Peers that receive the same validated operation set converge
 regardless of delivery order. Deletes create tombstones that prevent delayed sets or
 snapshots from resurrecting a key for the workspace cohort's lifetime. See
-[state unit tests](../packages/tabula/src/__tests__/state.test.ts) and
+[state unit tests](../packages/tabula-legacy/src/__tests__/state.test.ts) and
 [state browser tests](../e2e/tests/state.spec.ts).
 
 **Automated:** startup has a bounded usable-readiness budget, not a bounded completeness
 promise. Missing peers produce observable `repairing` status; retained late responses
 continue merging until the current live peer set is complete. See
 [state browser tests](../e2e/tests/state.spec.ts) and
-[synchronization unit tests](../packages/tabula/src/__tests__/coordinator.test.ts).
+[synchronization unit tests](../packages/tabula-legacy/src/__tests__/coordinator.test.ts).
 
 **Automated scope:** deterministic last-write-wins ordering does not merge concurrent
 intent. Document bodies, rich text, and scenes such as Excalidraw are unsafe with

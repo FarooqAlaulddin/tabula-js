@@ -115,6 +115,20 @@ The critic labels them F1-F16; they are H1-H16 here to keep them apart from the 
 
 Note: at the first S8 launches Firefox's own updater moved the installed Firefox from 158.0.1 to 161.0.1; the harness then disabled updates in every temporary profile.
 
+## Restructure (between Phase 2 and Phase 3)
+
+The 0.5 source moves to `packages/tabula-legacy` (private, unpatched: import paths only) so the
+defect invariants can run against 0.5 semantics while `packages/tabula` becomes 1.0. The 0.5
+suites stay, pinned to 0.5 (Owner action 7).
+
+| Step | State | Proof |
+|---|---|---|
+| Docs verify on the 0.5 docs | PASS | `node scripts/verify-docs.mjs --package compat/fixtures/0.5.0/package.tgz` -> exit 0, `{"browserSamples":3,...,"markdownFiles":64,"relativeLinks":254,"samples":7}` |
+
+Rule: this proves the 0.5 docs only. The Phase 4 and Phase 8 exits run `node scripts/verify-docs.mjs`
+with no `--package`, so it packs the fresh 1.0 tarball; a stale tarball cannot hide broken 1.0
+links or API examples.
+
 ## Phase 3: protocol prototype budget (measured before Phase 4)
 
 | Measure | Result | Command |
@@ -133,3 +147,4 @@ Note: at the first S8 launches Firefox's own updater moved the installed Firefox
 4. Lane 4: enable Safari remote automation (`safaridriver --enable`) and run the Safari checks (A1, A3, A12, A20, A27, bfcache release); it runs visible.
 5. Lane 5 manual checklist: real Firefox tab unloading (`about:unloads`), real-click popups in Firefox and Safari, OS sleep, PWA window, private windows, notification-click focus, headed hidden tabs.
 6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
+7. Port or retire the 0.5 suites: `demo/` (with `scripts/build-demo.mjs`), `packages/example-excalidraw`, `e2e/` (the 0.5 browser suite) and `compat/` (the 0.2-0.4 cross-version suite, which the Phase 8 mixed-deployment test supersedes). Until the owner decides they are kept, pinned to 0.5: dev configs resolve `packages/tabula-legacy/src`, and the demo and compat builds install the published 0.5.0 tarball (`compat/fixtures/0.5.0/package.tgz`) instead of packing `packages/tabula`.

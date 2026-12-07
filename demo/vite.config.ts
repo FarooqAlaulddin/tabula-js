@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 
 const demoRoot = path.resolve(__dirname)
 const packageEntry =
-	process.env.TABULA_PACKAGE_ENTRY ?? path.resolve(__dirname, '../packages/tabula/dist/index.js')
+	process.env.TABULA_PACKAGE_ENTRY ?? path.resolve(__dirname, '../packages/tabula-legacy/src/index.ts')
 
 export default defineConfig({
 	root: demoRoot,
@@ -11,6 +11,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@thinkly/tabula-js': packageEntry,
+			'@legacy': path.resolve(__dirname, '../packages/tabula-legacy/src'),
 		},
 	},
 	build: {
