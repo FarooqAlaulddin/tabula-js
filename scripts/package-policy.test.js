@@ -3,6 +3,7 @@ import {
 	validateBundle,
 	validateGzipSize,
 	validateManifest,
+	validatePackageOutput,
 	validateTarEntries,
 } from './package-policy.mjs'
 
@@ -46,5 +47,32 @@ describe('package gate negative controls', () => {
 		expect(() => validateBundle("const profile = 'chrome-158'")).toThrow('testing code leaked')
 		expect(() => validateBundle('const ok = true')).not.toThrow()
 		expect(() => validateGzipSize(101, 100)).toThrow('budget is 100')
+	})
+})
+
+describe('validatePackageOutput', () => {
+	const paths = { root: '/repo', tmp: '/tmp' }
+
+	it('accepts the release folder and the API snapshot temporary folder', () => {
+		expect(validatePackageOutput('/repo/release-artifacts/p-1.0.tgz', paths)).toBe(
+			'/repo/release-artifacts/p-1.0.tgz',
+		)
+		expect(validatePackageOutput('/tmp/tabula-api-baseline-x1/p-1.0.tgz', paths)).toBe(
+			'/tmp/tabula-api-baseline-x1/p-1.0.tgz',
+		)
+	})
+
+	it.each([
+		'/repo/p-1.0.tgz',
+		'/repo/release-artifacts/sub/p-1.0.tgz',
+		'/repo/release-artifacts/p-1.0.zip',
+		'/tmp/p-1.0.tgz',
+		'/tmp/other-x1/p-1.0.tgz',
+		'/tmp/a/tabula-api-baseline-x1/p-1.0.tgz',
+		'/repo/release-artifacts/../p-1.0.tgz',
+	])('refuses %s', (output) => {
+		expect(() => validatePackageOutput(output, paths)).toThrow(
+			/invalid validated-package output path/,
+		)
 	})
 })
