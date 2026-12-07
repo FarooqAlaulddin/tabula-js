@@ -199,7 +199,7 @@ $ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm 
     7038
 ```
 
-**Owner decision: the line limit.** The C1-C25 fixes take the core to 1,680 lines, 180 over the 1,500 target; the size, 7,835 B, stays under 8,192 B. What pushed it over: the abort check inside the claim grant and handle-scoped signal listeners (C1), hold-scoped leader bookkeeping (C2, C10, C12), the teardown chain that destroy and restore wait on (C4, C5), the snapshot-first start with freeze and fault handling (C6, C11, C14), the overlay republish at resume (C7), the guarded platform reads and the insecure-origin id fallback (C8), emitter removal during an emit (C9), fresh-snapshot open decisions (C13, C15) and first-snapshot events (C19). Each is a contract rule with a test that failed before it. The code was not compressed to fit. Command output (2026-12-07):
+**Owner decision: the line limit (decided 2026-12-07: the limit is raised to the measured size of the reviewed core, 1,680 lines; the 8,192 B size limit stands).** The C1-C25 fixes take the core to 1,680 lines, 180 over the 1,500 target; the size, 7,835 B, stays under 8,192 B. What pushed it over: the abort check inside the claim grant and handle-scoped signal listeners (C1), hold-scoped leader bookkeeping (C2, C10, C12), the teardown chain that destroy and restore wait on (C4, C5), the snapshot-first start with freeze and fault handling (C6, C11, C14), the overlay republish at resume (C7), the guarded platform reads and the insecure-origin id fallback (C8), emitter removal during an emit (C9), fresh-snapshot open decisions (C13, C15) and first-snapshot events (C19). Each is a contract rule with a test that failed before it. The code was not compressed to fit. Command output (2026-12-07):
 
 ```
 $ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula/src/runtime.ts
@@ -323,7 +323,7 @@ Exit (2026-12-07, commit `fix: core review findings C1-C25`):
 | Lane 2, browsers | PASS | `pnpm test:conformance` -> `63 passed` (scenarios 39, recipes 12, mixed 0.5.0 and 1.0 9, insecure origin 3) |
 | Typecheck, lint | PASS | `pnpm typecheck` exit 0; `pnpm lint:platform` -> `5 files, no violations`; `pnpm exec biome check .` -> no errors |
 | Whole repository tests | PASS | `pnpm test` -> `Test Files 39 passed (39)`, `Tests 755 passed (755)` |
-| Budget | OWNER DECISION | 1,680 lines (limit 1,500), 7,835 B (limit 8,192); see Budget |
+| Budget | PASS | 1,680 lines (limit raised by the owner from 1,500 to the measured 1,680), 7,835 B (limit 8,192); see Budget |
 
 ## Phase 5: real-browser hardening
 
@@ -422,7 +422,7 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 | e2e (0.5 suite, pinned to 0.5) | PASS | `pnpm test:e2e` -> `162 passed`, exit 0 |
 | Docs | PASS | `pnpm docs:check` -> 1.0 set against `thinkly-tabula-js-1.0.0.tgz` and 0.5 set |
 | API | PASS | `pnpm api:check` exit 0 (baseline `1.0.0`) |
-| Budget | PASS on gzip; lines OWNER DECISION | 7,835 B (esbuild) and 7,852 B (packed) under 8,192; 1,680 counted lines against 1,500 (Owner actions 9) |
+| Budget | PASS | 7,835 B (esbuild) and 7,852 B (packed) under 8,192; 1,680 counted lines, the owner's limit |
 | Artifact | PASS | `node scripts/release.mjs prepare --tag latest` and `verify --tag latest`; not published |
 | Consumer | PASS | Thread `npm run test:tabs` on the 1.0.0 artifact, 10 of 10 |
 
@@ -436,4 +436,4 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
 7. Port or retire the 0.5 suites: `demo/` (with `scripts/build-demo.mjs`), `packages/example-excalidraw`, `e2e/` (the 0.5 browser suite) and `compat/` (the 0.2-0.4 cross-version suite, which the Phase 8 mixed-deployment test supersedes). Until the owner decides they are kept, pinned to 0.5: dev configs resolve `packages/tabula-legacy/src`, and the demo and compat builds install the published 0.5.0 tarball (`compat/fixtures/0.5.0/package.tgz`) instead of packing `packages/tabula`.
 8. Publish 1.0.0 to npm (by [docs/RELEASING.md](../../docs/RELEASING.md), from a clean checkout of the reviewed branch) and deprecate 0.5.x with a pointer to `docs/MIGRATION.md`. This run packs 1.0.0 and checks the artifact; it does not publish.
-9. Decide the core line limit: 1,680 lines against the 1,500 target after the C1-C25 fixes (Budget, under Phase 3). An honest-reduction pass under the Budget rules (sonnet agent, 2026-12-07; duplication, dead code and comments shortened, nothing golfed) reached 1,642 lines and 7,802 B with `pnpm test` 755 passing; it found nothing more to cut without golfing, so 1,500 is not reachable by honest means. That pass is not merged: it leaves the core 142 lines over, two of its cuts drop guards that are unreachable today (the `known()` check in `open`, the `usable` check in `listen`), and merging it would invalidate the release artifact, lanes 2 and 3 and the Thread run. It is kept on local branch `worktree-agent-ae097979382dd5329`, commit `2ec9ef6`. Options: a) raise the limit to the measured 1,680; b) adopt that commit, then re-run lanes 2 and 3, the Thread run and the pack; c) cut features to reach 1,500.
+9. DONE (2026-12-07): the owner raised the core line limit to the measured 1,680 lines. The honest-reduction pass (1,642 lines, commit `2ec9ef6` on local branch `worktree-agent-ae097979382dd5329`) is not adopted.
