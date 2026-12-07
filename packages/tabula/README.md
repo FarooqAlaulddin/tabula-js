@@ -126,6 +126,7 @@ Testing entry, `@thinkly/tabula-js/testing`:
 | `TabulaError` | class: as in the main entry |
 | `WorldOptions` | type: seed, engine profile, grant order, latency |
 | `DocumentOptions` | type: URL, hidden, and which platform APIs exist |
+| `DocumentFaults` | type: faults to inject into one document's `query` and lock requests |
 | `EngineProfile` | type: the engine whose timing the world follows |
 <!-- api-table:testing:end -->
 

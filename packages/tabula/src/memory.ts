@@ -14,7 +14,12 @@ import type {
 	WindowLike,
 } from './runtime'
 
-export type EngineProfile = 'chrome-158' | 'chromium-145' | 'unknown'
+/**
+ * chrome-158 and chromium-145 differ in bfcache and query rules (S2, S4); firefox-161 never
+ * caches a page that holds or awaits a lock when navigation starts (S8 A4); webkit-26
+ * refuses lock names over 1024 characters (S6 A31).
+ */
+export type EngineProfile = 'chrome-158' | 'chromium-145' | 'firefox-161' | 'webkit-26' | 'unknown'
 
 export interface WorldOptions {
 	seed?: number
@@ -25,6 +30,16 @@ export interface WorldOptions {
 	latency?: number
 	/** Delay before a crashed document's locks are released (S1: about 250 ms). */
 	crashDelay?: number
+	/**
+	 * A query() round trip takes 1 ms plus up to this many more (seeded); the table is
+	 * captured at a random point inside it, so grants and releases can overtake the answer.
+	 */
+	queryLatency?: number
+	/**
+	 * Channel delivery takes the latency plus up to this many ms (seeded). Order per sender
+	 * and receiver is kept; across senders, and against lock grants, it is not.
+	 */
+	channelJitter?: number
 }
 
 export interface DocumentOptions {
@@ -34,6 +49,20 @@ export interface DocumentOptions {
 	query?: boolean
 	channel?: boolean
 	opener?: MemoryDocument
+	/** The client id; a reload keeps it (S1 A2). Defaults to a fresh one. */
+	clientId?: string
+	/** False models an insecure origin: no navigator.locks and no crypto.randomUUID. */
+	secure?: boolean
+	/** True: as an opened window, severed from its opener by COOP; its proxy throws (S5 A22). */
+	coop?: boolean
+}
+
+/** Faults a test can switch on in one document's platform. */
+export interface DocumentFaults {
+	/** query() rejects with this error while set. */
+	query: Error | null
+	/** request() rejects with the returned error for a name (it never reaches the table). */
+	request: ((name: string) => Error | null) | null
 }
 
 type DocState = 'active' | 'frozen' | 'cached' | 'dead'
@@ -81,6 +110,16 @@ const drain = () =>
 		port2.postMessage(null)
 	})
 
+function xorshift(seed: number): () => number {
+	let state = seed >>> 0 || 1
+	return () => {
+		state ^= state << 13
+		state ^= state >>> 17
+		state ^= state << 5
+		return (state >>> 0) / 4294967296
+	}
+}
+
 export class World {
 	now = 0
 	readonly profile: EngineProfile
@@ -92,6 +131,7 @@ export class World {
 	popupsAllowed = true
 	private readonly options: Required<Omit<WorldOptions, 'profile'>>
 	private random: () => number
+	private uuidRandom: () => number
 	private tasks: Task[] = []
 	private seq = 0
 	private nextId = 0
@@ -104,19 +144,26 @@ export class World {
 			grantOrder: options.grantOrder ?? 'random',
 			latency: options.latency ?? 1,
 			crashDelay: options.crashDelay ?? 250,
+			queryLatency: options.queryLatency ?? 3,
+			channelJitter: options.channelJitter ?? 2,
 		}
 		this.profile = options.profile ?? 'chrome-158'
-		let state = this.options.seed >>> 0 || 1
-		this.random = () => {
-			state ^= state << 13
-			state ^= state >>> 17
-			state ^= state << 5
-			return (state >>> 0) / 4294967296
-		}
+		this.random = xorshift(this.options.seed)
+		// Ids draw from their own stream, so they do not shift the schedule.
+		this.uuidRandom = xorshift(this.options.seed ^ 0x9e3779b9)
+	}
+
+	/** A seeded version 4 uuid (what getRandomValues gives where randomUUID is missing). */
+	uuid(): string {
+		const hex = Array.from({ length: 32 }, () => Math.floor(this.uuidRandom() * 16).toString(16))
+		hex[12] = '4'
+		hex[16] = '89ab'[Math.floor(this.uuidRandom() * 4)] as string
+		const h = hex.join('')
+		return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 	}
 
 	document(options: DocumentOptions = {}): MemoryDocument {
-		const doc = new MemoryDocument(this, options, `client-${++this.nextId}`)
+		const doc = new MemoryDocument(this, options, options.clientId ?? `client-${++this.nextId}`)
 		this.documents.add(doc)
 		return doc
 	}
@@ -184,6 +231,10 @@ export class World {
 			return Promise.reject(domError('NotSupportedError', 'name starts with -'))
 		if (options.ifAvailable && options.signal)
 			return Promise.reject(domError('NotSupportedError', 'ifAvailable with signal'))
+		if (this.profile === 'webkit-26' && name.length > 1024)
+			return Promise.reject(domError('NotSupportedError', 'lock name too long'))
+		const fault = doc.faults.request?.(name)
+		if (fault) return Promise.reject(fault)
 		if (options.signal?.aborted) return Promise.reject(options.signal.reason)
 		if (doc.state === 'dead') return new Promise(() => {})
 		return new Promise((resolve, reject) => {
@@ -220,7 +271,8 @@ export class World {
 	steal(doc: MemoryDocument, name: string, callback: (lock: { name: string } | null) => unknown) {
 		for (const r of this.requests.filter((q) => q.name === name && q.held)) {
 			this.requests.splice(this.requests.indexOf(r), 1)
-			r.reject(domError('AbortError', 'stolen'))
+			// The holder hears of it as a task of its own page: a frozen one only at resume.
+			this.schedule(r.doc, this.options.latency, () => r.reject(domError('AbortError', 'stolen')))
 		}
 		return new Promise((resolve, reject) => {
 			const request: Request = {
@@ -319,6 +371,11 @@ export class World {
 		return this.requests.some((r) => r.doc === doc && r.held)
 	}
 
+	/** Requests of doc still waiting in the table. */
+	waits(doc: MemoryDocument): boolean {
+		return this.requests.some((r) => r.doc === doc && !r.held)
+	}
+
 	query(doc: MemoryDocument): Promise<LockTable> {
 		// Chrome 158: a query evicts any cached page still holding a lock (S4 A5).
 		if (this.profile !== 'chromium-145')
@@ -329,11 +386,19 @@ export class World {
 			mode: r.mode,
 			clientId: r.doc.clientId,
 		})
-		const table = {
-			held: this.requests.filter((r) => r.held).map(info),
-			pending: this.requests.filter((r) => !r.held).map(info),
-		}
-		return new Promise((resolve) => this.schedule(doc, 0, () => resolve(table)))
+		// The table is read at a random point of the round trip and delivered at its end.
+		const total = 1 + this.random() * this.options.queryLatency
+		const captureAt = this.random() * total
+		return new Promise((resolve) => {
+			let table: LockTable | null = null
+			this.schedule(doc, captureAt, () => {
+				table = {
+					held: this.requests.filter((r) => r.held).map(info),
+					pending: this.requests.filter((r) => !r.held).map(info),
+				}
+			})
+			this.schedule(doc, total, () => resolve(table as LockTable))
+		})
 	}
 
 	// --- channel -------------------------------------------------------------------
@@ -348,9 +413,13 @@ export class World {
 				target.evict()
 				continue
 			}
+			// Per sender and receiver the order holds; the delay varies between pairs.
+			const earliest = this.now + this.options.latency + this.random() * this.options.channelJitter
+			const at = Math.max(earliest, port.lastFrom.get(from) ?? 0)
+			port.lastFrom.set(from, at)
 			this.schedule(
 				target,
-				this.options.latency,
+				at - this.now,
 				() => {
 					if (!port.closed && target.state !== 'dead') port.onmessage?.(structuredClone(data))
 				},
@@ -371,6 +440,8 @@ export class World {
 export class MemoryPort implements Port {
 	onmessage: ((data: unknown) => void) | null = null
 	closed = false
+	/** Latest delivery time per sending port: keeps a sender's messages in order. */
+	readonly lastFrom = new Map<MemoryPort, number>()
 	constructor(
 		readonly world: World,
 		readonly doc: MemoryDocument,
@@ -400,9 +471,10 @@ export class MemoryDocument {
 	readonly log: string[] = []
 	private hiddenSince: number | null
 	activation = false
+	readonly faults: DocumentFaults = { query: null, request: null }
 	private listeners = new Map<LifecycleEvent, Set<(persisted: boolean) => void>>()
 	private readonly registryMap = new Map<string, unknown>()
-	private windows = new Map<string, { win: MemoryWindow }>()
+	windows = new Map<string, { win: MemoryWindow }>()
 	readonly runtime: Runtime
 
 	constructor(
@@ -415,13 +487,14 @@ export class MemoryDocument {
 		this.hiddenSince = this.hidden ? world.now : null
 		const doc = this
 		const locks: Locks | null =
-			options.locks === false
+			options.locks === false || options.secure === false
 				? null
 				: {
 						request: (name, opts, callback) => world.request(doc, name, opts, callback),
 						query: () => {
 							if (options.query === false)
 								return Promise.reject(domError('SecurityError', 'query blocked'))
+							if (doc.faults.query) return Promise.reject(doc.faults.query)
 							return world.query(doc)
 						},
 					}
@@ -446,7 +519,7 @@ export class MemoryDocument {
 			hidden: () => doc.hidden,
 			open: (url, target, features) => doc.openWindow(url, target, features),
 			location: () => doc.url,
-			randomUUID: () => crypto.randomUUID(),
+			randomUUID: () => world.uuid(),
 			registry: () => doc.registryMap,
 			reportError: (error) => world.errors.push(error),
 		}
@@ -489,7 +562,7 @@ export class MemoryDocument {
 	private openWindow(url: string, target: string, _features?: string): WindowLike | null {
 		if (!this.world.popupsAllowed || !this.activation) return null
 		const existing = this.windows.get(target)
-		if (existing && !existing.win.closed) {
+		if (existing && !existing.win.gone) {
 			existing.win.navigate(url)
 			return existing.win
 		}
@@ -524,13 +597,28 @@ export class MemoryDocument {
 	/** Navigates away into the bfcache: pagehide(persisted), then cached or evicted. */
 	async enterCache(): Promise<void> {
 		if (this.state !== 'active') return
+		const busy = () => this.world.holds(this) || this.world.waits(this)
+		// Firefox decides before pagehide: a page with a lock or a request pending is not cached.
+		if (this.world.profile === 'firefox-161' && busy()) return this.close()
 		this.dispatch('pagehide', true)
 		await drain()
 		this.state = 'cached'
 		const evicts =
 			this.world.profile === 'chromium-145' ||
 			(this.world.profile === 'unknown' && this.world.coin())
-		if (evicts && this.world.holds(this)) this.evict()
+		// A pending request blocks caching as a held lock does (S2 A4).
+		if (evicts && busy()) this.evict()
+	}
+
+	/**
+	 * Reloads: pagehide (not persisted), the document dies, and a new one takes its place
+	 * with the same client id (S1 A2) and the same named windows. Returns the new document.
+	 */
+	async reload(): Promise<MemoryDocument> {
+		await this.close()
+		const next = this.world.document({ ...this.options, url: this.url, clientId: this.clientId })
+		next.windows = this.windows
+		return next
 	}
 
 	/** Returns from the bfcache: pageshow(persisted). False if it was evicted. */
@@ -584,8 +672,16 @@ export class MemoryWindow implements WindowLike {
 	) {
 		this.navigate(url)
 	}
-	get closed(): boolean {
+	/** Whether the window is gone, as the simulation knows it (never throws). */
+	get gone(): boolean {
 		return !this.doc || this.doc.state === 'dead'
+	}
+	private get severed(): boolean {
+		return this.doc?.options.coop === true
+	}
+	get closed(): boolean {
+		if (this.severed) throw domError('SecurityError', 'window severed by COOP')
+		return this.gone
 	}
 	navigate(url: string): void {
 		const old = this.doc
@@ -593,6 +689,7 @@ export class MemoryWindow implements WindowLike {
 		this.doc = this.world.onOpen?.(url, this.opener) ?? null
 	}
 	focus(): void {
+		if (this.severed) throw domError('SecurityError', 'window severed by COOP')
 		this.focusCount += 1
 		// Only the opener's own proxy inside a gesture moves focus (S5, S6 A35).
 		if (this.doc && this.opener.activation) this.world.focused = this.doc

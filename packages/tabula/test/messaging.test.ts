@@ -79,7 +79,7 @@ describe('G19 channel', () => {
 		b.t.channel.on('x', (d) => got.push(d))
 		expect(b.t.status()).toBe('initializing')
 		a.t.channel.send('x', 'while-init')
-		await w.advance(1)
+		await w.advance(3) // delivery takes 1 ms plus up to 2 of jitter; init takes longer
 		expect(b.t.status()).toBe('initializing')
 		expect(got).toEqual(['while-init'])
 	})

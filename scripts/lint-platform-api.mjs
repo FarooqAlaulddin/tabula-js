@@ -36,7 +36,7 @@ const runtimeRoots = {
 	],
 	'g.navigator': ['locks'],
 	'g.performance': ['now'],
-	'g.crypto': ['randomUUID'],
+	'g.crypto': ['randomUUID', 'getRandomValues'],
 	'g.console': ['error'],
 	win: ['open', 'location', 'addEventListener', 'removeEventListener'],
 	'win.location': ['href'],

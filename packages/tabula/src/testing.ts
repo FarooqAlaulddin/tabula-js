@@ -2,6 +2,7 @@ import { type Tabula, type TabulaOptions, createTabulaOn } from './core'
 import type { MemoryDocument } from './memory'
 
 export type {
+	DocumentFaults,
 	DocumentOptions,
 	EngineProfile,
 	WorldOptions,

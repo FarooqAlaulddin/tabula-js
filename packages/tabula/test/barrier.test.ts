@@ -68,6 +68,8 @@ class Rig {
 				query: () => locks.query(),
 				request: (name, opts, cb) => {
 					const epoch = ctx.cur?.epochId() ?? null
+					// The table lists a lock from its grant, one latency before the callback runs.
+					if (epoch && name.startsWith(MEMBER) && opts.mode !== 'shared') this.memberEver.add(epoch)
 					return locks.request(name, opts, (lock) => {
 						if (!lock) return cb(lock)
 						if (epoch && !name.endsWith(':probe')) this.recordGrant(name, opts.mode, epoch)

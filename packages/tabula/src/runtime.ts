@@ -57,10 +57,27 @@ export interface Runtime {
 
 const g = globalThis as any
 
+/**
+ * randomUUID exists only in a secure context; getRandomValues exists in every context,
+ * so an insecure page still starts with random ids (G2).
+ */
+function uuid(): string {
+	if (typeof g.crypto?.randomUUID === 'function') return g.crypto.randomUUID()
+	const bytes: Uint8Array = g.crypto.getRandomValues(new Uint8Array(16))
+	bytes[6] = ((bytes[6] as number) & 0x0f) | 0x40
+	bytes[8] = ((bytes[8] as number) & 0x3f) | 0x80
+	const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
 export function browserRuntime(): Runtime {
 	const win = typeof window === 'undefined' ? null : (window as any)
 	const doc = typeof document === 'undefined' ? null : (document as any)
-	const nativeLocks = g.navigator?.locks
+	// Reading navigator.locks can throw (sandboxed or opaque origins): that is "no locks" (G2).
+	let nativeLocks: any = null
+	try {
+		nativeLocks = g.navigator?.locks ?? null
+	} catch {}
 	const locks: Locks | null = nativeLocks
 		? {
 				request: (name, options, callback) => nativeLocks.request(name, options, callback),
@@ -101,7 +118,7 @@ export function browserRuntime(): Runtime {
 		hidden: () => doc?.visibilityState === 'hidden',
 		open: (url, target, features) => win?.open(url, target, features) ?? null,
 		location: () => win?.location?.href ?? '',
-		randomUUID: () => g.crypto.randomUUID(),
+		randomUUID: uuid,
 		registry() {
 			const key = Symbol.for('tabula-js:v2:registry')
 			if (!g[key]) g[key] = new Map()
