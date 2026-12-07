@@ -36,19 +36,15 @@ describe('package gate negative controls', () => {
 	it('rejects unexpected tarball files', () => {
 		expect(() =>
 			validateTarEntries(
-				[
-					'package/package.json',
-					'package/dist/chunk-ABC123.js',
-					'package/dist/chunk-ABC123.js.map',
-					'package/src.ts',
-				],
-				['package/package.json'],
+				['package/package.json', 'package/dist/core.js', 'package/src.ts'],
+				['package/package.json', 'package/dist/core.js', 'package/dist/core.js.map'],
 			),
-		).toThrow('unexpected=[package/src.ts]')
+		).toThrow('unexpected=[package/src.ts] missing=[package/dist/core.js.map]')
 	})
 
 	it('rejects testing code in the core bundle and gzip overruns', () => {
-		expect(() => validateBundle('const createTestCluster = true')).toThrow('testing code leaked')
+		expect(() => validateBundle("const profile = 'chrome-158'")).toThrow('testing code leaked')
+		expect(() => validateBundle('const ok = true')).not.toThrow()
 		expect(() => validateGzipSize(101, 100)).toThrow('budget is 100')
 	})
 })

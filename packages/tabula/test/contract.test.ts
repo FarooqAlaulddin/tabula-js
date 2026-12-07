@@ -26,7 +26,7 @@ function literals(text: string, pattern: RegExp): string[] {
 // Each public union, located in the contract's API block and in core.ts's public types.
 const unions: Array<[string, RegExp, RegExp]> = [
 	['Support', /type Support = ([^\n]+)/, /export type Support = ([^\n]+)/],
-	['status()', /status\(\): ([^\n/]+)/, /export type Status = ([^\n]+)/],
+	['Status', /type Status = ([^\n]+)/, /export type Status = ([^\n]+)/],
 	['Owner', /type Owner =([\s\S]*?)\ntype /, /export type Owner =([\s\S]*?)\nexport /],
 	['EndReason', /type EndReason = ([^\n]+)/, /export type EndReason = ([^\n]+)/],
 	[
