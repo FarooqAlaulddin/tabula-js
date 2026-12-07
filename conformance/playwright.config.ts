@@ -8,7 +8,7 @@ const origin = `http://127.0.0.1:${PORT}`
 
 export default defineConfig({
 	testDir: '.',
-	testMatch: /browser\.spec\.ts/,
+	testMatch: /(browser|recipes|mixed|insecure)\.spec\.ts/,
 	timeout: 60_000,
 	workers: 1,
 	fullyParallel: false,
