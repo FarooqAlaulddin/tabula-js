@@ -2,40 +2,43 @@
  * SharedCanvas — one editor publishes a scene to read-only mirrors.
  *
  * The <Excalidraw> component is used AS-IS, zero modifications.
- * Tabula LWW state is safe here only because a named-view claim gates writes.
+ * Only the tab that owns the "canvas" role publishes the scene, so one writer
+ * feeds the read-only mirrors over the Tabula channel.
  */
 import { Excalidraw } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { workspace } from './workspace'
+import { store } from './workspace'
 
 export function SharedCanvas({ editable = false }: { editable?: boolean }) {
 	const [api, setApi] = useState<any>(null)
 	const [initialElements, setInitialElements] = useState<unknown[] | null>(null)
 	const [ready, setReady] = useState(false)
 
-	// Tracks what we last sent — used to skip self-echo from state listeners
-	const lastSentRef = useRef<unknown[] | null>(null)
 	// Suppresses onChange fired by updateScene (remote apply)
 	const isApplyingRemote = useRef(false)
 
-	// Wait for Tabula workspace, then load existing drawing if any
+	// Wait for Tabula, then ask the other tabs for the current drawing
 	useEffect(() => {
-		workspace.ready.then(() => {
-			const existing = workspace.state.get('elements')
+		let cancelled = false
+		store.sync().then(() => {
+			if (cancelled) return
+			const existing = store.get('elements')
 			if (existing) setInitialElements(existing)
 			setReady(true)
 		})
+		return () => {
+			cancelled = true
+		}
 	}, [])
 
-	// Debounced sync: local drawing changes → Tabula shared state
+	// Debounced sync: local drawing changes -> the other tabs
 	const syncToTabula = useMemo(() => {
 		let timer: ReturnType<typeof setTimeout>
 		const sync = (elements: unknown[]) => {
 			clearTimeout(timer)
 			timer = setTimeout(() => {
-				lastSentRef.current = elements
-				workspace.state.set('elements', elements)
+				store.set('elements', elements)
 			}, 300)
 		}
 		sync.cancel = () => clearTimeout(timer)
@@ -51,13 +54,14 @@ export function SharedCanvas({ editable = false }: { editable?: boolean }) {
 		[editable, syncToTabula],
 	)
 
-	// Listen for remote state changes → update Excalidraw canvas
+	// Listen for scenes from the editing tab -> update the Excalidraw canvas
 	useEffect(() => {
 		if (!api) return
 
-		const unsub = workspace.state.on('elements', (value: unknown) => {
+		const unsub = store.on('elements', (value: unknown) => {
 			const elements = value as unknown[] | undefined
-			if (!elements || elements === lastSentRef.current) return
+			// A change this tab made itself is not an update to apply (editors keep their own scene)
+			if (!elements || editable) return
 
 			// Cancel any pending local sync to avoid overwriting remote data
 			syncToTabula.cancel()
@@ -69,7 +73,7 @@ export function SharedCanvas({ editable = false }: { editable?: boolean }) {
 			}, 100)
 		})
 		return unsub
-	}, [api, syncToTabula])
+	}, [api, editable, syncToTabula])
 
 	if (!ready) {
 		return (
@@ -83,7 +87,7 @@ export function SharedCanvas({ editable = false }: { editable?: boolean }) {
 					fontSize: 14,
 				}}
 			>
-				Connecting to workspace...
+				Connecting to other tabs...
 			</div>
 		)
 	}
@@ -93,7 +97,7 @@ export function SharedCanvas({ editable = false }: { editable?: boolean }) {
 			excalidrawAPI={(ref: any) => setApi(ref)}
 			initialData={initialElements ? { elements: initialElements as any } : undefined}
 			onChange={handleChange}
-			theme={workspace.state.get('theme') ?? 'light'}
+			theme={store.get('theme') ?? 'light'}
 			viewModeEnabled={!editable}
 		/>
 	)

@@ -32,7 +32,7 @@
 	<!-- ── Center: Views + State ──────────────────────────────────────── -->
 	<main class="main">
 		<div>
-			<div class="section-label">Views</div>
+			<div class="section-label">Roles (one owning tab each)</div>
 			<div class="view-grid">
 				<div class="view-card" id="card-editor" data-state="unclaimed">
 					<div class="view-card-header">
@@ -83,7 +83,7 @@
 <div class="overlay" id="overlay-auth">
 	<div class="overlay-card">
 		<h2>Logged Out</h2>
-		<p>A tab triggered logout; this tab received the shared state update.</p>
+		<p>A tab signed out and told every tab over the channel.</p>
 		<button class="btn btn-accent" id="btn-login">Log Back In</button>
 	</div>
 </div>
@@ -93,22 +93,24 @@
 <div class="toast-container" id="toasts"></div>
 
 <script type="module">
-import { createWorkspace } from '@thinkly/tabula-js'
+import { createDemo, shortId, wireSession } from './shared.js'
 
-const NS = 'tabula-demo'
-const app = createWorkspace(NS, { heartbeat: 1000, timeout: 4000 })
+const { tabs, state } = createDemo()
 const viewRoutes = {
-	editor: { url: 'editor.html', syncKeys: ['theme', 'editorContent'] },
-	preview: { url: 'preview.html', syncKeys: ['theme', 'editorContent'] },
-	settings: { url: 'settings.html', syncKeys: ['theme', 'notificationCount'] }
+	editor: 'editor.html',
+	preview: 'preview.html',
+	settings: 'settings.html'
 }
+const views = Object.keys(viewRoutes)
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 
-globalThis.__tabulaDemo = app
-
-function shortId(id) {
-	return id.slice(0, 8)
+// Test hook: whether this tab currently owns the leader lock.
+globalThis.__tabulaDemo = {
+	isLeader: () => {
+		const owner = tabs.leader.owner()
+		return owner.kind === 'owned' && owner.self
+	}
 }
 
 function ts() {
@@ -137,61 +139,56 @@ function logEvent(badge, cls, text) {
 	li.className = 'event-entry'
 	li.innerHTML = `<span class="event-time">${ts()}</span><span class="event-badge ${cls}">${badge}</span><span class="event-text">${text}</span>`
 	logEl.prepend(li)
-	// keep max 100 entries
 	while (logEl.children.length > 100) logEl.lastChild.remove()
 }
 
 // ── Presence rendering ──────────────────────────────────────────────────
 
 const tabListEl = document.getElementById('tab-list')
+let knownMembers = null
 
 function renderTabs() {
-	const tabs = app.tabs.list()
-	const me = app.tabs.current()
-	const leader = app.tabs.leader()
+	const members = tabs.members.list()
 
-	if (tabs.length === 0) {
-		tabListEl.innerHTML = '<li class="empty-state">No tabs connected</li>'
+	// null means unknown (not heard yet, or frozen): never render it as empty.
+	if (members === null) {
+		tabListEl.innerHTML = '<li class="empty-state">Connecting...</li>'
 		return
 	}
 
-	tabListEl.innerHTML = tabs.map(tab => {
-		const isSelf = tab.id === me.id
-		const isLeader = leader && tab.id === leader.id
-		const viewHtml = tab.view ? `<span class="tab-view-pill">${tab.view}</span>` : ''
-		const leaderHtml = isLeader ? '<span class="tab-leader-badge">Leader</span>' : ''
-		const selfHtml = isSelf ? '<span class="tab-self-badge">You</span>' : ''
+	tabListEl.innerHTML = members.map(member => {
+		const viewHtml = member.roles.map(role => `<span class="tab-view-pill">${role}</span>`).join('')
+		const leaderHtml = member.isLeader ? '<span class="tab-leader-badge">Leader</span>' : ''
+		const selfHtml = member.self ? '<span class="tab-self-badge">You</span>' : ''
 
-		return `<li class="tab-item ${isSelf ? 'is-self' : ''}">
-			<span class="tab-dot ${tab.visible ? 'visible' : ''}"></span>
-			<span class="tab-id">${shortId(tab.id)}</span>
+		return `<li class="tab-item ${member.self ? 'is-self' : ''}">
+			<span class="tab-dot ${member.visible === true ? 'visible' : ''}"></span>
+			<span class="tab-id">${shortId(member.epochId)}</span>
 			${leaderHtml}${viewHtml}${selfHtml}
 		</li>`
 	}).join('')
 }
 
-// ── View card rendering ─────────────────────────────────────────────────
-
-const views = ['editor', 'preview', 'settings']
+// ── Role card rendering ─────────────────────────────────────────────────
 
 function renderViews() {
 	for (const name of views) {
 		const card = document.getElementById(`card-${name}`)
 		const statusEl = document.getElementById(`status-${name}`)
 		const ownerEl = document.getElementById(`owner-${name}`)
-		const owner = app.views.get(name)
+		const owner = tabs.roles.owner(name)
 
-		if (owner) {
-			const isSelf = owner.id === app.tabs.current().id
-			card.dataset.state = isSelf ? 'claimed-self' : 'claimed'
-			statusEl.textContent = isSelf ? 'you' : 'claimed'
+		if (owner.kind === 'owned') {
+			card.dataset.state = owner.self ? 'claimed-self' : 'claimed'
+			statusEl.textContent = owner.self ? 'you' : 'claimed'
 			statusEl.className = 'view-card-status active'
-			ownerEl.textContent = shortId(owner.id)
+			ownerEl.textContent = owner.epochId ? shortId(owner.epochId) : 'another version'
 		} else {
-			card.dataset.state = 'unclaimed'
-			statusEl.textContent = 'unclaimed'
+			const vacant = owner.kind === 'vacant'
+			card.dataset.state = vacant ? 'vacant' : 'unclaimed'
+			statusEl.textContent = vacant ? 'vacant' : 'unknown'
 			statusEl.className = 'view-card-status'
-			ownerEl.textContent = '\u2014'
+			ownerEl.textContent = '—'
 		}
 	}
 }
@@ -199,141 +196,118 @@ function renderViews() {
 // ── State rendering ─────────────────────────────────────────────────────
 
 function renderEditorPreview() {
-	const content = app.state.get('editorContent')
-	const el = document.getElementById('editor-preview')
-	if (content) {
-		el.textContent = content
-		el.style.color = ''
-	} else {
-		el.textContent = 'No content yet'
-		el.style.color = ''
-	}
+	const content = state.get('editorContent')
+	document.getElementById('editor-preview').textContent = content || 'No content yet'
 }
 
 function renderRuntime() {
-	const status = app.status()
-	document.getElementById('runtime-status').textContent = `${status.lifecycle} / ${status.sync}`
-	document.getElementById('leader-status').textContent = app.isLeader()
-		? 'You hold the leader lock'
-		: app.tabs.leader()
-			? 'Another tab holds the leader lock'
+	const status = tabs.status()
+	document.getElementById('runtime-status').textContent =
+		status === 'initializing' ? 'initializing' : `ready / ${status}`
+	const owner = tabs.leader.owner()
+	document.getElementById('leader-status').textContent =
+		owner.kind === 'owned'
+			? owner.self
+				? 'This tab is the leader'
+				: 'Another tab is the leader'
 			: 'Electing leader...'
 }
 
-function applyTheme() {
-	const theme = app.state.get('theme') || 'light'
-	document.documentElement.dataset.theme = theme
-}
-
 function openView(name) {
-	const route = viewRoutes[name]
-	void app.open(name, {
-		url: new URL(route.url, window.location.href).href,
-		syncKeys: route.syncKeys
-	}).catch(error => toast(error.message, 'red'))
+	// Called synchronously inside the click handler: browsers block popups otherwise.
+	const url = new URL(viewRoutes[name], window.location.href)
+	tabs.roles.open(name, url).then(result => {
+		if (result.status === 'already-open') toast(`"${name}" is already open in another tab`, 'yellow')
+		else if (result.status === 'blocked') toast('The browser blocked the popup', 'red')
+		else if (result.status === 'unsupported') toast('This browser cannot open roles', 'red')
+	}, error => toast(error.message, 'red'))
 }
 
 // ── Events ──────────────────────────────────────────────────────────────
 
-app.on('tab:join', tab => {
-	logEvent('JOIN', 'join', `Tab ${shortId(tab.id)} joined`)
+tabs.members.on('change', members => {
+	if (members !== null) {
+		if (knownMembers !== null) {
+			const before = new Set(knownMembers)
+			const now = new Set(members.map(member => member.epochId))
+			for (const id of now) if (!before.has(id)) logEvent('JOIN', 'join', `Tab ${shortId(id)} joined`)
+			for (const id of before) if (!now.has(id)) logEvent('LEAVE', 'leave', `Tab ${shortId(id)} left`)
+		}
+		knownMembers = members.map(member => member.epochId)
+	}
 	renderTabs()
 	renderViews()
 })
 
-app.on('tab:leave', tab => {
-	logEvent('LEAVE', 'leave', `Tab ${shortId(tab.id)} left`)
-	renderTabs()
-	renderViews()
-})
-
-app.on('leader:change', e => {
-	logEvent('LEADER', 'leader', `${shortId(e.tab.id)}${e.isMe ? ' (you)' : ''} is leader`)
+tabs.leader.on('change', owner => {
+	if (owner.kind === 'owned') {
+		logEvent('LEADER', 'leader', `${owner.epochId ? shortId(owner.epochId) : 'another version'}${owner.self ? ' (you)' : ''} is leader`)
+	}
 	renderTabs()
 	renderRuntime()
 })
 
-app.on('view:claimed', e => {
-	logEvent('CLAIM', 'claimed', `"${e.name}" claimed by ${shortId(e.tab.id)}`)
-	renderViews()
-	toast(`View "${e.name}" claimed`, 'green')
-})
-
-app.on('view:vacant', e => {
-	logEvent('VACANT', 'vacant', `"${e.name}" is now vacant`)
-	const card = document.getElementById(`card-${e.name}`)
-	if (card) {
-		card.dataset.state = 'vacant'
-		document.getElementById(`status-${e.name}`).textContent = 'vacant'
-		document.getElementById(`owner-${e.name}`).textContent = '\u2014'
+tabs.roles.on('change', ({ role, owner }) => {
+	if (owner.kind === 'owned') {
+		logEvent('CLAIM', 'claimed', `"${role}" claimed by ${owner.epochId ? shortId(owner.epochId) : 'another version'}`)
+		toast(`Role "${role}" claimed`, 'green')
+	} else if (owner.kind === 'vacant') {
+		logEvent('VACANT', 'vacant', `"${role}" is now vacant`)
+		toast(`Role "${role}" is vacant`, 'yellow')
 	}
-	toast(`View "${e.name}" is vacant`, 'yellow')
+	renderViews()
+	renderTabs()
 })
 
-app.on('view:conflict', e => {
-	logEvent('CONFLICT', 'conflict', `"${e.name}" conflict!`)
-	const card = document.getElementById(`card-${e.name}`)
+tabs.on('status', renderRuntime)
+
+// A tab that is refused a role reports it here; 0.7 tells only the claimer.
+tabs.channel.on('role:refused', ({ role }) => {
+	logEvent('CONFLICT', 'conflict', `"${role}" claim refused: already owned`)
+	const card = document.getElementById(`card-${role}`)
 	if (card) {
 		card.dataset.state = 'conflict'
-		setTimeout(() => renderViews(), 1500)
+		setTimeout(renderViews, 1500)
 	}
-	toast(`Conflict on "${e.name}"!`, 'red')
+	toast(`Conflict on "${role}"!`, 'red')
 })
 
-app.state.on('editorContent', () => {
-	renderEditorPreview()
+state.on('editorContent', renderEditorPreview)
+state.on('theme', value => logEvent('SET', 'state', `theme = ${value}`))
+state.on('ticks', value => {
+	document.getElementById('leader-count').textContent = String(value ?? 0)
 })
+wireSession(state)
 
-app.state.on('theme', () => {
-	applyTheme()
-	logEvent('SET', 'state', `theme = ${app.state.get('theme')}`)
-})
+// ── Leader-owned work: a tick counter ───────────────────────────────────
 
-app.state.on('auth', val => {
-	if (val === 'logged-out') {
-		document.getElementById('overlay-auth').classList.add('active')
-	} else {
-		document.getElementById('overlay-auth').classList.remove('active')
-	}
-})
-
-app.state.on('notificationCount', () => {
-	const count = app.state.get('notificationCount') ?? 0
-	document.getElementById('leader-count').textContent = String(count)
-})
-
-// ── onLeader: mock notification counter ─────────────────────────────────
-
-app.onLeader(() => {
-	// Use elapsed time instead of counting interval ticks.
-	// Chrome throttles setInterval in background tabs, but Date.now() is accurate.
-	// When the timer next runs after throttling, it derives the count from elapsed time.
-	const startCount = app.state.get('notificationCount') ?? 0
-	const startTime = Date.now()
+tabs.leader.run(signal => new Promise(resolve => {
+	// Derive the count from elapsed time: background tabs throttle timers.
+	let base = state.get('ticks') ?? 0
+	let since = Date.now()
 	const TICK_MS = 1000
-
+	const stopRebase = state.on('ticks', (value, { remote }) => {
+		if (!remote) return
+		base = value
+		since = Date.now()
+	})
 	const iv = setInterval(() => {
-		const elapsed = Date.now() - startTime
-		const expected = startCount + Math.floor(elapsed / TICK_MS)
-		app.state.set('notificationCount', expected)
+		state.set('ticks', base + Math.floor((Date.now() - since) / TICK_MS))
 	}, TICK_MS)
-	return () => clearInterval(iv)
-})
+	signal.addEventListener('abort', () => {
+		clearInterval(iv)
+		stopRebase()
+		resolve()
+	}, { once: true })
+}))
 
 // ── Button handlers ─────────────────────────────────────────────────────
 
 document.getElementById('btn-theme').onclick = () => {
-	const cur = app.state.get('theme') || 'light'
-	app.state.set('theme', cur === 'light' ? 'dark' : 'light')
+	state.set('theme', (state.get('theme') || 'light') === 'light' ? 'dark' : 'light')
 }
 
-document.getElementById('btn-logout').onclick = () => {
-	app.state.set('auth', 'logged-out')
-}
-
-document.getElementById('btn-login').onclick = () => {
-	app.state.set('auth', 'logged-in')
-}
+document.getElementById('btn-logout').onclick = () => state.set('auth', 'logged-out')
 
 document.getElementById('btn-new-dashboard').onclick = () => {
 	window.open(new URL('./', window.location.href), '_blank')
@@ -350,25 +324,14 @@ setInterval(renderRuntime, 1000)
 
 // ── Init ────────────────────────────────────────────────────────────────
 
-// Wait for workspace init, then establish ephemeral defaults if no peer supplied them.
-app.ready.then(() => {
-	if (app.state.get('theme') === undefined)
-		app.state.set('theme', 'light')
-	if (app.state.get('editorContent') === undefined)
-		app.state.set('editorContent', '')
-	if (app.state.get('notificationCount') === undefined)
-		app.state.set('notificationCount', 0)
-	if (app.state.get('auth') === undefined)
-		app.state.set('auth', 'logged-in')
-
-	applyTheme()
-	renderEditorPreview()
+tabs.ready.then(async () => {
+	renderRuntime()
 	renderTabs()
 	renderViews()
-	renderRuntime()
-
-	const count = app.state.get('notificationCount') ?? 0
-	document.getElementById('leader-count').textContent = String(count)
+	await state.sync()
+	state.init('theme', 'light')
+	state.init('auth', 'logged-in')
+	renderEditorPreview()
 }).catch(error => {
 	document.getElementById('runtime-status').textContent = `failed: ${error.message}`
 })

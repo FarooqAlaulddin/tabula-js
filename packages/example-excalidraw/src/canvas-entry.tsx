@@ -1,35 +1,31 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { SharedCanvas } from './SharedCanvas'
-import { workspace } from './workspace'
+import { store, tabs } from './workspace'
 import './style.css'
 
-const subscribeTheme = (onStoreChange: () => void) => workspace.state.on('theme', onStoreChange)
-const getTheme = () => workspace.state.get('theme') ?? 'light'
+const subscribeTheme = (onStoreChange: () => void) => store.on('theme', onStoreChange)
+const getTheme = () => store.get('theme') ?? 'light'
 
 function CanvasPage() {
-	const [tabs, setTabs] = useState(() => workspace.tabs.list())
-	const [view, setView] = useState(() => workspace.tabs.current().view)
+	const [members, setMembers] = useState(() => tabs.members.list())
 	const [editable, setEditable] = useState(false)
 	const currentTheme = useSyncExternalStore(subscribeTheme, getTheme)
+	const view = members?.find((member) => member.self)?.roles[0]
 
 	useEffect(() => {
-		void workspace.claim('canvas').then((result) => setEditable(result.status === 'claimed'))
-		const refreshTabs = () => setTabs(workspace.tabs.list())
-		const refreshView = () => setView(workspace.tabs.current().view)
-		const unsubscribeJoin = workspace.on('tab:join', refreshTabs)
-		const unsubscribeLeave = workspace.on('tab:leave', refreshTabs)
-		const unsubscribeClaimed = workspace.on('view:claimed', refreshView)
-		const unsubscribeVacant = workspace.on('view:vacant', refreshView)
-
-		refreshTabs()
-		refreshView()
-
+		// A claim is never speculative: the canvas is editable only after 'claimed'.
+		const claiming = new AbortController()
+		void tabs.roles.claim('canvas', { signal: claiming.signal }).then((result) => {
+			if (result.status !== 'claimed') return
+			setEditable(true)
+			result.handle.signal.addEventListener('abort', () => setEditable(false), { once: true })
+		})
+		const unsubscribe = tabs.members.on('change', setMembers)
+		setMembers(tabs.members.list())
 		return () => {
-			unsubscribeJoin()
-			unsubscribeLeave()
-			unsubscribeClaimed()
-			unsubscribeVacant()
+			claiming.abort()
+			unsubscribe()
 		}
 	}, [])
 
@@ -38,7 +34,7 @@ function CanvasPage() {
 			<div className="canvas-topbar">
 				<span className="canvas-topbar-text">
 					{editable ? 'Exclusive canvas editor' : 'Read-only: canvas already claimed'} —{' '}
-					{tabs.length} tab{tabs.length !== 1 ? 's' : ''}
+					{members?.length ?? 0} tab{members?.length !== 1 ? 's' : ''}
 				</span>
 				{view && (
 					<span className="canvas-topbar-view">

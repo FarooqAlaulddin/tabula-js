@@ -96,7 +96,7 @@ test('leader-owned work transfers after abrupt close', async ({ context, page },
 	const before = Number(await survivor.locator('#leader-count').textContent())
 	await holder.close({ runBeforeUnload: false })
 
-	await expect(survivor.locator('#leader-status')).toHaveText('You hold the leader lock', {
+	await expect(survivor.locator('#leader-status')).toHaveText('This tab is the leader', {
 		timeout: 10_000,
 	})
 	await expect
