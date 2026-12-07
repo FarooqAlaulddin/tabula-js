@@ -7,7 +7,7 @@ export default defineConfig({
 	outputDir: 'test-results',
 	reporter: process.env.CI ? [['line'], ['html', { open: 'never' }]] : 'line',
 	use: {
-		baseURL: 'http://localhost:5199',
+		baseURL: 'http://127.0.0.1:5199',
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 	},

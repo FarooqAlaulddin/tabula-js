@@ -8,8 +8,9 @@
 		"skipLibCheck": true,
 		"esModuleInterop": true,
 		"paths": {
-			"@thinkly/tabula-js": ["../tabula/src/index.ts"],
-			"@tabula/tabula": ["../tabula/src/tabula.ts"]
+			"@thinkly/tabula-js": ["../tabula-legacy/src/index.ts"],
+			"@tabula/tabula": ["../tabula-legacy/src/tabula.ts"],
+			"@legacy/*": ["../tabula-legacy/src/*"]
 		}
 	},
 	"include": ["src"]
