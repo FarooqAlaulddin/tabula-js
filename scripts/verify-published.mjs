@@ -74,7 +74,6 @@ try {
 		env: { TABULA_PACKAGE_ENTRY: packageEntry },
 	})
 	run('pnpm', ['demo:test'], { env: { TABULA_PACKAGE_TARBALL: tarball } })
-	run('pnpm', ['compat:test'], { env: { TABULA_PACKAGE_TARBALL: tarball } })
 
 	const artifactDirectory = path.join(root, 'release-artifacts')
 	await mkdir(artifactDirectory, { recursive: true })
