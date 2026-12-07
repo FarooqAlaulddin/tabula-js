@@ -53,9 +53,13 @@ See [presence unit tests](../packages/tabula/src/__tests__/presence.test.ts) and
 temporarily remove a peer. On resume, membership and queued state converge without a
 new tab identity. See [portable adversity tests](../e2e/tests/adversarial.spec.ts).
 
-**Automated:** Chromium CDP freeze controls show that a frozen follower resumes without
-identity churn, and that frozen leader and view lock holders are not replaced while
-their Web Locks remain held. See [Chromium lifecycle tests](../e2e/tests/chromium-lifecycle.spec.ts).
+**Not evidence:** earlier versions of this guide claimed that Chromium CDP freeze controls
+proved freeze behavior. They did not. Playwright keeps every page visible through focus
+emulation, so CDP `Page.setWebLifecycleState` freeze is a no-op there and the
+[Chromium lifecycle tests](../e2e/tests/chromium-lifecycle.spec.ts) froze nothing
+(MASTERPLAN section 1, finding 10; spikes S4 and S5). Real freeze was observed only on a
+hidden page in real Chrome headless over raw CDP (spike S7). Version 0.5.x has no
+automated freeze proof.
 
 **Manual pending:** real browser memory discard, operating-system sleep/wake, low-power
 mode, multi-monitor focus, and recovery after a wall-clock change remain checks in the
