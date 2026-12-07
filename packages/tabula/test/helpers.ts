@@ -215,3 +215,111 @@ export function spied(doc: MemoryDocument) {
 	}
 	return { runtime, opened, posts }
 }
+
+export interface Gate {
+	promise: Promise<void>
+	open(): void
+}
+export function gate(): Gate {
+	let open!: () => void
+	const promise = new Promise<void>((resolve) => {
+		open = resolve
+	})
+	return { promise, open }
+}
+
+/**
+ * A document whose platform calls can be observed and delayed: every lock request is
+ * logged with the document state at the time, grants are recorded when the callback runs,
+ * and a test can hold a query answer, slow every release, delay a request promise, fail a
+ * query or a request, and count live timers.
+ */
+export function lab(
+	world: World,
+	options: Partial<TabulaOptions> = {},
+	docOptions: DocumentOptions = {},
+) {
+	const doc = world.document(docOptions)
+	const base = doc.runtime
+	const baseLocks = base.locks as NonNullable<typeof base.locks>
+	const requests: Array<{ name: string; opts: any; docState: string }> = []
+	const granted: string[] = []
+	const timers = new Map<unknown, number>()
+	const knobs = {
+		queries: 0,
+		failQuery: (_call: number): boolean => false,
+		holdQuery: null as Promise<void> | null,
+		/** Holds the answer of one query call (1 is the first). */
+		holdCall: (_call: number): Promise<void> | null => null,
+		slowRelease: null as Promise<void> | null,
+		holdResult: (_name: string): Promise<void> | null => null,
+		/** Delays the grant callback of a name: the browser granted, the page has not run it. */
+		holdGrant: (_name: string): Promise<void> | null => null,
+		failRequest: (_name: string): Error | null => null,
+	}
+	const runtime = {
+		...base,
+		locks: {
+			query: async () => {
+				const call = ++knobs.queries
+				if (knobs.failQuery(call)) throw new Error('query failed')
+				const table = await baseLocks.query()
+				const held = knobs.holdQuery ?? knobs.holdCall(call)
+				if (held) await held
+				return table
+			},
+			request: (name: string, opts: any, cb: (lock: { name: string } | null) => unknown) => {
+				requests.push({ name, opts, docState: doc.state })
+				const error = knobs.failRequest(name)
+				if (error) return Promise.reject(error)
+				const outcome = baseLocks.request(name, opts, (lock) => {
+					const wait = lock ? knobs.holdGrant(name) : null
+					if (wait)
+						return wait.then(() => {
+							granted.push(name)
+							return cb(lock)
+						})
+					if (lock) granted.push(name)
+					const result = cb(lock)
+					if (!lock || name.endsWith(':probe')) return result
+					// The release is slow if the knob is set by the time the callback finishes.
+					return Promise.resolve(result).then((value) =>
+						knobs.slowRelease ? knobs.slowRelease.then(() => value) : value,
+					)
+				})
+				const hold = knobs.holdResult(name)
+				return hold ? outcome.then((value) => hold.then(() => value)) : outcome
+			},
+		},
+		setTimeout: (fn: () => void, ms: number) => {
+			const handle = base.setTimeout(() => {
+				timers.delete(handle)
+				fn()
+			}, ms)
+			timers.set(handle, ms)
+			return handle
+		},
+		clearTimeout: (handle: unknown) => {
+			timers.delete(handle)
+			base.clearTimeout(handle)
+		},
+	}
+	const t = createTabulaOn(runtime, { namespace: NS, ...options })
+	return { doc, t, runtime, requests, granted, timers, knobs }
+}
+
+/** Counts the abort listeners a signal holds: added minus removed. */
+export function watchSignal(signal: AbortSignal) {
+	const counts = { added: 0, removed: 0 }
+	const add = signal.addEventListener.bind(signal)
+	const remove = signal.removeEventListener.bind(signal)
+	signal.addEventListener = ((type: string, fn: any, opts?: any) => {
+		if (type === 'abort') counts.added++
+		return add(type, fn, opts)
+	}) as typeof signal.addEventListener
+	signal.removeEventListener = ((type: string, fn: any, opts?: any) => {
+		if (type === 'abort') counts.removed++
+		return remove(type, fn, opts)
+	}) as typeof signal.removeEventListener
+	return { live: () => counts.added - counts.removed, counts }
+}

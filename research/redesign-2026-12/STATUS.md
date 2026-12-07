@@ -163,7 +163,9 @@ $ pnpm docs:check      -> exit 0
 $ pnpm api:check       -> exit 0
 ```
 
-API changes after the freeze: none.
+API changes after the freeze:
+
+- Commit `fix: core review findings C1-C25` (testing entry only; the main entry's declarations are unchanged): `DocumentFaults` exported; `WorldOptions.queryLatency` and `channelJitter`; `EngineProfile` adds `firefox-161`, `webkit-26`; `DocumentOptions.clientId`, `secure`, `coop`; `MemoryDocument.faults`, `reload()`, `windows`; `MemoryWindow.gone`; `World.uuid()`, `World.waits()`. Reason: the review found the simulation kinder than browsers (C22); the realistic simulation and its fault injection are what reproduce C1-C25. The baseline `1.0.0-next.0` was regenerated in the same commit.
 
 ### Budget
 
@@ -181,6 +183,7 @@ Measurement rules, fixed so the number cannot drift:
 | After the self-grant and frozen-read fixes, then removal of duplication and dead code (core + index + runtime) | 1,330 + 31 + 115 = 1,476 | 6,988 B |
 | After removing the unreachable `send` result and adding the wire-compatibility rule | 1,332 + 31 + 115 = 1,478 | 6,970 B |
 | After G21 meta copying and freezing (N1) and the `WindowLike` export | 1,346 + 32 + 115 = 1,493 | 7,038 B |
+| After the core review fixes C1-C25 (see Core hardening) | 1,516 + 32 + 132 = 1,680 | 7,835 B |
 
 The third row's step removed duplicated paths (four shared helpers replacing repeated try/catch, rebuild and freeze-and-resolve code), dead state (an unread registry version, a write-only hold state, a settled flag made redundant by promises settling once, and a flag that always equalled `frozen`) and pass-through wrappers, and shortened multi-line comments to one line each with their guarantee ids kept. The wire envelope's one-letter keys are a deliberate size choice and carry a legend in `core.ts`. Command output (2026-12-07):
 
@@ -194,7 +197,19 @@ $ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm 
     7038
 ```
 
-1,493 lines leaves 7 under the limit. A further fix that crosses it is recorded here as an owner decision with its size and cause; the code is not compressed to fit.
+**Owner decision: the line limit.** The C1-C25 fixes take the core to 1,680 lines, 180 over the 1,500 target; the size, 7,835 B, stays under 8,192 B. What pushed it over: the abort check inside the claim grant and handle-scoped signal listeners (C1), hold-scoped leader bookkeeping (C2, C10, C12), the teardown chain that destroy and restore wait on (C4, C5), the snapshot-first start with freeze and fault handling (C6, C11, C14), the overlay republish at resume (C7), the guarded platform reads and the insecure-origin id fallback (C8), emitter removal during an emit (C9), fresh-snapshot open decisions (C13, C15) and first-snapshot events (C19). Each is a contract rule with a test that failed before it. The code was not compressed to fit. Command output (2026-12-07):
+
+```
+$ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula/src/runtime.ts
+    1516 packages/tabula/src/core.ts
+      32 packages/tabula/src/index.ts
+     132 packages/tabula/src/runtime.ts
+    1680 total
+$ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
+    7835
+```
+
+Before the review fixes, 1,493 lines left 7 under the limit. A further fix that crosses it is recorded here as an owner decision with its size and cause; the code is not compressed to fit.
 ## Phase 4: the core
 
 | Build step | State | Lane 1 proof (`packages/tabula/test`) |
@@ -254,6 +269,60 @@ Defect found by the invariants and fixed at the root: N1 showed that a peer's an
 | Whole repository tests | PASS | `pnpm test` -> `Test Files 33 passed (33)`, `Tests 662 passed (662)` |
 | Release gates | PASS | see Release gates |
 
+## Core hardening (review findings C1-C25)
+
+The core reviews (agy and the substitute critic, `reviews/core-agy.md`, `reviews/core-hydrogen.md`) were merged into one ledger, C1-C25. Order of work, as asked: the simulation was made realistic first (C22) and lane 1 rerun on the unchanged core (62 failed, 411 passed); each finding was then reproduced by a test that failed on the unchanged core, fixed at its rule, and the contract updated. Tests are in `packages/tabula/test/hardening-*.test.ts` and `memory-realism.test.ts`.
+
+| ID | Result | Rule that now holds (contract) | Before the fix |
+|---|---|---|---|
+| C1 | FIXED | a claim aborted before its grant releases the lock and returns `aborted`; signal listeners end with the handle or registration (G16, G15) | claim returned `claimed`; a lock and a listener stayed |
+| C2 | FIXED | the leader lock is held for the active registrations' hold, not for an older run's epoch (G15) | lock held after the last registration stopped |
+| C3 | FIXED | releasing is allowed while frozen; only requests wait (G11, G15) | `stop()` while frozen kept the lock |
+| C4 | FIXED | destroy, restore and the next instance wait for every earlier release, including a pagehide-ended epoch (G13, G14) | destroy resolved with locks held; restore requested first |
+| C5 | FIXED | teardown state is set before any callback, so re-entrant destroy shares one promise (G13) | a second promise; remount threw `duplicate` |
+| C6 | FIXED | no lock request and no read without a snapshot; a throwing first query makes `query` unsupported; freeze during start waits for resume (G2, G6, G11) | empty reads published; probe requested while frozen |
+| C7 | FIXED | this epoch's own releases show at resume, before the refresh (G6) | owner read as self after resume (11 seeds) |
+| C8 | FIXED | an insecure or sandboxed origin starts: `locks` unsupported, ids from `getRandomValues` (G2) | `TypeError: g.crypto.randomUUID is not a function` |
+| C9 | FIXED | a listener removed, aborted or destroyed during an emit is not called (G20) | called in the same emit; `active` after `destroyed` |
+| C10 | FIXED | tasks start only under the grant that is still live (G15) | tasks started after suspend or freeze |
+| C11 | FIXED | the capability probe belongs to its epoch (G9, G13) | probe requested after destroy |
+| C12 | FIXED | a failed leader request is asked again at the backstop (G15) | the queue wedged |
+| C13 | FIXED | open timeouts and confirmations are decided on a fresh snapshot (G11, G17) | `timeout` instead of `opened` |
+| C14 | FIXED | an epoch ended during activation starts nothing (G13) | a live backstop timer after destroy |
+| C15 | FIXED | the `owned-unverified` grace restarts when the role goes vacant (G17) | never settled |
+| C16 | ALREADY FIXED | announced meta is copied and frozen (G21), commit 8efb0df | n/a |
+| C17 | FIXED | locks without `query` make `open` answer `unsupported` (G2, G17) | `not-ready` |
+| C18 | FIXED | `open` checks its URL type; a throwing `window.open` is `blocked`, a throwing `focus` marks the window gone (G17, G21) | invalid URLs accepted; throws escaped |
+| C19 | FIXED | the first snapshot, and the first after restore, is reported as a change from unknown (G6) | no leader or role events |
+| C20 | FIXED | member lists compare roles element-wise and meta with `Object.is` (G8) | `['a\0b']` equal to `['a','b']`; NaN meta changed every refresh |
+| C21 | FIXED | `destroyed` is checked before arguments; not-ready before aborted before unsupported (calls list) | wrong code or order |
+| C22 | DONE | the simulation is realistic: query timing, delivery jitter, engine bfcache and name rules, faults (`memory-realism.test.ts`, 12 tests) | n/a |
+| C23 | FIXED | departures are noticed by watchers; the one nudge follows the real release (G4) | survivors posted nudge storms |
+| C24 | FIXED | `core.ts` cites no undefined review tag | many |
+| C25 | COVERED, not reproduced | steal x freeze, bfcache, remount, and paused grants under keep and release-leader: all cells pass before and after (`hardening-leader`, `hardening-lifecycle`) | passed |
+
+Rejected: none. Not reproduced on the unchanged core, naming the test that should have caught it: freeze before the first snapshot (`hardening-lifecycle`, reachable only through a held query answer), C14 "emits neither members nor restored", the C1 refused-claim listener balance, the C18 COOP window, the first C20 NUL case, and every C25 cell.
+
+Tests broken by the realistic simulation on the unchanged core:
+
+| Test | Verdict |
+|---|---|
+| `local-overlay.test.ts` "reads reflect this epoch's own grants and releases", 11 seeds | real core defect, C7; green after the fix |
+| `messaging.test.ts` "a peer still initializing receives once its channel is open" | test assumed 1 ms delivery; now advances 3 ms |
+| `barrier.test.ts` "barrier grant, event remount" (chrome-158, chromium-145) | test oracle recorded the grant at callback time; now at request time |
+
+Exit (2026-12-07, commit `fix: core review findings C1-C25`):
+
+| Check | State | Command and result |
+|---|---|---|
+| Lane 1 | PASS | `pnpm exec vitest run packages/tabula/test` -> `Test Files 16 passed (16)`, `Tests 427 passed (427)` |
+| Defect invariants | PASS | `pnpm exec vitest run packages/tabula/invariants` -> `Tests 46 passed (46)` |
+| Lane 2, memory runtime | PASS | `pnpm exec vitest run --config conformance/vitest.config.ts` -> `Tests 13 passed (13)` |
+| Lane 2, browsers | PASS | `pnpm test:conformance` -> `63 passed` (scenarios 39, recipes 12, mixed 0.5.0 and 1.0 9, insecure origin 3) |
+| Typecheck, lint | PASS | `pnpm typecheck` exit 0; `pnpm lint:platform` -> `5 files, no violations`; `pnpm exec biome check .` -> no errors |
+| Whole repository tests | PASS | `pnpm test` -> `Test Files 39 passed (39)`, `Tests 755 passed (755)` |
+| Budget | OWNER DECISION | 1,680 lines (limit 1,500), 7,835 B (limit 8,192); see Budget |
+
 ## Owner actions
 
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
@@ -263,3 +332,5 @@ Defect found by the invariants and fixed at the root: N1 showed that a peer's an
 5. Lane 5 manual checklist: real Firefox tab unloading (`about:unloads`), real-click popups in Firefox and Safari, OS sleep, PWA window, private windows, notification-click focus, headed hidden tabs.
 6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
 7. Port or retire the 0.5 suites: `demo/` (with `scripts/build-demo.mjs`), `packages/example-excalidraw`, `e2e/` (the 0.5 browser suite) and `compat/` (the 0.2-0.4 cross-version suite, which the Phase 8 mixed-deployment test supersedes). Until the owner decides they are kept, pinned to 0.5: dev configs resolve `packages/tabula-legacy/src`, and the demo and compat builds install the published 0.5.0 tarball (`compat/fixtures/0.5.0/package.tgz`) instead of packing `packages/tabula`.
+8. Publish 1.0.0 to npm (by [docs/RELEASING.md](../../docs/RELEASING.md), from a clean checkout of the reviewed branch) and deprecate 0.5.x with a pointer to `docs/MIGRATION.md`. This run packs 1.0.0 and checks the artifact; it does not publish.
+9. Decide the core line limit: 1,680 lines against the 1,500 target after the C1-C25 fixes (Budget, under Phase 3).

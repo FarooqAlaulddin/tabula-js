@@ -187,9 +187,10 @@ const sameMembers = (a: readonly Member[], b: readonly Member[]) =>
 		return (
 			m.epochId === n.epochId &&
 			m.visible === n.visible &&
-			m.meta === n.meta &&
+			Object.is(m.meta, n.meta) &&
 			m.isLeader === n.isLeader &&
-			m.roles.join('\u0000') === n.roles.join('\u0000')
+			m.roles.length === n.roles.length &&
+			m.roles.every((role, j) => role === n.roles[j])
 		)
 	})
 
@@ -203,6 +204,12 @@ function attempt<T, F>(fn: () => T, fallback: F): T | F {
 
 /** A window proxy whose opener was severed (COOP) can throw on access: treat it as gone. */
 const live = (win: WindowLike) => attempt(() => !win.closed, false)
+/** A window whose focus() throws is as good as gone. */
+const focusWindow = (win: WindowLike) =>
+	attempt(() => {
+		win.focus()
+		return true
+	}, false)
 const readParam = (href: string, param: string) =>
 	attempt(() => new URL(href).searchParams.get(param), null)
 const safeDecode = (value: string) => attempt(() => decodeURIComponent(value), null)
@@ -212,6 +219,8 @@ type Listener = (...args: any[]) => void
 /** Typed emitter. Every listener is isolated: a throw is reported, never propagated (G20). */
 class Emitter {
 	private map = new Map<string, Set<Listener>>()
+	/** Every live listener's removal, so clear() also detaches the abort listeners on caller signals. */
+	private offs = new Set<() => void>()
 	constructor(private report: (error: unknown) => void) {}
 	on(type: string, fn: Listener, options?: ListenOptions): () => void {
 		if (typeof fn !== 'function') throw fail('invalid-argument', 'listener must be a function')
@@ -223,8 +232,10 @@ class Emitter {
 		set.add(entry)
 		const off = () => {
 			set.delete(entry)
+			this.offs.delete(off)
 			signal?.removeEventListener('abort', off)
 		}
+		this.offs.add(off)
 		signal?.addEventListener('abort', off)
 		return off
 	}
@@ -232,6 +243,7 @@ class Emitter {
 		const set = this.map.get(type)
 		if (!set) return
 		for (const fn of [...set]) {
+			if (!set.has(fn)) continue // removed, aborted or cleared by an earlier listener of this emit
 			try {
 				fn(...args)
 			} catch (error) {
@@ -240,6 +252,7 @@ class Emitter {
 		}
 	}
 	clear(): void {
+		for (const off of [...this.offs]) off()
 		this.map.clear()
 	}
 }
@@ -254,10 +267,15 @@ function deferred<T>() {
 	return { promise, resolve, reject }
 }
 
-/** A lock held until release(): grants are not abortable (S1 A10) and ifAvailable refuses a signal (S1 A9). */
+/**
+ * A lock held until release(): grants are not abortable (S1 A10) and ifAvailable refuses a
+ * signal (S1 A9). `failure` is set when the request itself was rejected; `quiet` keeps that
+ * from being reported.
+ */
 class Hold {
 	state: 'pending' | 'held' | 'ended' = 'pending'
 	lost = false
+	failure: { error: unknown } | null = null
 	readonly granted = deferred<boolean>()
 	readonly done: Promise<void>
 	private gate = deferred<void>()
@@ -267,12 +285,15 @@ class Hold {
 	constructor(
 		runtime: Runtime,
 		name: string,
-		options: { mode?: 'shared'; ifAvailable?: boolean },
+		options: { mode?: 'shared'; ifAvailable?: boolean; quiet?: boolean },
 		onGrant: (hold: Hold) => void,
 		onEnd: (hold: Hold) => void,
 	) {
 		const locks = runtime.locks as NonNullable<Runtime['locks']>
-		const request = options.ifAvailable ? options : { ...options, signal: this.abort.signal }
+		const { quiet, ...lockOptions } = options
+		const request = lockOptions.ifAvailable
+			? lockOptions
+			: { ...lockOptions, signal: this.abort.signal }
 		let outer: Promise<unknown>
 		try {
 			outer = locks.request(name, request, (lock) => {
@@ -298,7 +319,10 @@ class Hold {
 				(error) => {
 					// A held lock whose request rejects was stolen.
 					if (this.state === 'held' && !this.released) this.lost = true
-					else if (!isAbort(error)) runtime.reportError(error)
+					else if (!isAbort(error)) {
+						this.failure = { error }
+						if (!quiet) runtime.reportError(error)
+					}
 				},
 			)
 			.then(() => {
@@ -324,10 +348,12 @@ class Hold {
 interface Registration {
 	task: (signal: AbortSignal, lease: { readonly claimId: string }) => unknown
 	ended: boolean
-	/** The epoch a run started in: a run left over from an older epoch never holds the lock (H13). */
-	run: { controller: AbortController; settled: Promise<void>; epoch: Epoch } | null
+	/** The hold a run started under: a run left over from an older hold never keeps the lock busy. */
+	run: { controller: AbortController; settled: Promise<void>; hold: Hold } | null
 	done: ReturnType<typeof deferred<{ reason: LeaderEnd; error?: unknown }>>
 	stopping: Promise<void> | null
+	/** Removes the abort listener this registration put on the caller's signal. */
+	detach: (() => void) | null
 }
 
 interface PendingOpen {
@@ -337,6 +363,8 @@ interface PendingOpen {
 	promise: Promise<OpenResult>
 	settle: (result: OpenResult) => void
 	grace: unknown
+	/** The epoch an `o` message named; confirmed by the first snapshot that shows it owning the role. */
+	child: string | null
 }
 
 interface HandleState {
@@ -351,7 +379,7 @@ class Epoch {
 	readonly watchers = new Map<string, Hold>()
 	readonly handles = new Map<string, HandleState>()
 	readonly opens = new Map<string, PendingOpen>()
-	/** Windows this epoch opened, bound to the owner epoch that confirmed them (F14). */
+	/** Windows this epoch opened, bound to the owner epoch that confirmed them. */
 	readonly windows = new Map<string, { window: WindowLike; owner: string | null }>()
 	readonly timers = new Set<unknown>()
 	port: Port | null = null
@@ -404,8 +432,12 @@ class Engine {
 	readonly ready: Promise<Capabilities>
 	private readonly names
 	private readonly openToken: string | null
-	/** Every earlier teardown of this namespace in this realm; teardowns chain (G14, F17). */
-	private readonly after: Promise<void>
+	/**
+	 * Settles when every earlier teardown of this namespace in this realm and every release
+	 * of an epoch that pagehide ended has settled: the next epoch starts behind it (G13, G14).
+	 */
+	private tail: Promise<void>
+	private thaw: ReturnType<typeof deferred<void>> | null = null
 	private readonly entry: RegistryEntry
 	private readyDeferred = deferred<Capabilities>()
 	state: Status = 'initializing'
@@ -445,14 +477,25 @@ class Engine {
 		this.entry = { teardown: null }
 		registry.set(namespace, this.entry)
 		this.supervise()
-		this.after = previous?.teardown ?? Promise.resolve()
-		// The port opens now, even behind a predecessor; only the async part waits (H10).
+		this.tail = previous?.teardown ?? Promise.resolve()
+		// The port opens now, even behind a predecessor; only the async part waits.
 		const epoch = this.openEpoch()
 		this.epoch = epoch
+		this.begin(epoch, false)
+	}
+
+	private begin(epoch: Epoch, restored: boolean): void {
 		const start = () => {
-			if (this.alive(epoch)) void this.runEpoch(epoch, false)
+			if (this.alive(epoch)) void this.runEpoch(epoch, restored)
 		}
-		this.after.then(start, start)
+		this.tail.then(start, start)
+	}
+
+	/** Resolves at once, or at the next resume while frozen: nothing is requested in between (G11). */
+	private thawed(): Promise<void> {
+		if (!this.frozen) return Promise.resolve()
+		this.thaw ??= deferred<void>()
+		return this.thaw.promise
 	}
 
 	// --- lifecycle -----------------------------------------------------------------
@@ -469,7 +512,8 @@ class Engine {
 			rt.listen('pagehide', (persisted) => {
 				if (this.state === 'destroyed') return
 				if (persisted) {
-					void this.endEpoch('suspended')
+					const released = this.endEpoch('suspended')
+					this.tail = Promise.all([this.tail, released]).then(() => undefined)
 					this.setStatus('suspended')
 				} else void this.shutdown(true)
 			}),
@@ -479,7 +523,7 @@ class Engine {
 					const epoch = this.openEpoch()
 					this.epoch = epoch
 					this.setStatus('initializing')
-					void this.runEpoch(epoch, true)
+					this.begin(epoch, true)
 				} else void this.refresh()
 			}),
 			rt.listen('freeze', () => this.onFreeze()),
@@ -492,7 +536,7 @@ class Engine {
 		)
 	}
 
-	/** Synchronous half of an epoch start: id and open channel (H10, H12). */
+	/** Synchronous half of an epoch start: id and open channel. */
 	private openEpoch(): Epoch {
 		const rt = this.runtime
 		const epoch = new Epoch(rt.randomUUID())
@@ -505,32 +549,58 @@ class Engine {
 	}
 
 	private async runEpoch(epoch: Epoch, restored: boolean): Promise<void> {
-		if (!this.caps) this.caps = await this.probe()
+		if (!this.caps) {
+			const caps = await this.probe(epoch)
+			if (!caps) return
+			this.caps = caps
+		}
 		if (!this.alive(epoch)) return
-		const caps = this.caps
-		if (caps.query === 'supported') {
+		if (this.caps.query === 'supported') {
+			// No lock request and no read without a snapshot; a frozen document waits for resume (G6, G11).
+			await this.thawed()
+			if (!this.alive(epoch)) return
 			const member = this.hold(epoch, this.names.member(epoch.id), {}, () =>
 				this.post(epoch, { k: 'n' }),
 			)
 			epoch.member = member
-			await member.granted.promise
-			if (!this.alive(epoch)) return
-			this.postPresence()
-			await this.refresh()
-			if (!this.alive(epoch)) return
+			if (!(await member.granted.promise)) {
+				if (!this.alive(epoch)) return
+				// The membership lock cannot be taken: nothing can be observed or excluded (G2).
+				this.caps = Object.freeze({ ...this.caps, locks: 'unsupported', query: 'unsupported' })
+			} else {
+				if (!this.alive(epoch)) return
+				this.postPresence()
+				while (this.caps.query === 'supported' && !epoch.applied) {
+					await this.thawed()
+					if (!this.alive(epoch)) return
+					await this.refresh()
+					if (!this.alive(epoch)) return
+				}
+			}
 		}
 		epoch.known = true
 		this.setStatus('active')
+		if (!this.alive(epoch)) return // a status listener ended this epoch
+		const caps = this.caps
 		this.armBackstop(epoch)
 		this.postPresence()
 		this.queueLeader()
 		this.readyDeferred.resolve(caps) // settles once; a restore resolves again to no effect
-		if (!this.frozen) this.events.emit('members', this.members())
+		if (caps.query === 'supported' && !this.frozen) {
+			// The first snapshot is a change from unknown (G6); frozen, resume publishes it.
+			this.events.emit('leader', epoch.leader)
+			for (const [role, owner] of epoch.roles)
+				this.events.emit('role', Object.freeze({ role, owner }))
+			this.events.emit('members', this.members())
+		}
 		if (restored) this.events.emit('restored')
 	}
 
-	/** Locks count as supported only if an ifAvailable request() works; query separately (G2). */
-	private async probe(): Promise<Capabilities> {
+	/**
+	 * Locks count as supported only if an ifAvailable request() works; query separately (G2).
+	 * The probe belongs to the epoch: nothing is requested once it has ended or while frozen.
+	 */
+	private async probe(epoch: Epoch): Promise<Capabilities | null> {
 		const rt = this.runtime
 		const port = rt.channel(`${this.names.channel}:probe`)
 		const channel: Support = port ? 'supported' : 'unsupported'
@@ -548,15 +618,23 @@ class Engine {
 		} catch {
 			query = 'unsupported'
 		}
-		try {
-			await locks.request(`${this.names.memberPrefix}probe`, { ifAvailable: true }, () => {})
-		} catch {
-			return none
-		}
+		await this.thawed()
+		if (!this.alive(epoch)) return null
+		const hold = this.hold(
+			epoch,
+			`${this.names.memberPrefix}probe`,
+			{ ifAvailable: true, quiet: true },
+			(h) => h.release(),
+			undefined,
+			'none',
+		)
+		await hold.granted.promise
+		if (!this.alive(epoch)) return null
+		if (hold.failure) return none
 		return Object.freeze({ locks: 'supported', query, channel })
 	}
 
-	/** Releases every lock and withdraws every request synchronously (G13), the membership lock last (F16). */
+	/** Releases every lock and withdraws every request synchronously (G13), the membership lock last. */
 	private endEpoch(reason: 'suspended' | 'destroyed', lingerChannel = false): Promise<void> {
 		const epoch = this.epoch
 		if (epoch.ended) return Promise.resolve()
@@ -577,7 +655,7 @@ class Engine {
 		for (const registration of this.registrations) registration.run?.controller.abort(reason)
 		const settled = Promise.all(holds.map((hold) => hold.done)).then(() => undefined)
 		if (!lingerChannel) return settled
-		// Peers learn of the released locks from one last nudge, then the port closes (H14).
+		// Peers learn of the released locks from one last nudge, then the port closes.
 		return settled.then(() => {
 			this.safely(() => port?.post({ k: 'n' }))
 			closePort()
@@ -587,6 +665,10 @@ class Engine {
 	/** pagehide closes the channel at once: the page may be gone before the locks settle. */
 	shutdown(closeChannelNow: boolean): Promise<void> {
 		if (this.teardown) return this.teardown
+		// Set before any callback runs: a listener that destroys or remounts sees the teardown (G13, G14).
+		const done = deferred<Promise<void>>()
+		this.teardown = done.promise.then((p) => p)
+		this.entry.teardown = this.teardown
 		const released = this.endEpoch('destroyed', !closeChannelNow)
 		for (const registration of [...this.registrations])
 			this.endRegistration(registration, 'destroyed')
@@ -594,11 +676,12 @@ class Engine {
 		this.setStatus('destroyed')
 		this.events.clear()
 		this.readyDeferred.reject(fail('destroyed', 'destroyed before ready')) // no effect once resolved
-		this.teardown = Promise.all([released, this.after]).then(() => {
-			const registry = this.runtime.registry()
-			if (registry.get(this.namespace) === this.entry) registry.delete(this.namespace)
-		})
-		this.entry.teardown = this.teardown
+		done.resolve(
+			Promise.all([released, this.tail]).then(() => {
+				const registry = this.runtime.registry()
+				if (registry.get(this.namespace) === this.entry) registry.delete(this.namespace)
+			}),
+		)
 		return this.teardown
 	}
 
@@ -606,22 +689,28 @@ class Engine {
 		this.frozen = true
 		const epoch = this.epoch
 		if (this.freezePolicy !== 'release-leader' || !this.alive(epoch)) return
-		// A pending request is withdrawn too, not only a held lock (H6).
+		// A pending request is withdrawn too, not only a held lock.
 		const hold = epoch.leaderHold
 		if (!hold) return
 		epoch.leaderHold = null
 		for (const registration of this.registrations) registration.run?.controller.abort('frozen')
 		hold.release()
-		this.changed(epoch)
+		this.changed(epoch, false)
 	}
 
 	private onResume(): void {
 		this.frozen = false
+		const thaw = this.thaw
+		this.thaw = null
 		const epoch = this.epoch
-		if (!this.alive(epoch)) return
-		for (const data of epoch.inbox.splice(0)) this.receive(epoch, data)
-		this.queueLeader()
-		this.refresh()
+		if (this.alive(epoch)) {
+			// What happened to this epoch's own locks while frozen shows before the refresh settles (G6).
+			this.publish(epoch)
+			for (const data of epoch.inbox.splice(0)) this.receive(epoch, data)
+			this.queueLeader()
+			this.refresh()
+		}
+		thaw?.resolve() // after the replay: anything waiting decides from the snapshot taken here
 	}
 
 	private alive(epoch: Epoch): boolean {
@@ -640,16 +729,19 @@ class Engine {
 	private armBackstop(epoch: Epoch): void {
 		this.timer(epoch, BACKSTOP_MS, () => {
 			this.refresh()
+			this.queueLeader() // a leader request that failed is asked again
 			this.armBackstop(epoch)
 		})
 	}
 
+	/** `after` is what a release of this lock tells the others: a nudge, a refresh only, or nothing. */
 	private hold(
 		epoch: Epoch,
 		name: string,
-		options: { mode?: 'shared'; ifAvailable?: boolean },
+		options: { mode?: 'shared'; ifAvailable?: boolean; quiet?: boolean },
 		onGrant: (hold: Hold) => void,
 		onEnd?: (hold: Hold) => void,
+		after: 'nudge' | 'refresh' | 'none' = 'nudge',
 	): Hold {
 		const hold = new Hold(
 			this.runtime,
@@ -661,10 +753,9 @@ class Engine {
 			},
 			(h) => {
 				onEnd?.(h)
-				if (this.alive(epoch)) {
-					this.post(epoch, { k: 'n' })
-					this.refresh()
-				}
+				if (!this.alive(epoch) || after === 'none') return
+				if (after === 'nudge') this.post(epoch, { k: 'n' })
+				this.refresh()
 			},
 		)
 		epoch.holds.add(hold)
@@ -674,7 +765,7 @@ class Engine {
 
 	// --- snapshot ------------------------------------------------------------------
 
-	/** Coalesced: one query in flight plus a dirty flag (MASTERPLAN 4.3); none while frozen (G11, F15). */
+	/** Coalesced: one query in flight plus a dirty flag; none while frozen (G11). */
 	refresh(): Promise<void> {
 		const epoch = this.epoch
 		const locks = this.runtime.locks
@@ -693,6 +784,9 @@ class Engine {
 					table = await locks.query()
 				} catch (error) {
 					this.runtime.reportError(error)
+					// No first snapshot is possible: observation is unsupported, nothing empty is shown (G2).
+					if (!epoch.known && this.caps)
+						this.caps = Object.freeze({ ...this.caps, query: 'unsupported' })
 					return
 				}
 				if (!this.alive(epoch) || seq <= epoch.applied) return
@@ -739,7 +833,7 @@ class Engine {
 		const previous = epoch.memberIds
 		epoch.memberIds = new Set(memberIds)
 		let joined = false
-		// Only ids seen as members are dropped: early presence for unseen ids is kept (H12).
+		// Only ids seen as members are dropped: early presence for unseen ids is kept.
 		for (const id of previous) if (!epoch.memberIds.has(id)) epoch.presence.delete(id)
 		for (const id of memberIds) {
 			if (id === epoch.id) continue
@@ -750,11 +844,14 @@ class Engine {
 		if (joined) this.postPresence()
 	}
 
-	/** Every local transition of this epoch's own locks (grant, release, loss): reads, refresh, nudge. */
-	private changed(epoch: Epoch): void {
+	/**
+	 * Every local transition of this epoch's own locks: reads, refresh, and a nudge for a grant.
+	 * A release nudges from the hold's end instead, once the lock is really gone.
+	 */
+	private changed(epoch: Epoch, nudge = true): void {
 		if (!this.alive(epoch)) return
 		this.publish(epoch)
-		this.post(epoch, { k: 'n' })
+		if (nudge) this.post(epoch, { k: 'n' })
 		void this.refresh()
 	}
 
@@ -786,6 +883,8 @@ class Engine {
 			this.events.emit('role', Object.freeze(change))
 			this.checkOpen(epoch, change.role)
 		}
+		for (const open of [...epoch.opens.values()])
+			if (open.child) this.confirmOpen(epoch, open, open.child)
 		if (membersChanged) this.events.emit('members', epoch.members)
 	}
 
@@ -820,8 +919,14 @@ class Engine {
 
 	/** A shared watcher on a peer's membership lock is granted only when the peer is gone (G4). */
 	private watch(epoch: Epoch, id: string): void {
-		const watcher = this.hold(epoch, this.names.member(id), { mode: 'shared' }, (hold) =>
-			hold.release(),
+		// Each peer's watcher is granted on its own: a departure needs no nudge, only a refresh.
+		const watcher = this.hold(
+			epoch,
+			this.names.member(id),
+			{ mode: 'shared' },
+			(hold) => hold.release(),
+			undefined,
+			'refresh',
 		)
 		epoch.watchers.set(id, watcher)
 		watcher.done.then(() => {
@@ -884,6 +989,7 @@ class Engine {
 				const open = epoch.opens.get(message.r)
 				if (!open || open.token !== message.token || typeof message.e !== 'string') return
 				const child = message.e
+				open.child = child
 				this.refresh().then(() => this.confirmOpen(epoch, open, child))
 				return
 			}
@@ -916,7 +1022,7 @@ class Engine {
 		return this.events.on(type, fn, options)
 	}
 
-	private usable(what: string): void {
+	usable(what: string): void {
 		if (this.state === 'destroyed') throw fail('destroyed', `${what} after destroy`)
 	}
 
@@ -973,6 +1079,7 @@ class Engine {
 			run: null,
 			done: deferred(),
 			stopping: null,
+			detach: null,
 		}
 		const result: LeaderRegistration = Object.freeze({
 			stop: () => this.stopRegistration(registration),
@@ -984,9 +1091,11 @@ class Engine {
 			registration.done.resolve(Object.freeze({ reason: 'stopped' as const }))
 			return result
 		}
-		signal?.addEventListener('abort', () => void this.stopRegistration(registration), {
-			once: true,
-		})
+		if (signal) {
+			const onAbort = () => void this.stopRegistration(registration)
+			signal.addEventListener('abort', onAbort, { once: true })
+			registration.detach = () => signal.removeEventListener('abort', onAbort)
+		}
 		this.registrations.add(registration)
 		this.queueLeader()
 		return result
@@ -1000,19 +1109,22 @@ class Engine {
 				this.endRegistration(registration, 'unsupported')
 			return
 		}
-		if (this.frozen) return
-		// Only a registration ready to run asks for the lock; a run of an older epoch counts for neither (H13).
+		// A request that failed left an ended hold behind: ask again (the backstop does too).
+		if (epoch.leaderHold?.state === 'ended') epoch.leaderHold = null
+		// Only a registration ready to run asks for the lock; a run of an older hold counts for neither.
 		const wants = [...this.registrations].some((r) => !r.ended && !r.stopping && r.run === null)
 		if (!wants) {
+			// Releasing is not a request: it also happens while frozen (G11).
 			const hold = epoch.leaderHold
-			const busy = [...this.registrations].some((r) => r.run?.epoch === epoch)
+			const busy = [...this.registrations].some((r) => r.run && r.run.hold === hold)
 			if (hold && !busy) {
 				epoch.leaderHold = null
 				hold.release()
-				this.changed(epoch)
+				this.changed(epoch, false)
 			}
 			return
 		}
+		if (this.frozen) return
 		if (epoch.leaderHold) {
 			if (epoch.leaderHold.state === 'held') this.startTasks(epoch)
 			return
@@ -1029,19 +1141,22 @@ class Engine {
 				if (epoch.leaderHold !== hold) return
 				epoch.leaderHold = null
 				for (const registration of this.registrations) registration.run?.controller.abort('lost')
-				this.changed(epoch)
+				this.changed(epoch, false)
 			},
 		)
 		epoch.leaderHold = hold
 	}
 
+	/** Runs under the hold that is still live: a listener may have ended or frozen it meanwhile. */
 	private startTasks(epoch: Epoch): void {
-		for (const registration of this.registrations) {
-			// Never while the previous invocation is unsettled (G9, F18).
+		const hold = epoch.leaderHold
+		for (const registration of [...this.registrations]) {
+			if (!this.alive(epoch) || !hold || epoch.leaderHold !== hold || hold.state !== 'held') return
+			// Never while the previous invocation is unsettled (G9).
 			if (registration.ended || registration.run || registration.stopping) continue
 			const controller = new AbortController()
 			const finished = deferred<void>()
-			registration.run = { controller, settled: finished.promise, epoch }
+			registration.run = { controller, settled: finished.promise, hold }
 			let outcome: Promise<unknown>
 			try {
 				const lease = Object.freeze({ claimId: this.runtime.randomUUID() })
@@ -1064,7 +1179,7 @@ class Engine {
 	): void {
 		registration.run = null
 		finished()
-		// After any abort the outcome is ignored (G15, F2): lost, frozen and suspended rerun on the next grant.
+		// After any abort the outcome is ignored (G15): lost, frozen and suspended rerun on the next grant.
 		if (!controller.signal.aborted && !registration.ended) {
 			if (failure) this.runtime.reportError(failure.error)
 			this.endRegistration(registration, failure ? 'error' : 'completed', failure?.error)
@@ -1075,6 +1190,7 @@ class Engine {
 	private endRegistration(registration: Registration, reason: LeaderEnd, error?: unknown): void {
 		if (registration.ended) return
 		registration.ended = true
+		registration.detach?.()
 		this.registrations.delete(registration)
 		registration.run?.controller.abort(reason === 'destroyed' ? 'destroyed' : 'stopped')
 		registration.done.resolve(Object.freeze(reason === 'error' ? { reason, error } : { reason }))
@@ -1085,10 +1201,11 @@ class Engine {
 		if (registration.ended) return Promise.resolve()
 		registration.stopping = (async () => {
 			const run = registration.run
+			// The hold this stop may release, taken now: the settling task itself can release it.
+			const hold = run?.hold ?? this.epoch.leaderHold
 			run?.controller.abort('stopped')
 			if (run) await run.settled
 			this.endRegistration(registration, 'stopped')
-			const hold = this.epoch.leaderHold
 			this.queueLeader()
 			if (hold && this.epoch.leaderHold !== hold) await hold.done
 		})()
@@ -1101,11 +1218,12 @@ class Engine {
 		this.usable('claim')
 		checkName('role', role)
 		const signal = options?.signal
-		if (signal?.aborted) return resolved({ status: 'aborted' as const })
-		if (this.caps?.locks === 'unsupported') return resolved({ status: 'unsupported' as const })
 		const epoch = this.epoch
+		// Not-ready outranks every other answer; an aborted signal outranks unsupported.
 		if (!this.alive(epoch) || this.state !== 'active' || this.frozen)
 			return resolved({ status: 'not-ready' as const })
+		if (signal?.aborted) return resolved({ status: 'aborted' as const })
+		if (this.caps?.locks === 'unsupported') return resolved({ status: 'unsupported' as const })
 		if (epoch.handles.has(role))
 			return resolved({ status: 'held' as const, owner: this.heldOwner(role) })
 		return new Promise<ClaimResult>((resolve) => {
@@ -1113,51 +1231,66 @@ class Engine {
 				epoch,
 				this.names.role(role),
 				{ ifAvailable: true },
-				() => {
-					const state = this.makeHandle(epoch, role, hold)
+				(h) => {
+					// ifAvailable takes no signal: an abort that came first is honoured at the grant.
+					if (signal?.aborted) {
+						h.release()
+						return resolve(Object.freeze({ status: 'aborted' }))
+					}
+					const state = this.makeHandle(epoch, role, h, signal)
 					epoch.handles.set(role, state)
-					// The open confirmation goes before the nudge (changed): F13.
+					// The open confirmation goes before the nudge (changed).
 					if (this.openToken)
 						this.post(epoch, { k: 'o', e: epoch.id, r: role, token: this.openToken })
 					this.changed(epoch)
-					signal?.addEventListener('abort', () => void state.handle.release(), { once: true })
-					resolve(Object.freeze({ status: 'claimed', handle: state.handle }))
+					resolve(
+						Object.freeze(
+							signal?.aborted
+								? { status: 'aborted' as const }
+								: { status: 'claimed' as const, handle: state.handle },
+						),
+					)
 				},
-				() => {
+				(h) => {
 					const state = epoch.handles.get(role)
-					if (state?.hold === hold) state.end(hold.lost ? 'lost' : 'released')
+					if (state?.hold === h) state.end(h.lost ? 'lost' : 'released')
 				},
 			)
 			hold.granted.promise.then(async (granted) => {
 				if (granted) return
 				if (!this.alive(epoch)) return resolve(Object.freeze({ status: 'not-ready' }))
 				await this.refresh()
+				// Suspended or destroyed while the refusal waited for its snapshot: nothing is known.
+				if (!this.alive(epoch) || this.state !== 'active')
+					return resolve(Object.freeze({ status: 'not-ready' }))
 				resolve(Object.freeze({ status: 'held', owner: this.heldOwner(role) }))
 			})
 		})
 	}
 
-	/** A refused claim never reports vacant: the holder may have released in between (H1). */
+	/** A refused claim never reports vacant: the holder may have released in between. */
 	private heldOwner(role: string): Exclude<Owner, { readonly kind: 'vacant' }> {
 		const owner = this.roleOwner(role)
 		return owner.kind === 'vacant' ? UNKNOWN : owner
 	}
 
-	private makeHandle(epoch: Epoch, role: string, hold: Hold): HandleState {
+	private makeHandle(epoch: Epoch, role: string, hold: Hold, signal?: AbortSignal): HandleState {
 		const controller = new AbortController()
 		const events = new Emitter((error) => this.runtime.reportError(error))
 		let reason: EndReason | null = null
+		const onAbort = () => void state.handle.release()
 		const state: HandleState = {
 			hold,
 			events,
 			end: (why) => {
 				if (reason) return
 				reason = why
+				signal?.removeEventListener('abort', onAbort)
 				if (epoch.handles.get(role) === state) epoch.handles.delete(role)
 				hold.release()
 				events.clear()
 				controller.abort(why)
-				this.changed(epoch)
+				this.changed(epoch, false)
 			},
 			handle: Object.freeze({
 				role,
@@ -1176,6 +1309,7 @@ class Engine {
 				},
 			}),
 		}
+		signal?.addEventListener('abort', onAbort, { once: true })
 		return state
 	}
 
@@ -1190,6 +1324,8 @@ class Engine {
 			!(typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0)
 		)
 			throw fail('invalid-argument', 'timeoutMs must be a finite number above zero')
+		if (typeof url !== 'string' && !(url instanceof URL))
+			throw fail('invalid-argument', 'url must be a string or a URL')
 		let target: URL
 		try {
 			target = new URL(String(url), this.runtime.location() || undefined)
@@ -1199,39 +1335,43 @@ class Engine {
 		const features = options.features
 		if (features !== undefined && /\bno(opener|referrer)\b/i.test(features))
 			throw fail('invalid-argument', 'noopener and noreferrer leave no window to confirm or focus')
+		if (!this.alive(this.epoch) || this.state !== 'active' || this.frozen)
+			return resolved({ status: 'not-ready' as const })
 		if (options.signal?.aborted) return resolved({ status: 'aborted' as const, window: null })
-		if (this.caps?.locks === 'unsupported') return resolved({ status: 'unsupported' as const })
+		// Without observation nothing can be confirmed: open is unsupported there too (G2).
+		if (this.caps?.locks === 'unsupported' || this.caps?.query === 'unsupported')
+			return resolved({ status: 'unsupported' as const })
 		const epoch = this.known()
 		if (!epoch) return resolved({ status: 'not-ready' as const })
 		// Decided synchronously from the current snapshot: nothing is awaited before
-		// window.open, so a user gesture is kept (G17, N7, S5 A26).
+		// window.open, so a user gesture is kept (G17, S5 A26).
 		const owner = epoch.roles.get(role) ?? VACANT
 		if (owner.kind === 'owned') {
 			const known = epoch.windows.get(role)
 			if (known && !owner.self && owner.epochId && known.owner === owner.epochId) {
-				if (live(known.window)) {
-					known.window.focus()
+				if (live(known.window) && focusWindow(known.window))
 					return resolved({ status: 'focused' as const, owner, window: known.window })
-				}
 			}
 			if (known) epoch.windows.delete(role)
 			if (owner.epochId && !owner.self) this.post(epoch, { k: 'f', r: role, to: owner.epochId })
 			return resolved({ status: 'already-open' as const, owner })
 		}
 		const previous = epoch.opens.get(role)
-		// A live pending window is focused, not reopened: opening again would reload it (H15).
-		if (previous && live(previous.window)) {
-			previous.window.focus()
-			return previous.promise
-		}
+		// A live pending window is focused, not reopened: opening again would reload it.
+		if (previous && live(previous.window) && focusWindow(previous.window)) return previous.promise
 		previous?.settle({ status: 'superseded', window: previous.window })
 		const token = this.runtime.randomUUID()
 		target.searchParams.set(this.openParam, token)
-		const win = this.runtime.open(
-			target.href,
-			`${this.names.window}:${encodeURIComponent(role)}`,
-			features,
-		)
+		let win: WindowLike | null = null
+		try {
+			win = this.runtime.open(
+				target.href,
+				`${this.names.window}:${encodeURIComponent(role)}`,
+				features,
+			)
+		} catch (error) {
+			this.runtime.reportError(error)
+		}
 		if (!win) return resolved({ status: 'blocked' as const })
 		epoch.windows.set(role, { window: win, owner: null })
 		const result = deferred<OpenResult>()
@@ -1243,6 +1383,7 @@ class Engine {
 			window: win,
 			promise: result.promise,
 			grace: null,
+			child: null,
 			settle: (outcome) => {
 				if (settled) return
 				settled = true
@@ -1253,29 +1394,52 @@ class Engine {
 				result.resolve(Object.freeze(outcome))
 			},
 		}
-		const timeout = this.timer(epoch, timeoutMs ?? OPEN_TIMEOUT_MS, () => {
-			const now = this.roleOwner(role)
-			pending.settle(
-				now.kind === 'owned' && !now.self
-					? { status: 'owned-unverified', owner: now, window: win }
-					: { status: 'timeout', window: win },
-			)
-		})
+		const timeout = this.timer(epoch, timeoutMs ?? OPEN_TIMEOUT_MS, () =>
+			this.fresh(epoch, () => {
+				const now = this.roleOwner(role)
+				pending.settle(
+					now.kind === 'owned' && !now.self
+						? { status: 'owned-unverified', owner: now, window: win }
+						: { status: 'timeout', window: win },
+				)
+			}),
+		)
 		options.signal?.addEventListener('abort', onAbort)
 		epoch.opens.set(role, pending)
 		return result.promise
+	}
+
+	/** Runs `fn` on a snapshot taken after any freeze or in-flight refresh, so a stale read never decides. */
+	private fresh(epoch: Epoch, fn: () => void): void {
+		if (!this.frozen && !epoch.inflight) {
+			fn()
+			return
+		}
+		void this.thawed()
+			.then(() => (this.alive(epoch) ? this.refresh() : undefined))
+			.then(() => this.alive(epoch) && fn())
 	}
 
 	/** On a role change during an open: an owner without the token is unverified after a grace period. */
 	private checkOpen(epoch: Epoch, role: string): void {
 		const open = epoch.opens.get(role)
 		const owner = epoch.roles.get(role)
-		if (!open || !owner || owner.kind !== 'owned' || owner.self || open.grace) return
-		open.grace = this.timer(epoch, UNVERIFIED_GRACE_MS, () => {
-			const now = this.roleOwner(role)
-			if (now.kind === 'owned' && !now.self)
-				open.settle({ status: 'owned-unverified', owner: now, window: open.window })
-		})
+		if (!open || !owner) return
+		if (owner.kind !== 'owned' || owner.self) {
+			// The role went vacant: the next owner gets a full grace period.
+			if (open.grace) this.runtime.clearTimeout(open.grace)
+			open.grace = null
+			return
+		}
+		if (open.grace) return
+		open.grace = this.timer(epoch, UNVERIFIED_GRACE_MS, () =>
+			this.fresh(epoch, () => {
+				open.grace = null
+				const now = this.roleOwner(role)
+				if (now.kind === 'owned' && !now.self)
+					open.settle({ status: 'owned-unverified', owner: now, window: open.window })
+			}),
+		)
 	}
 
 	private confirmOpen(epoch: Epoch, open: PendingOpen, child: string): void {
@@ -1299,12 +1463,16 @@ export function createTabulaOn<M extends object = Record<string, unknown>, P = u
 	if (!options || typeof options !== 'object')
 		throw fail('invalid-argument', 'options are required')
 	const namespace = checkName('namespace', options.namespace)
-	const freeze = options.freeze ?? 'keep'
+	const freeze = options.freeze === undefined ? 'keep' : options.freeze
 	if (freeze !== 'keep' && freeze !== 'release-leader')
 		throw fail('invalid-argument', 'freeze must be "keep" or "release-leader"')
-	const openParam = checkName('openParam', options.openParam ?? 'tabula-open')
+	const openParam = checkName(
+		'openParam',
+		options.openParam === undefined ? 'tabula-open' : options.openParam,
+	)
 	const engine = new Engine(runtime, namespace, freeze, openParam)
 	const change = (type: string) => (event: string, fn: Listener, opts?: ListenOptions) => {
+		engine.usable('on')
 		if (event !== 'change') throw fail('invalid-argument', `unknown event ${event}`)
 		return engine.listen(type, fn, opts)
 	}
@@ -1314,6 +1482,7 @@ export function createTabulaOn<M extends object = Record<string, unknown>, P = u
 		status: () => engine.state,
 		epochId: () => engine.epochId(),
 		on: (event: string, fn: Listener, opts?: ListenOptions) => {
+			engine.usable('on')
 			if (event !== 'status' && event !== 'restored')
 				throw fail('invalid-argument', `unknown event ${event}`)
 			return engine.listen(event, fn, opts)
@@ -1337,6 +1506,7 @@ export function createTabulaOn<M extends object = Record<string, unknown>, P = u
 		channel: Object.freeze({
 			send: (type: string, data: unknown) => engine.send(type, data),
 			on: (type: string, fn: Listener, opts?: ListenOptions) => {
+				engine.usable('on')
 				checkName('message type', type)
 				return engine.listen(`message:${type}`, fn, opts)
 			},

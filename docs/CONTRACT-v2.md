@@ -119,7 +119,8 @@ version): `Owner.kind`, `status()`, `Support`, and `visible`.
 Calls and their failure modes:
 
 - Every method except `status()`, `epochId()`, `capabilities()`, the owner and list
-  reads, and `destroy()` throws `TabulaError('destroyed')` after `destroy()`.
+  reads, and `destroy()` throws `TabulaError('destroyed')` after `destroy()`; that
+  check comes first, before any argument check, in every `on` and every call.
 - `namespace`, `role` and message `type` must be non-empty, well-formed strings
   (no lone surrogates) of at most 256 characters once `encodeURIComponent` encoded;
   otherwise `TabulaError('invalid-argument')` is thrown at call time (WebKit refuses
@@ -128,6 +129,7 @@ Calls and their failure modes:
   also refuses `undefined`, which means "not heard". `openParam` follows the same
   name rules.
 - `open` throws `TabulaError('invalid-argument')` for an invalid URL and for
+  a `url` that is neither a string nor a `URL`, and for
   `features` containing `noopener` or `noreferrer` (the opener then gets no
   `WindowProxy`, so focus and confirmation cannot work), and for a `timeoutMs` that
   is not a finite number above 0. `timeoutMs` defaults to 10,000 ms; the
@@ -137,13 +139,17 @@ Calls and their failure modes:
   that window and returns the pending call's result. `window` in a result is the
   window this call opened, not a claim that its document owns the role; only
   `focused` and `opened` imply that. A reloaded opener has lost its `WindowProxy`
-  and gets `already-open` (with a `focus-request` to the owner).
+  and gets `already-open` (with a `focus-request` to the owner). A `window.open` that
+  throws is `blocked` and reported; a `focus()` that throws, or a `closed` that
+  throws, marks the window gone.
 - The channel opens synchronously in `createTabula` (and in the `pageshow` listener
   on restore), before any lock is requested, so `send` works from the first line:
   `sent`, or `unsupported` without `BroadcastChannel`, or `suspended` while
   suspended. A peer that has not yet opened its channel does not receive it.
 - Before the first snapshot (`initializing`), while `suspended`, and while frozen,
-  `claim` and `open` return `not-ready`; owner reads return `{ kind: 'unknown' }` and
+  `claim` and `open` return `not-ready`, before any `unsupported` or `aborted`
+  answer (only an already aborted `signal` on `claim` or `open` answers `aborted`
+  first in an active instance); owner reads return `{ kind: 'unknown' }` and
   `members.list()` returns `null`, also after `destroy()`. `announce` and
   `leader.run` may be called in any state before `destroy()`: `announce` records the
   value (kept across epochs, sent with presence once a channel is open, shown in
@@ -151,7 +157,15 @@ Calls and their failure modes:
   to become active.
 - A failed locks probe does not hold the instance back: it still becomes `active` and
   `ready` resolves, with `locks` (and `query`) `unsupported`. `locks: 'supported'`
-  with `query: 'unsupported'` is possible: exclusion works, observation is unknown.
+  with `query: 'unsupported'` is possible: exclusion works (`claim` and `leader.run`
+  work), observation is unknown, and `open` returns `unsupported` because it could
+  not confirm anything. The same holds when the first snapshot's `query()` throws
+  (`query` becomes `unsupported`, nothing empty is published), and when the
+  membership lock cannot be requested (`locks` becomes `unsupported`). No lock is
+  requested and no read is published before a snapshot exists; a document frozen
+  while starting waits for `resume`. `createTabula` never throws for a missing
+  capability, including a missing `crypto.randomUUID` or an unreadable
+  `navigator.locks`.
 - `pagehide` with `persisted` false destroys the instance, as `destroy()` does.
 - `ready` settles once, with the capabilities, when the first epoch becomes
   `active`; it rejects with `TabulaError('destroyed')` if `destroy()` comes first. A
@@ -218,7 +232,8 @@ name moves to a new lock name.
   throws in the probe (for example a sandboxed opaque-origin iframe, S5 A24),
   `capabilities().locks` is `unsupported`, `claim` returns `unsupported`,
   `leader.run` ends with `unsupported`, `open` returns `unsupported`, owner reads
-  return unknown and `members.list()` returns `null`. `createTabula` never throws
+  return unknown and `members.list()` returns `null`. Locks supported with `query()`
+  unsupported is a state of its own: `open` returns `unsupported` there too. `createTabula` never throws
   for a missing capability.
   - Lane: L1, L2 (capability removed in the page).
 
@@ -259,7 +274,10 @@ name moves to a new lock name.
 - **G6. Unknown is a value.** Before the first snapshot, while `suspended`, while
   frozen, after `destroy()`, and when locks or `query()` are unsupported, reads return
   `{ kind: 'unknown' }` (owners) or `null` (members), never "vacant" or "empty". This
-  epoch's own grants and releases show in its reads at once, before any refresh.
+  epoch's own grants and releases show in its reads at once, before any refresh,
+  also after `resume`. The first snapshot, and the first one after a restore, is
+  reported as a change from unknown: `leader` and `role` listeners hear every owner
+  it shows, and `members` is emitted once, when the list first becomes non-`null`.
   - Lane: L1.
 - **G7. Snapshots are ordered.** A snapshot from an older epoch or an older sequence
   is dropped, so the lock-derived fields (membership, `self`, `isLeader`, `roles`,
@@ -318,7 +336,7 @@ name moves to a new lock name.
   otherwise be granted the lock and hold it unused until resume, S7 X2), and the
   registrations rejoin the queue on `resume`; a successor can be granted before the
   frozen page resumes. While frozen, Tabula starts no query and
-  no lock request; channel messages that the browser delivers are recorded and
+  no lock request (releasing a held lock is not one); channel messages that the browser delivers are recorded and
   handled at `resume`, except app messages, which reach `channel.on` listeners as
   the browser delivers them. Inside such a listener `claim` and `open` return
   `not-ready`; `send` and `announce` work.
@@ -336,13 +354,20 @@ name moves to a new lock name.
   outside the page must be fenced by the server using `claimId` (a correlation id,
   not an ordered fence: the server arbitrates). Roles carry it on the handle; each
   leader task invocation receives one as `lease.claimId`.
-  - Lane: L1 (loss by steal, by teardown), documented in the guarded-edit recipe.
+  - Lane: L1 (loss by steal, by teardown).
+  - Limits: no browser lane can prove server fencing; S4 A21 showed local fencing
+    cannot stop an effect already under way. The rule is stated for apps in
+    [MIGRATION.md](./MIGRATION.md) and the root README; no guarded-edit recipe ships
+    with 1.0.
 - **G13. Teardown leaves no lock.** `destroy()` and `pagehide` resolve every held
   lock's callback synchronously and abort every pending request before any step that
   can throw; role and leader locks are released before the membership lock, so a
   peer does not see a departing 1.0 owner as a 0.5 owner (`epochId: null`).
   `destroy()` settles only when every lock this instance requested is released or
-  withdrawn. A lock granted after teardown began is released at once. `pagehide`
+  withdrawn, including those of an epoch that `pagehide` already ended; a restore
+  or a following instance requests nothing before that. Teardown state is set
+  before any callback runs, so a callback that calls `destroy()` gets the same
+  promise and one that creates an instance sees it chained. A lock granted after teardown began is released at once. `pagehide`
   closes the channel synchronously, so peers learn of the departure from their
   watcher grants, not from a release nudge; `destroy()` keeps the channel open until
   its locks are released, then sends a final nudge and closes it.
@@ -355,7 +380,8 @@ name moves to a new lock name.
   `TabulaError('duplicate')`. After `destroy()` has been called, a new instance may
   be created; it starts only after every earlier instance of that namespace has
   finished its teardown (teardowns chain, so `t1.destroy(); t2 = create();
-  t2.destroy(); t3 = create()` starts `t3` after `t1` and `t2`).
+  t2.destroy(); t3 = create()` starts `t3` after `t1` and `t2`). The chain, not the
+  registry check alone, is what keeps two instances from holding one namespace.
   - Lane: L1, L2.
 
 ### Leader
@@ -367,16 +393,23 @@ name moves to a new lock name.
   task that never settles keeps the lock until `destroy()` or `pagehide`. A task that
   throws or rejects without an abort is reported via `reportError` and its
   registration ends with `error`; a task that returns without an abort ends with
-  `completed`. `done` never rejects.
+  `completed`. `done` never rejects. The lock is held for the registrations that are
+  active, not for the epoch of an older run: `stop()` or a completion releases it
+  when no other registration remains, also while frozen (a release is not a
+  request). A leader request that fails is reported and asked again at the next
+  backstop tick.
   - Lane: L1, L2, L3 (`release-leader` under real freeze).
 
 ### Roles and open
 
 - **G16. Claim is immediate and a value.** `claim` never waits for another holder: it
   returns `claimed`, `held` (with the owner from the latest snapshot), `aborted`
-  (signal already aborted), `unsupported`, or `not-ready` (before the first snapshot
-  or while suspended). A handle ends exactly once, with `released`, `lost`,
-  `suspended` or `destroyed`; aborting `options.signal` releases it.
+  (signal already aborted, or aborted before the lock was granted: the lock is then
+  released at once), `unsupported`, or `not-ready` (before the first snapshot,
+  while suspended or frozen, or when the instance was suspended or destroyed while
+  the refused claim waited for its snapshot). A handle ends exactly once, with
+  `released`, `lost`, `suspended` or `destroyed`; aborting `options.signal` releases
+  it, and a signal left behind never keeps a listener on it.
   - Lane: L1, L2.
 - **G17. Open decides synchronously.** `open` makes its decision from the current
   snapshot and calls `window.open` in the same call stack, before any `await`, so a
@@ -386,7 +419,9 @@ name moves to a new lock name.
   owner), `opened` (the opened document claimed the role and its `opened` message,
   carrying the token and its `epochId`, is confirmed by a snapshot),
   `owned-unverified` (the role became owned and no matching `opened` message arrived
-  within a grace period), `blocked` (`window.open` returned `null`), `timeout`,
+  within a grace period, which restarts each time the role goes vacant and is owned
+  again; an open timeout that falls due while frozen is decided from the snapshot
+  taken at `resume`), `blocked` (`window.open` returned `null`), `timeout`,
   `superseded`, `suspended`, `destroyed`, `aborted`, `unsupported`, `not-ready`.
   Every call settles. The opened document posts `opened` inside its grant callback,
   before its general nudge.
@@ -424,7 +459,8 @@ name moves to a new lock name.
   - Limits: a peer that is still initializing receives a message only once its
     channel is open; there is no replay.
 - **G20. Isolated listeners.** A throwing app listener is reported via `reportError`
-  and does not stop core handling or other listeners. Internal messages never reach
+  and does not stop core handling or other listeners. A listener removed, aborted or
+  ended by `destroy()` during an emit is not called by that emit. Internal messages never reach
   app listeners.
   - Lane: L1.
   - Limits: errors go to the runtime's `reportError` (the global one in browsers,
@@ -441,6 +477,10 @@ name moves to a new lock name.
   else bridges: 0.5 tabs are not members, and channel messages and `focus-request`
   do not cross between 0.5 and 1.0.
   - Lane: L2 (a published 0.5.0 page next to a 1.0 page).
+  - Limits: a 0.5 tab sends 1.0 no nudge and holds no membership lock, so a 1.0 tab
+    reads a 0.5 release at its next refresh (G5): a lifecycle event or the backstop,
+    15 s while visible. `claim` asks the lock table and is never stale. Exclusion is
+    never at risk.
 
 ## 4. Non-guarantees
 
