@@ -247,6 +247,60 @@ describe('G5 eventual discovery', () => {
 		expect(b.t.roles.owner('r')).toEqual({ kind: 'owned', self: false, epochId: a.t.epochId() })
 	})
 
+	// WebKit settles a release before query() stops listing the lock (e2e: 3 of 300 WebKit runs
+	// read a released role as owned past 5 s). The peer that read the table at the release
+	// nudge is nudged again once the releaser's own snapshot no longer lists the lock.
+	for (const role of ['r', '']) {
+		it(`a ${role ? 'role' : 'leader'} release that query() still lists is seen without the backstop`, async () => {
+			for (let seed = 1; seed <= 10; seed++) {
+				const w = newWorld({ seed, releaseLag: 50 })
+				const a = await mountActive(w)
+				const b = await mountActive(w)
+				await w.settle()
+				let release: () => Promise<void>
+				if (role) {
+					release = (await claimed(w, a.t, role)).release
+				} else {
+					let stop = () => {}
+					a.t.leader.run(
+						() =>
+							new Promise<void>((resolve) => {
+								stop = resolve
+							}),
+					)
+					await w.settle()
+					// The task's end releases the leader lock; resolved when the run has ended.
+					release = async () => {
+						stop()
+						await new Promise<void>((resolve) => {
+							const off = a.t.leader.on('change', (o) => {
+								if (!(o.kind === 'owned' && o.self)) {
+									off()
+									resolve()
+								}
+							})
+						})
+					}
+				}
+				const read = () => (role ? b.t.roles.owner(role) : b.t.leader.owner())
+				const name = role ? roleName(role) : leaderName()
+				expect(read(), 'precondition: b reads a as the owner').toMatchObject({
+					kind: 'owned',
+					self: false,
+				})
+				let listedWhenSettled = false
+				const done = release().then(() => {
+					listedWhenSettled = holders(w, name).length === 1
+				})
+				await w.settle(1000)
+				await done
+				expect(listedWhenSettled, 'precondition: the table trails the release').toBe(true)
+				expect(holders(w, name).length, 'the lock is gone').toBe(0)
+				expect(read()).toEqual({ kind: 'vacant' })
+			}
+		})
+	}
+
 	for (let seed = 1; seed <= 20; seed++) {
 		it(`seed ${seed}: after the table stops changing every running instance reports it`, async () => {
 			let s = seed * 7919

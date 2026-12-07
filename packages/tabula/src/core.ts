@@ -421,6 +421,12 @@ class Epoch {
 	 * started before the loss: until a later snapshot they read as unknown, never vacant (G6).
 	 */
 	readonly lost = new Map<string, number>()
+	/**
+	 * Lock names this epoch released with a nudge and a snapshot may still list (WebKit settles a
+	 * release before query() drops it). Once one does not, peers that read at the nudge are nudged again.
+	 */
+	readonly released = new Set<string>()
+	trailed = false
 	members: readonly Member[] = Object.freeze([])
 	memberIds = new Set<string>()
 	/** `snap*` is the last snapshot; `leader` and `roles` are what reads show (snapshot plus own locks). */
@@ -794,13 +800,17 @@ class Engine {
 			name,
 			options,
 			(h) => {
+				epoch.released.delete(name)
 				if (!this.alive(epoch)) h.release()
 				else onGrant(h)
 			},
 			(h) => {
 				onEnd?.(h)
 				if (!this.alive(epoch) || after === 'none') return
-				if (after === 'nudge') this.post(epoch, { k: 'n' })
+				if (after === 'nudge') {
+					epoch.released.add(name)
+					this.post(epoch, { k: 'n' })
+				}
 				this.refresh()
 			},
 		)
@@ -865,9 +875,11 @@ class Engine {
 		const memberIds: string[] = []
 		let leaderClient: string | null = null
 		const roleClients = new Map<string, string>()
+		const trailing = new Set<string>()
 		for (const lock of table.held) {
 			if (lock.mode !== 'exclusive') continue
 			const name = lock.name
+			if (epoch.released.has(name) && lock.clientId === epoch.selfClient) trailing.add(name)
 			if (name.startsWith(names.memberPrefix)) {
 				const id = safeDecode(name.slice(names.memberPrefix.length))
 				if (id === null || id === 'probe') continue
@@ -890,6 +902,15 @@ class Engine {
 					})
 		epoch.snapLeader = owner(leaderClient)
 		epoch.snapRoles = new Map([...roleClients].map(([role, id]) => [role, owner(id)]))
+		// A lock we released is still listed as ours: the table trails the release, read it again (G5).
+		for (const name of epoch.released) if (!trailing.has(name)) epoch.released.delete(name)
+		if (trailing.size > 0) {
+			epoch.trailed = true
+			epoch.dirty = true
+		} else if (epoch.trailed) {
+			epoch.trailed = false
+			this.post(epoch, { k: 'n' })
+		}
 		const previous = epoch.memberIds
 		epoch.memberIds = new Set(memberIds)
 		let joined = false

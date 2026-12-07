@@ -201,6 +201,11 @@ interface WorldOptions {
      * and receiver is kept; across senders, and against lock grants, it is not.
      */
     channelJitter?: number;
+    /**
+     * WebKit: a held lock's request settles this many ms before the table drops it, so a
+     * query() in between still lists the lock and waiters still wait (default 0).
+     */
+    releaseLag?: number;
 }
 interface DocumentOptions {
     url?: string;
@@ -287,6 +292,7 @@ declare class World {
     private grant;
     private runCallback;
     private finish;
+    private drop;
     /** Drops every lock and request of a document, as the browser does at its death. */
     releaseAll(doc: MemoryDocument): void;
     /** Test inspection: every request in the table, held or pending, with its document. */
