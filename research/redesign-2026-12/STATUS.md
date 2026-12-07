@@ -368,6 +368,17 @@ Phase 1 required recipes 1, 3 and 4 for Thread and no `state` module (`CONSUMER-
 
 Exit (2026-12-07, hardened core): `pnpm exec vitest run docs/recipes` -> `Tests 9 passed (9)`; `pnpm exec playwright test --config conformance/playwright.config.ts recipes` -> part of `63 passed`; `node lane3/run.mjs suite t5f` -> 2 of 2; `pnpm typecheck` (includes `tsc -p docs/recipes/tsconfig.json`) exit 0; `pnpm docs:check` compiles the three recipes strict against the packed tarball (`"recipes":3`). Recipes 3 and 4 have no lane 3 scenario: their behaviour across bfcache is the `restored` re-check, proved in lane 1 and by the core's G9 lane 3 run; a real-bfcache run of the recipe is part of Thread's T6 in Phase 7.
 
+## Phase 8: release 1.0
+
+| Step | State | Evidence (2026-12-07) |
+|---|---|---|
+| 1. Migration guide from 0.5 | PASS | `docs/MIGRATION.md`: floor, mixed-deployment limits, one version per document, the API map, leader, roles, `open`, presence, channel, effects outside the page (`claimId`), tests. Its 1.0 samples compile strict against the packed tarball: `pnpm docs:check` -> 1.0 set `"samples":8` (package README plus the guide), `"browserSamples":1`, `"contractTypes":18`, `"recipes":3`; 0.5 set `"samples":6` |
+| 2. Mixed deployment (lane 2) | PASS | `conformance/mixed.spec.ts`, a page on the published 0.5.0 artifact (`compat/fixtures/0.5.0/package.tgz`) next to a 1.0 page, one namespace, Chromium, Firefox and WebKit: a 0.5 leader excludes 1.0, which reads it as `{ kind: 'owned', epochId: null, self: false }` and takes over when it leaves; a 1.0 leader excludes 0.5, which leads once 1.0 stops; roles exclude both ways (1.0 `claim` -> `held` with that owner; 0.5 `claim` -> `conflict`). Precondition asserted: the 0.5 page holds the shared lock name in the lock table. `pnpm exec playwright test --config conformance/playwright.config.ts` -> `63 passed` |
+| 2a. "Each reads the other's role owner as owned" | NARROWED | measured on all three engines: the 0.5 side is excluded but cannot name a 1.0 owner (`conflict`, `owner: null`, `views.has` false), because 0.5 builds owners from its own broadcasts and 1.0 sends none. 0.5.x is not patched (fixed choice), so this is a G22 limit in the contract and the guide, and the test asserts the measured reading |
+| 3. Docs | PASS | root `README.md` is the 1.0 entry (contract v2, floor, coordination domain, fencing rule, recipes, migration; 0.5 demos labelled 0.5.0); `docs/CONTRACT-v2.md` states the floor (Chrome/Edge 98, Firefox 96, Safari 15.4), the coordination domain and the fencing rule (G12); `docs/recipes/` holds the three recipes; `docs/BEHAVIOR.md` is marked 0.5.x and says 0.5.x has no automated freeze proof (`grep -n "automated freeze proof" docs/BEHAVIOR.md` -> line 66, "Version 0.5.x has no automated freeze proof.") |
+| 4. Lane 5 release checklist | OWNER ACTION | Owner actions 5 |
+| 5. Publish and deprecate 0.5.x | OWNER ACTION | Owner actions 8; this run does not publish |
+
 ## Owner actions
 
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
