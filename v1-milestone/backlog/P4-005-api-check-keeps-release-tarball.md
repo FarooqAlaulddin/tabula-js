@@ -2,7 +2,7 @@
 id: P4-005
 title: Stop api:check from deleting the prepared release tarball
 phase: 4
-status: todo
+status: done
 depends_on: [P4-001, P3-001]
 owner: agent
 scope: api snapshot packs to its own temporary path
@@ -26,12 +26,23 @@ the working rule today is to run `api:check` before `release:prepare`.
 
 ## Acceptance criteria
 
-- [ ] `release:prepare`, then `api:check`, then `release:verify` passes, and the artifact's sha256 is unchanged.
-- [ ] The snapshot script writes and removes only paths under its own temporary directory and the baseline folder.
+- [x] `release:prepare`, then `api:check`, then `release:verify` passes, and the artifact's sha256 is unchanged.
+- [x] The snapshot script writes and removes only paths under its own temporary directory and the baseline folder.
 
 ## Files
 
 `scripts/snapshot-api-baseline.mjs`, `research/redesign-2026-12/STATUS.md`.
 
 ## Outcome
+
+- The snapshot packs into its own `tabula-api-baseline-*` temporary folder and removes
+  only that folder; it no longer touches `release-artifacts/`.
+- `verify-package.mjs` takes its output-path rule from `validatePackageOutput` in
+  `scripts/package-policy.mjs`: the release folder, or a direct child of the OS temp
+  folder named `tabula-api-baseline-*`. Unit tests cover both accepted folders and seven
+  refused paths (outside both, nested, wrong extension, `..` escape).
+- Evidence (2026-12-07): `node scripts/release.mjs prepare --tag next` exit 0, sha256
+  `2b7ef4e6...f6c85`; then `pnpm api:check` exit 0; then
+  `node scripts/release.mjs verify --tag next` -> `verified thinkly-tabula-js-0.7.0.tgz
+  (2b7ef4e6...f6c85)`. No `tabula-api-baseline-*` folder is left in the temp folder.
 

@@ -215,14 +215,14 @@ P4-003 -> P5-001 -> P5-002 -> P6-001 -> P6-002 -> P7-001
 | P3-004 | Add frozen-version and mixed-protocol compatibility fixtures | agent | done |
 | P3-001 | Prove the provenance-backed release workflow | agent | done |
 | P4-001 | Complete the feature matrix and freeze the API candidate | agent | done |
-| P4-004 | Make api:check fail when baseline declaration files are untracked | agent | todo |
-| P4-005 | Stop api:check from deleting the prepared release tarball | agent | todo |
+| P4-004 | Make api:check fail when baseline declaration files are untracked | agent | done |
+| P4-005 | Stop api:check from deleting the prepared release tarball | agent | done |
 | P4-002 | Publish 0.2.0 alpha and technical preview | human | done |
 | P4-003 | Publish the feature-complete 0.3.0 API candidate | human | done |
 | P5-001 | Dogfood all public capabilities in real applications | human | done |
 | P5-002 | Stabilize through evidence-resetting 0.x releases | human | done |
 | P5-003 | Close the burn-in evidence gate | human | dropped |
 | P5-004 | Feedback from a Plone/Volto application evaluated for adoption | agent | done |
-| P6-001 | Build and verify the 0.7.0 release-readiness candidate | agent | blocked |
-| P6-002 | Approve the 0.8.0 milestone gate | human | blocked |
-| P7-001 | Publish 0.8.0 and close the v1 feature milestone | human | blocked |
+| P6-001 | Build and verify the 0.7.0 release-readiness candidate | agent | dropped |
+| P6-002 | Approve the 0.8.0 milestone gate | human | dropped |
+| P7-001 | Publish 0.8.0 and close the v1 feature milestone | human | dropped |

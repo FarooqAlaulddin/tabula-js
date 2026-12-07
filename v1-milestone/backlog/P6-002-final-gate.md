@@ -2,7 +2,7 @@
 id: P6-002
 title: Approve the 0.8.0 milestone gate
 phase: 6
-status: blocked
+status: dropped
 depends_on: [P6-001]
 owner: human
 scope: criterion-by-criterion release approval
@@ -54,6 +54,11 @@ This Outcome and final release-note approval.
 
 ## Outcome
 
-Blocked: superseded by the 2026-12 redesign; see [docs/REVIEW-2026-12.md](../../docs/REVIEW-2026-12.md).
+Dropped (2026-12-07, owner decision): superseded by the 2026-12 redesign
+([research/redesign-2026-12/MASTERPLAN.md](../../research/redesign-2026-12/MASTERPLAN.md)), which
+replaced this release train. The new core ships as 0.7.0 under `next`, packed and verified
+but not published; its record is
+[research/redesign-2026-12/STATUS.md](../../research/redesign-2026-12/STATUS.md). The file is
+kept so the reason survives.
 
 (pending)
