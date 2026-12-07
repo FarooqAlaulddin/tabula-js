@@ -154,6 +154,8 @@ P0-004 -> P3-002 -> P3-003
 P1-005 + P3-003 -> P3-004 -> P3-001
 P1-003 + P3-001 -> P4-002
 P4-002 + P2-004 -> P4-001 -> P4-003
+P4-001 -> P4-004
+P4-001 + P3-001 -> P4-005
 P4-003 -> P5-001 -> P5-002 -> P6-001 -> P6-002 -> P7-001
 ```
 
@@ -213,6 +215,8 @@ P4-003 -> P5-001 -> P5-002 -> P6-001 -> P6-002 -> P7-001
 | P3-004 | Add frozen-version and mixed-protocol compatibility fixtures | agent | done |
 | P3-001 | Prove the provenance-backed release workflow | agent | done |
 | P4-001 | Complete the feature matrix and freeze the API candidate | agent | done |
+| P4-004 | Make api:check fail when baseline declaration files are untracked | agent | todo |
+| P4-005 | Stop api:check from deleting the prepared release tarball | agent | todo |
 | P4-002 | Publish 0.2.0 alpha and technical preview | human | done |
 | P4-003 | Publish the feature-complete 0.3.0 API candidate | human | done |
 | P5-001 | Dogfood all public capabilities in real applications | human | done |
