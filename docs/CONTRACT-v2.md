@@ -1,6 +1,6 @@
-# Tabula 1.0 contract (v2)
+# Tabula 0.7 contract (v2)
 
-Status: DRAFT for API freeze. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 1.0.
+Status: DRAFT for API freeze. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 0.7.
 Design and evidence: [MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
 [ASSUMPTIONS.md](../research/redesign-2026-12/ASSUMPTIONS.md).
 
@@ -186,8 +186,8 @@ Calls and their failure modes:
   harmless. Tabula does not strip the parameter from the URL (that is the router's
   business); a reload reuses a token whose open has already settled, which the opener
   ignores.
-- Running 0.5 and 1.0 in the same document is not supported: both use the document's
-  `clientId`, so 1.0 would read a 0.5 owner in its own document as itself.
+- Running 0.5 and 0.7 in the same document is not supported: both use the document's
+  `clientId`, so 0.7 would read a 0.5 owner in its own document as itself.
 
 `@thinkly/tabula-js/testing` exports the same core running on an in-memory runtime
 (simulated documents, lock table, channel, clock and lifecycle), so app tests exercise
@@ -205,12 +205,12 @@ the real protocol.
 | `globalThis[Symbol.for('tabula-js:v2:registry')]` | | live instances per namespace in this realm |
 
 `<ns>`, `<role>` and `<epochId>` are `encodeURIComponent` encoded. The leader and role
-names are exactly the 0.5 names, so 0.5 and 1.0 tabs exclude each other. The window
+names are exactly the 0.5 names, so 0.5 and 0.7 tabs exclude each other. The window
 name used by `open` is derived from the namespace and role and is not configurable.
 
 Wire compatibility: channel messages carry no version field. A receiver ignores a message
 kind it does not know and any extra keys on a kind it knows, so a later 1.x may add kinds
-and keys and still share the channel with 1.0 tabs. A change that 1.0 would misread
+and keys and still share the channel with 0.7 tabs. A change that 0.7 would misread
 moves to a new channel name (`tabula-js:v3:<ns>`), and a change to the meaning of a lock
 name moves to a new lock name.
 
@@ -220,9 +220,9 @@ name moves to a new lock name.
 
 - **G1. One leader, one owner per role.** Within one coordination domain and one
   namespace, at most one document holds the leader lock, and at most one holds each
-  role lock, at any time, including mixed 0.5.x and 1.0 deployments. This is the
+  role lock, at any time, including mixed 0.5.x and 0.7 deployments. This is the
   browser's Web Locks guarantee; Tabula adds no second path to authority.
-  - Lane: L1 (seeded schedules), L2 (three engines; mixed 0.5.0 and 1.0).
+  - Lane: L1 (seeded schedules), L2 (three engines; mixed 0.5.0 and 0.7).
   - Limits: the lock is exclusive; the work it guards is not. Loss is reported
     asynchronously (G12), so an old task or role owner can overlap its successor
     after `destroy()`, `pagehide`, a steal by another tab, or a `release-leader`
@@ -358,11 +358,11 @@ name moves to a new lock name.
   - Limits: no browser lane can prove server fencing; S4 A21 showed local fencing
     cannot stop an effect already under way. The rule is stated for apps in
     [MIGRATION.md](./MIGRATION.md) and the root README; no guarded-edit recipe ships
-    with 1.0.
+    with 0.7.
 - **G13. Teardown leaves no lock.** `destroy()` and `pagehide` resolve every held
   lock's callback synchronously and abort every pending request before any step that
   can throw; role and leader locks are released before the membership lock, so a
-  peer does not see a departing 1.0 owner as a 0.5 owner (`epochId: null`).
+  peer does not see a departing 0.7 owner as a 0.5 owner (`epochId: null`).
   `destroy()` settles only when every lock this instance requested is released or
   withdrawn, including those of an epoch that `pagehide` already ended; a restore
   or a following instance requests nothing before that. Teardown state is set
@@ -434,7 +434,7 @@ name moves to a new lock name.
     `already-open`; a stale `vacant` opens one extra window whose claim returns
     `held`. A `WindowProxy` whose owner changed, or that a cross-origin-opener policy
     severed (S5 A22), is dropped instead of focused. `focus-request` reaches the
-    owner only if it runs 1.0 with a channel and is live and not frozen; a 0.5 owner
+    owner only if it runs 0.7 with a channel and is live and not frozen; a 0.5 owner
     never gets it. Exclusion is never at risk.
 - **G18. Focus.** `focused` is reported only when `focus()` was called on this
   epoch's own `WindowProxy` for that window. Tabula does not promise that the
@@ -471,18 +471,18 @@ name moves to a new lock name.
   through its plain objects and arrays; the contents of a `Map`, `Set`, `Date` or typed
   array inside it are copies but cannot be frozen.
   - Lane: L1.
-- **G22. Mixed deployment.** A 0.5.x tab and a 1.0 tab of one namespace exclude each
-  other on the leader and on every role. The 1.0 tab reads a 0.5 owner as
+- **G22. Mixed deployment.** A 0.5.x tab and a 0.7 tab of one namespace exclude each
+  other on the leader and on every role. The 0.7 tab reads a 0.5 owner as
   `{ kind: 'owned', epochId: null, self: false }`; 0.5.x is not changed. Nothing
   else bridges: 0.5 tabs are not members, and channel messages and `focus-request`
-  do not cross between 0.5 and 1.0.
-  - Lane: L2 (a published 0.5.0 page next to a 1.0 page).
-  - Limits: a 0.5 tab sends 1.0 no nudge and holds no membership lock, so a 1.0 tab
+  do not cross between 0.5 and 0.7.
+  - Lane: L2 (a published 0.5.0 page next to a 0.7 page).
+  - Limits: a 0.5 tab sends 0.7 no nudge and holds no membership lock, so a 0.7 tab
     reads a 0.5 release at its next refresh (G5): a lifecycle event or the backstop,
     15 s while visible. `claim` asks the lock table and is never stale. Exclusion is
     never at risk.
-  - Limits: the 0.5 side cannot name a 1.0 owner. 0.5 builds its owner view from its
-    own broadcasts, which 1.0 does not send, so a 0.5 `claim` of a role a 1.0 tab
+  - Limits: the 0.5 side cannot name a 0.7 owner. 0.5 builds its owner view from its
+    own broadcasts, which 0.7 does not send, so a 0.5 `claim` of a role a 0.7 tab
     holds returns `conflict` with `owner: null`, and `views.has(role)` is false.
     Measured on all three engines; 0.5.x is not patched, so this stays.
 
@@ -495,7 +495,7 @@ name moves to a new lock name.
 - Focus of a window other than through the opener's `WindowProxy` in a gesture.
 - Coordination across profiles, private windows, origins or partitioned iframes.
 - Persistence: nothing is stored; a reload is a new document and a new epoch.
-- Shared state: not in 1.0 (no consumer asked for it).
+- Shared state: not in 0.7 (no consumer asked for it).
 
 ## 5. Evidence by lane
 

@@ -1,7 +1,7 @@
 # Browser behavior and support
 
 > **This guide describes Tabula 0.5.x**, which is superseded and not patched. For
-> 1.0, every guarantee, its limits and the lane that tests it are in
+> 0.7, every guarantee, its limits and the lane that tests it are in
 > [CONTRACT-v2.md](./CONTRACT-v2.md); see also [MIGRATION.md](./MIGRATION.md).
 
 This document translates the normative [v1 behavioral contract](./CONTRACT.md) into

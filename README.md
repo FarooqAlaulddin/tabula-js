@@ -17,7 +17,7 @@ Supported browsers: Chrome and Edge 98, Firefox 96, Safari 15.4 and later.
 ## Install
 
 ```bash
-npm install @thinkly/tabula-js@1
+npm install @thinkly/tabula-js@next
 ```
 
 The quick start, the API reference and the testing entry are in the
@@ -45,7 +45,7 @@ the page must be fenced by the server, using the claim id Tabula provides.
 ## Documentation
 
 - [Package README: quick start, API, testing](./packages/tabula/README.md)
-- [Behaviour contract for 1.0](./docs/CONTRACT-v2.md): every guarantee, its limits,
+- [Behaviour contract for 0.7](./docs/CONTRACT-v2.md): every guarantee, its limits,
   and the test lane that proves it
 - [Migrating from 0.5](./docs/MIGRATION.md)
 - [Recipes](./docs/recipes/README.md): one shared server connection, version skew,
@@ -58,7 +58,7 @@ the page must be fenced by the server, using the claim id Tabula provides.
 0.5.x is superseded and is not patched. Its documentation and known issues are in
 the [0.5 README](./packages/tabula-legacy/README.md). Its operational guide is
 [BEHAVIOR.md](./docs/BEHAVIOR.md) and its contract is [CONTRACT.md](./docs/CONTRACT.md).
-A 0.5 tab and a 1.0 tab of one namespace exclude each other on the leader and on
+A 0.5 tab and a 0.7 tab of one namespace exclude each other on the leader and on
 roles. Nothing else crosses between versions. The [live demo](https://farooqalaulddin.github.io/tabula-js/)
 and the [Excalidraw example](https://farooqalaulddin.github.io/tabula-js/excalidraw/)
 run 0.5.0.

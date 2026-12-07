@@ -2,7 +2,7 @@
 
 **Coordinate the tabs and windows of one web app.**
 
-`@thinkly/tabula-js` 1.0 lets the same-origin tabs of an app see each other, elect
+`@thinkly/tabula-js` 0.7 lets the same-origin tabs of an app see each other, elect
 one leader for background work, hold exclusive named roles, open or focus the window
 that owns a role, and send typed messages to each other. It has zero runtime
 dependencies.
@@ -11,7 +11,7 @@ Authority comes from the browser's Web Locks lock table, not from heartbeats or
 storage: a tab that holds a lock owns it, and a closed or crashed tab's locks are
 released by the browser. Messages are hints that make other tabs look again.
 
-> **Version 1.0.0.** The behaviour is specified in
+> **Version 0.7.0.** The behaviour is specified in
 > [docs/CONTRACT-v2.md](../../docs/CONTRACT-v2.md): every guarantee, its limits, and
 > the test lane that proves it. The 0.5 documentation is in
 > [packages/tabula-legacy/README.md](../tabula-legacy/README.md).
