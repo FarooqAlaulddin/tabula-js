@@ -1,35 +1,35 @@
-# Migrating from 0.5 to 1.0
+# Migrating from 0.5 to 0.7
 
-Tabula 1.0 is a new API on a new core. It keeps what 0.5 got right: the leader and
+Tabula 0.7 is a new API on a new core. It keeps what 0.5 got right: the leader and
 the named-view locks, which keep their exact 0.5 names. It removes what could not be
 made correct: heartbeats, storage leases, the localStorage registry and shared state.
-The behaviour of 1.0 is specified, guarantee by guarantee, in
+The behaviour of 0.7 is specified, guarantee by guarantee, in
 [CONTRACT-v2.md](./CONTRACT-v2.md). This guide maps the 0.5 API onto it.
 
 ## Before you start
 
 - **Browser floor.** Chrome and Edge 98, Firefox 96, Safari 15.4. Below it, or where
-  a capability is missing, 1.0 reports `unsupported` instead of throwing.
+  a capability is missing, 0.7 reports `unsupported` instead of throwing.
   `createTabula` never throws for a missing capability. 0.5 threw `CapabilityError`.
 - **Mixed deployment works for exclusion only.** During a rollout, a 0.5 tab and a
-  1.0 tab of the same namespace exclude each other on the leader and on every role,
-  because the lock names are the same (G22). A 1.0 tab reads a 0.5 owner as
+  0.7 tab of the same namespace exclude each other on the leader and on every role,
+  because the lock names are the same (G22). A 0.7 tab reads a 0.5 owner as
   `{ kind: 'owned', epochId: null, self: false }`. A 0.5 tab gets `conflict` for a
-  role a 1.0 tab holds, but cannot name the owner: `owner` is `null` and
+  role a 0.7 tab holds, but cannot name the owner: `owner` is `null` and
   `views.has(role)` is false. Nothing else crosses between
   versions: no state, no presence, no channel messages, no focus requests. A 0.5 tab
-  sends 1.0 no hint when it releases a lock, so a 1.0 tab reads that release at its
+  sends 0.7 no hint when it releases a lock, so a 0.7 tab reads that release at its
   next refresh. Refreshes come from lifecycle events or the backstop, which runs
-  every 15 s while the tab is visible. A 1.0 `claim()` is never stale: it asks the
+  every 15 s while the tab is visible. A 0.7 `claim()` is never stale: it asks the
   browser's lock table directly.
-- **One version per document.** Do not load 0.5 and 1.0 in the same page. Both use
-  the document's lock `clientId`, so 1.0 would read the 0.5 owner as itself.
+- **One version per document.** Do not load 0.5 and 0.7 in the same page. Both use
+  the document's lock `clientId`, so 0.7 would read the 0.5 owner as itself.
 - **0.5.x is not patched.** Its known issues are listed in the
   [0.5 README](../packages/tabula-legacy/README.md#known-issues-in-05x).
 
 ## API map
 
-| 0.5 | 1.0 |
+| 0.5 | 0.7 |
 |---|---|
 | `createWorkspace(namespace, options)` | `createTabula({ namespace, freeze, openParam })` |
 | `workspace.ready` | `tabs.ready`: resolves with the capabilities when the instance is active |
@@ -56,7 +56,7 @@ The behaviour of 1.0 is specified, guarantee by guarantee, in
 ## Leader work
 
 In 0.5, `onLeader(setup)` ran `setup` while this tab held the leader lock and called
-its cleanup on transfer. In 1.0 the task receives an `AbortSignal` and must stop when
+its cleanup on transfer. In 0.7 the task receives an `AbortSignal` and must stop when
 it aborts. The registration keeps competing for leadership until `stop()` is called.
 
 ```text
@@ -99,7 +99,7 @@ idempotent, because the frozen task can overlap its successor after resume (G11)
 
 ## Named views become roles
 
-The lock behind a role is the 0.5 view lock. A 1.0 tab may own several roles, so
+The lock behind a role is the 0.5 view lock. A 0.7 tab may own several roles, so
 `ViewAlreadyClaimedError` is gone.
 
 ```text
@@ -128,7 +128,7 @@ if (result.status === 'claimed') {
 ```
 
 There is no steal. A role ends with `released`, `lost`, `suspended` or `destroyed`.
-In 1.0 a reload is a new document: it does not reclaim the role its previous load
+In 0.7 a reload is a new document: it does not reclaim the role its previous load
 held.
 
 ## Opening and focusing a role's window
@@ -156,7 +156,7 @@ claim to the opener's call.
 ## Presence
 
 0.5 inferred presence from heartbeats and storage leases. A throttled tab could be
-pruned (M1). In 1.0 a member is a document that holds its membership lock, so a
+pruned (M1). In 0.7 a member is a document that holds its membership lock, so a
 hidden or frozen tab stays a member until it is closed, discarded or crashes.
 `members.list()` returns `null` while the instance cannot know, for example before
 its first snapshot or while frozen. Treat `null` as unknown, never as empty.
@@ -178,7 +178,7 @@ tabs.members.on('change', (members) => {
 
 ## Shared state
 
-1.0 has no shared state. Keep the truth on the server, and use the channel to tell
+0.7 has no shared state. Keep the truth on the server, and use the channel to tell
 other tabs to look again. The [recipes](./recipes/README.md) show the common cases:
 
 - one server connection shared by every tab;

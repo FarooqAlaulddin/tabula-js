@@ -28,7 +28,7 @@ try {
 			throw new Error(`TABULA_PACKAGE_TARBALL must identify an existing .tgz: ${tarball}`)
 		}
 	} else {
-		// Pinned to the published 0.5.0 artifact: packages/tabula is now 1.0.
+		// Pinned to the published 0.5.0 artifact: packages/tabula is now 0.7.
 		tarball = path.join(root, 'compat/fixtures/0.5.0/package.tgz')
 	}
 

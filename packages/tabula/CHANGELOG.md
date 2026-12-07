@@ -1,13 +1,13 @@
 # @thinkly/tabula-js
 
-## 1.0.0
+## 0.7.0
 
-### Major Changes
+### Minor Changes
 
-- Tabula 1.0: a new API on a new core, with Web Locks as the only authority. Leader and
-  roles keep the 0.5 lock names, so a 0.5 tab and a 1.0 tab exclude each other during a
+- Tabula 0.7: a new API on a new core, with Web Locks as the only authority. Leader and
+  roles keep the 0.5 lock names, so a 0.5 tab and a 0.7 tab exclude each other during a
   rollout. Every guarantee, its limits and the lane that tests it are in
-  `docs/CONTRACT-v2.md`; `docs/MIGRATION.md` maps the 0.5 API onto 1.0. Supported floor:
+  `docs/CONTRACT-v2.md`; `docs/MIGRATION.md` maps the 0.5 API onto 0.7. Supported floor:
   Chrome and Edge 98, Firefox 96, Safari 15.4. `createTabula` never throws for a missing
   capability.
 

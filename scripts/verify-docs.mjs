@@ -20,8 +20,8 @@ const packageDir = path.join(root, 'packages/tabula')
 const packageName = '@thinkly/tabula-js'
 const tempRoot = await mkdtemp(path.join(tmpdir(), 'tabula-docs-gate-'))
 
-// Two documentation sets. The default checks the 1.0 package README against a freshly
-// packed 1.0 tarball. --legacy checks the 0.5 READMEs against the published 0.5.0
+// Two documentation sets. The default checks the 0.7 package README against a freshly
+// packed 0.7 tarball. --legacy checks the 0.5 READMEs against the published 0.5.0
 // artifact.
 const legacy = process.argv.includes('--legacy')
 const docSet = legacy
@@ -391,7 +391,7 @@ try {
 			contractTypes,
 			recipes,
 			documentedPackage: packageName,
-			docSet: legacy ? '0.5' : '1.0',
+			docSet: legacy ? '0.5' : '0.7',
 			markdownFiles: files.length,
 			relativeLinks: linkCount,
 			samples: result.sampleCount,

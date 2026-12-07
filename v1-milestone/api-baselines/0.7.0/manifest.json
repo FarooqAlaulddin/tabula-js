@@ -3,14 +3,14 @@
 	"createdBy": "scripts/snapshot-api-baseline.mjs",
 	"package": {
 		"name": "@thinkly/tabula-js",
-		"version": "1.0.0"
+		"version": "0.7.0"
 	},
 	"source": {
 		"repository": "https://github.com/FarooqAlaulddin/tabula-js",
-		"packageTree": "f06fe0f3ddd24bb2f292a139e8a3e1b899e56253"
+		"packageTree": "1062f24bf64d958354a32f5ef0f4148da608ba5f"
 	},
 	"artifact": {
-		"file": "thinkly-tabula-js-1.0.0.tgz",
+		"file": "thinkly-tabula-js-0.7.0.tgz",
 		"validatedBy": "scripts/verify-package.mjs"
 	},
 	"exports": {
