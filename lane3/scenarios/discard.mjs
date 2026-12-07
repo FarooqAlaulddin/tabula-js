@@ -76,8 +76,7 @@ export async function run(ctx) {
 	}
 	ctx.pages.push(D)
 	await sleep(2500)
-	await chrome.activate(D)
-	await sleep(300)
+	await chrome.activate(D, [A])
 	const hiddenA = await chrome.ev(A, 'document.visibilityState')
 	assert(hiddenA === 'hidden', `precondition: victim not hidden (${hiddenA})`)
 	// DevTools sessions block discard: the victim must have none when the button is pressed.

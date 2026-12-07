@@ -34,7 +34,7 @@ export async function run(ctx) {
 	await l3(chrome, B, 'runLeader()')
 	const C = await tabulaPage(ctx, ns)
 	const O = await observerPage(ctx)
-	await chrome.activate(O)
+	await chrome.activate(O, [A, B, C])
 	const epochA = (await l3(chrome, A, 'state()')).epochId
 	const epochB = (await l3(chrome, B, 'state()')).epochId
 	const before = truthOf(await lockTable(chrome, O, ns), ns, ROLE)

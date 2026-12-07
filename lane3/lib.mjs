@@ -147,8 +147,25 @@ export class Chrome {
 		throw new Error(`page did not load: ${url}`)
 	}
 
-	activate(page) {
-		return this.send('Target.activateTarget', { targetId: page.targetId })
+	/**
+	 * Brings page to the front and waits until it reads visible and every page in `hidden`
+	 * reads hidden: a tab switch reaches each renderer asynchronously, so no fixed sleep is
+	 * long enough. Throws if the visibility is not reached within `ms`.
+	 */
+	async activate(page, hidden = [], ms = 5000) {
+		await this.send('Target.activateTarget', { targetId: page.targetId })
+		// a page that is loading (a discarded tab coming back) cannot answer yet: read again
+		const state = (p) =>
+			this.ev(p, 'document.visibilityState').catch((e) => `unreadable (${e.message})`)
+		const t0 = Date.now()
+		for (;;) {
+			const front = await state(page)
+			const back = await Promise.all(hidden.map(state))
+			if (front === 'visible' && back.every((v) => v === 'hidden')) return
+			if (Date.now() - t0 > ms)
+				throw new Error(`activate: front ${front}, back [${back.join(', ')}] after ${ms} ms`)
+			await sleep(50)
+		}
 	}
 
 	async targets() {

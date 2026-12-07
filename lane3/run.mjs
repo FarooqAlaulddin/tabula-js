@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs'
 // usage: node lane3/run.mjs barrier | suite [id-filter...] | all
 // Starts a static server (127.0.0.1, free port in 54200-54299) and a headless Chrome,
 // runs the lane 3 matrix, and always cleans up what it started.
+import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -63,10 +64,18 @@ async function startServer() {
 
 let server = null
 let chrome = null
+// macOS: once the display turns off, a running headless Chrome reports every tab as visible
+// until it turns on again, so background tabs cannot be made hidden. The run keeps the display
+// on: -u turns it on if it is off, -d holds off display sleep, -w ends with this process.
+const awake =
+	process.platform === 'darwin'
+		? spawn('caffeinate', ['-d', '-u', '-w', String(process.pid)], { stdio: 'ignore' })
+		: null
 let cleaning = false
 async function cleanup() {
 	if (cleaning) return
 	cleaning = true
+	awake?.kill()
 	try {
 		await chrome?.close()
 	} catch (error) {

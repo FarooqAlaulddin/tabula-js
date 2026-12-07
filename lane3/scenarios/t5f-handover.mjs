@@ -30,8 +30,7 @@ async function runWith(ctx, consumer) {
 	const C = await tabulaPage(ctx, ns, opts)
 	await l3(chrome, C, start)
 	const O = await observerPage(ctx)
-	await chrome.activate(O)
-	await sleep(300)
+	await chrome.activate(O, [A, B, C])
 	const epochA = (await l3(chrome, A, 'state()')).epochId
 	assert(
 		(await chrome.ev(A, 'document.visibilityState')) === 'hidden',

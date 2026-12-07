@@ -30,7 +30,6 @@ export async function run(ctx) {
 	const C = await tabulaPage(ctx, ns)
 	await l3(chrome, C, `configureOpen(${q(ROLE)}, ${q(target)}, 4000)`)
 	await chrome.activate(C)
-	await sleep(500)
 	await chrome.click(C, 100, 50)
 	const s1 = await settled(chrome, C, 'first open')
 	assert(s1.open.status === 'opened', `first open: ${JSON.stringify(s1.open)}`)
@@ -44,8 +43,7 @@ export async function run(ctx) {
 	)
 
 	// 'focused': C holds the live WindowProxy. Put C in front so the popup is not.
-	await chrome.activate(C)
-	await sleep(600)
+	await chrome.activate(C, [P])
 	const pBefore = await view(chrome, P)
 	const cBefore = await view(chrome, C)
 	assert(
@@ -84,8 +82,7 @@ export async function run(ctx) {
 	// already-open plus focus-request: a tab without the WindowProxy.
 	const D = await tabulaPage(ctx, ns)
 	await l3(chrome, D, `configureOpen(${q(ROLE)}, ${q(target)}, 4000)`)
-	await chrome.activate(D)
-	await sleep(500)
+	await chrome.activate(D, [C])
 	const nReq0 = pLog.log.filter((e) => e.k === 'focus-request').length
 	await chrome.click(D, 100, 50)
 	const s3 = await settled(chrome, D, 'third open')
