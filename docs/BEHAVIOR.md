@@ -60,7 +60,7 @@ new tab identity. See [portable adversity tests](../e2e/tests/adversarial.spec.t
 **Not evidence:** earlier versions of this guide claimed that Chromium CDP freeze controls
 proved freeze behavior. They did not. Playwright keeps every page visible through focus
 emulation, so CDP `Page.setWebLifecycleState` freeze is a no-op there and the
-[Chromium lifecycle tests](../e2e/tests/chromium-lifecycle.spec.ts) froze nothing
+Chromium lifecycle tests (removed in the 0.7 port) froze nothing
 (MASTERPLAN section 1, finding 10; spikes S4 and S5). Real freeze was observed only on a
 hidden page in real Chrome headless over raw CDP (spike S7). Version 0.5.x has no
 automated freeze proof.

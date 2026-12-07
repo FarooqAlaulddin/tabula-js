@@ -18,14 +18,11 @@ export default defineConfig({
 		},
 		{
 			name: 'firefox',
-			// CDP lifecycle controls have no portable Playwright equivalent.
-			testIgnore: /chromium-lifecycle\.spec\.ts/,
 			use: { ...devices['Desktop Firefox'] },
 		},
 		{
 			name: 'webkit',
 			// Linux WebKit coverage is not represented as Safari evidence.
-			testIgnore: /chromium-lifecycle\.spec\.ts/,
 			use: { ...devices['Desktop Safari'] },
 		},
 	],
