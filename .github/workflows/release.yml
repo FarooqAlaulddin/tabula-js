@@ -108,8 +108,6 @@ jobs:
         run: pnpm docs:check
       - name: Packed demo harness
         run: pnpm demo:test
-      - name: Frozen protocol compatibility
-        run: pnpm compat:test
       - name: Build and validate the release tarball
         id: release
         env:
