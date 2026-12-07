@@ -144,10 +144,26 @@ links or API examples.
 | Lane 1 tests typechecked | PASS | `pnpm --filter @thinkly/tabula-js typecheck` runs `tsc --noEmit && tsc -p tsconfig.test.json`, both clean |
 | Exit: conformance passes on the memory runtime and three engines; the barrier test passes on the prototype | PASS | rows above |
 
-Release gates that still describe 0.5 and are red on this branch until Phase 8 regenerates them:
-`pnpm package:check` (`tarball contents differ; unexpected=[package/dist/core-<hash>.d.cts, package/dist/core-<hash>.d.ts]`,
-the file list is 0.5's), `pnpm api:check` (the baseline in `v1-milestone/api-baselines` is the 0.5 API) and
-`pnpm docs:check` (the package docs are 0.5's until Phase 8). The Phase 8 exit requires all three green on the 1.0 tarball.
+### Release gates
+
+The three release gates check the 1.0 package on this branch and are green; none is carried red into later phases.
+
+- `pnpm package:check` packs `packages/tabula` and checks the exact tarball file list (a stable `dist/core.js` shared ESM chunk; self-contained `index.d.ts` and `testing.d.ts`), runs a strict TypeScript consumer and Node ESM and CJS consumers of the tarball, a browser smoke test, and the 8,192 B gzip budget.
+- `pnpm docs:check` runs twice. The 1.0 run checks every Markdown link, the `packages/tabula/README.md` samples (compiled, and the browser sample executed headless) and its API tables against the packed exports, and compiles the API block of `docs/CONTRACT-v2.md` against the packed declarations: each of 16 named contract types, `createTabula` and the error code is mutually assignable with the packed type (negative control: adding `'evicted'` to the contract's `EndReason` fails it with TS2344 on `EndReason` and the four types that contain it). The `--legacy` run checks the 0.5 READMEs (`README.md`, `packages/tabula-legacy/README.md`) against the published 0.5.0 tarball.
+- `pnpm api:check` regenerates the baseline from the packed declarations and fails on any difference or on an untracked baseline directory. The 1.0 API is frozen as `v1-milestone/api-baselines/1.0.0-next.0`; the 0.5.0 baseline is kept. Rule: a commit that changes the public API updates the baseline in the same commit and adds a line under "API changes after the freeze" below, with the reason. Negative control: a commit that adds one export (`LockTable`) in a throwaway worktree fails `api:check` with exit 1 on the baseline diff.
+
+Output on commit 9e2c9f1 (2026-12-07):
+
+```
+$ pnpm package:check   -> exit 0
+{"package":"@thinkly/tabula-js@1.0.0-next.0","tarballFiles":18,"typescript":{"minimum":"5.7.2","latest":"7.0.2"},"bundle":{"gzipBytes":7052,"minifiedBytes":20862},"gzipBudgetBytes":8192}
+$ pnpm docs:check      -> exit 0
+{"browserSamples":1,"contractTypes":18,"documentedPackage":"@thinkly/tabula-js","docSet":"1.0","markdownFiles":66,"relativeLinks":257,"samples":2,"tarball":"thinkly-tabula-js-1.0.0-next.0.tgz"}
+{"browserSamples":3,"contractTypes":0,"documentedPackage":"@thinkly/tabula-js","docSet":"0.5","markdownFiles":66,"relativeLinks":257,"samples":7,"tarball":"package.tgz"}
+$ pnpm api:check       -> exit 0
+```
+
+API changes after the freeze: none.
 
 ### Budget
 
@@ -164,18 +180,79 @@ Measurement rules, fixed so the number cannot drift:
 | After H1-H16 (core + runtime only) | 1,349 + 117 = 1,466 | 6,871 B |
 | After the self-grant and frozen-read fixes, then removal of duplication and dead code (core + index + runtime) | 1,330 + 31 + 115 = 1,476 | 6,988 B |
 | After removing the unreachable `send` result and adding the wire-compatibility rule | 1,332 + 31 + 115 = 1,478 | 6,970 B |
+| After G21 meta copying and freezing (N1) and the `WindowLike` export | 1,346 + 32 + 115 = 1,493 | 7,038 B |
 
-The last step removed duplicated paths (four shared helpers replacing repeated try/catch, rebuild and freeze-and-resolve code), dead state (an unread registry version, a write-only hold state, a settled flag made redundant by promises settling once, and a flag that always equalled `frozen`) and pass-through wrappers, and shortened multi-line comments to one line each with their guarantee ids kept. The wire envelope's one-letter keys are a deliberate size choice and carry a legend in `core.ts`. Command output (2026-12-06):
+The third row's step removed duplicated paths (four shared helpers replacing repeated try/catch, rebuild and freeze-and-resolve code), dead state (an unread registry version, a write-only hold state, a settled flag made redundant by promises settling once, and a flag that always equalled `frozen`) and pass-through wrappers, and shortened multi-line comments to one line each with their guarantee ids kept. The wire envelope's one-letter keys are a deliberate size choice and carry a legend in `core.ts`. Command output (2026-12-07):
 
 ```
 $ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula/src/runtime.ts
-    1332 packages/tabula/src/core.ts
-      31 packages/tabula/src/index.ts
+    1346 packages/tabula/src/core.ts
+      32 packages/tabula/src/index.ts
      115 packages/tabula/src/runtime.ts
-    1478 total
+    1493 total
 $ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
-    6970
+    7038
 ```
+
+1,493 lines leaves 7 under the limit. A further fix that crosses it is recorded here as an owner decision with its size and cause; the code is not compressed to fit.
+## Phase 4: the core
+
+| Build step | State | Lane 1 proof (`packages/tabula/test`) |
+|---|---|---|
+| 1. Supervisor, epochs, held-lock deferreds and teardown | PASS | `lifecycle.test.ts` (G9 one lifetime per epoch, G13 teardown leaves no lock), `barrier.test.ts` (48 cells); invariants D2, N3 |
+| 2. Capability probe, `ready`, `status`, registry | PASS | `calls.test.ts` (ready, restore order, destroyed), `lifecycle.test.ts` (G14 one instance per namespace per realm); invariants M3, N4 |
+| 3. Name codec, including the 0.5 authority names | PASS | `contract.test.ts` (wire compatibility and names), `calls.test.ts` (name validation); lane 2 G21 names on three engines |
+| 4. Snapshot: refresh, coalescing, (epoch, sequence), nudges | PASS | `observation.test.ts` (G2-G8), `local-overlay.test.ts` |
+| 5. Members and shared watchers | PASS | `observation.test.ts` (G4 departure discovered, G5 eventual discovery); invariants M1, D3 |
+| 6. Leader registrations and the freeze policy | PASS | `leader.test.ts` (G12, G15), `lifecycle.test.ts` (G11 freeze), `frozen.test.ts`; invariant D8 |
+| 7. Roles and handles | PASS | `roles.test.ts` (G16), `g01-exclusion.test.ts` (G1, 60 seeded schedules); invariants D5, D6, D7, M4 |
+| 8. Open | PASS | `roles.test.ts` (G17 open decides synchronously), `calls.test.ts` (open token, open argument checks); invariant N7 |
+| 9. Channel, emitter, errors and frozen reads | PASS | `messaging.test.ts` (G19, G20, G21), `frozen.test.ts` (G11); invariants M2, M5, N1, N2, N5, N6 |
+
+### Defect invariants (MASTERPLAN section 12)
+
+`packages/tabula/invariants/` runs every property twice through one adapter interface: on the 1.0 core (memory runtime) the property must hold, and on 0.5.0 (`packages/tabula-legacy`, simulated locks, channel and storage) the test asserts that the property is violated and that the violation matches the defect. Each check asserts its own preconditions (for example, B is listed before it hides; the clock really moved; A is leader before it freezes) before it measures the property. All 22 ledger ids are covered.
+
+| ID | Property | 1.0 | Observed on 0.5.0 |
+|---|---|---|---|
+| M1 | a hidden tab that keeps its document is never dropped from the member list by peers | PASS | after 360 s hidden, A lists only itself, without B |
+| D3 | after a forward clock jump of 1 h, peers still list each other | PASS | A lists only itself; B lists both |
+| D1 | an invalid call made before ready does not drop the valid calls queued after it | PASS | peer received [k1] of [k1,k2]; the sender is unusable |
+| M6 | calls run in the order the app made them, also a call issued by a listener during the flush | PASS | peer received the updates in the order a,c,b |
+| D2 | destroy while a claim waits leaves no lock held, and a remount can claim | PASS | after destroy, `tabula-js:v1:app:view:editor` is still held; the remount's claim returns held |
+| N3 | destroy while the platform faults on the way out still releases every lock | PASS | after a faulting destroy, the view lock is still held |
+| M2 | a throwing app listener does not stop core handling | PASS | after throwing listeners the instance is unusable, not leader, and does not list B |
+| M3 | a second instance for one namespace in one document is refused, not silently merged | PASS | a second instance is created and shares the first one's id |
+| N4 | two namespaces in one document keep independent tab identities | PASS | namespaces `one` and `two` report the same id |
+| D4 | clearing localStorage does not change who owns the leader or a role | PASS | after the clear, peers see the new leader as null |
+| D5 | when two tabs open one role at once and it ends up claimed, neither reports a timeout | PASS | the role is owned, but one open reported a timeout |
+| D6 | a claim made while peers verify that a dead owner is gone succeeds | PASS | the claim returns `held` with owner null |
+| D7 | a namespace that is a prefix of another never sees, or damages, the other's roles | PASS | a later tab of `a:view` sees `editor` owned by null |
+| M4 | a freshly loaded document owns no role until its app claims one | PASS | the reloaded document owns `editor` without any claim() call |
+| M5 | no protocol-internal event reaches a public listener | PASS | public listeners were given `event:view:intent-claim` |
+| N1 | mutating a value returned by a read does not change what later reads return | PASS | a nested value read back as 99 after a caller mutated it |
+| N5 | mutating a member or owner object returned by a read does not change later reads | PASS | a later read returned `visible: false` and a forged id |
+| N2 | peers that receive the same app updates in different orders agree on the set of keys | PASS | each peer admitted 1,024 keys, and the two sets differ (k0 against k1024) |
+| N6 | a send after destroy is reported to the caller instead of being accepted silently | PASS | `Channel.send` after close returned a message id |
+| N7 | open decides synchronously: the window opens in the same call stack as open() | PASS | window.open was first called after 1 microtask |
+| D8 | a frozen leader under the release-leader policy lets another tab lead | PASS | 30 s after A froze, B is not leader |
+| D9 | the release dry-run step passes on an already-published version | PASS | `release.mjs` before 9443bc7 ran `npm publish --dry-run`, which npm refuses for the published 0.5.0 (reconstructed from that script's text, not re-run against the registry) |
+
+Defect found by the invariants and fixed at the root: N1 showed that a peer's announced `meta` was returned live, so a caller could change what later reads returned. G21 was narrowed first (announced meta, one's own and peers', is copied on entry and frozen through plain objects and arrays; Map, Set, Date and typed-array contents are copies but cannot be frozen), then the core copied and froze it. The N1 and N5 checks failed on 1.0 before the fix and pass after; `messaging.test.ts` "G21 announced meta" covers own and peer meta, a cycle, and a typed array.
+
+### Exit
+
+| Check | State | Command and result (2026-12-07) |
+|---|---|---|
+| Lane 1 | PASS | `pnpm exec vitest run packages/tabula/test` -> `Test Files 11 passed (11)`, `Tests 343 passed (343)` |
+| Defect invariants | PASS | `pnpm exec vitest run packages/tabula/invariants` -> `Test Files 5 passed (5)`, `Tests 46 passed (46)` |
+| Lane 2, memory runtime | PASS | `pnpm exec vitest run --config conformance/vitest.config.ts` -> `Tests 13 passed (13)` |
+| Lane 2, browsers | PASS | `pnpm exec playwright test --config conformance/playwright.config.ts` -> `39 passed` (Chromium, Firefox, WebKit; server 127.0.0.1:54137) |
+| Budgets | PASS | 1,493 lines (limit 1,500), 7,038 B gzipped (limit 8,192); see Budget |
+| Platform API lint | PASS | `pnpm lint:platform` -> `platform API lint: 5 files, no violations` |
+| Typecheck | PASS | `pnpm typecheck` exit 0 (package: `tsc --noEmit && tsc -p tsconfig.test.json`, covering src, test and invariants) |
+| Whole repository tests | PASS | `pnpm test` -> `Test Files 33 passed (33)`, `Tests 662 passed (662)` |
+| Release gates | PASS | see Release gates |
 
 ## Owner actions
 
