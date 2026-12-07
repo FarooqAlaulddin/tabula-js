@@ -36,16 +36,10 @@ export function validateManifest(manifest, expectedName) {
 
 export function validateTarEntries(entries, staticFiles) {
 	const normalized = [...new Set(entries.filter(Boolean).map((entry) => entry.replace(/\/$/, '')))]
-	const chunks = normalized.filter((entry) =>
-		/^package\/dist\/chunk-[A-Z0-9]+\.js(?:\.map)?$/.test(entry),
-	)
-	if (chunks.length !== 2 || !chunks.some((entry) => entry.endsWith('.js'))) {
-		throw new Error(`expected one shared JS chunk and map, received: ${chunks.join(', ')}`)
-	}
-	const expected = new Set([...staticFiles, ...chunks])
+	const expected = new Set(staticFiles)
 	const unexpected = normalized.filter((entry) => !expected.has(entry))
 	const missing = [...expected].filter((entry) => !normalized.includes(entry))
-	if (unexpected.length || missing.length || normalized.length !== expected.size) {
+	if (unexpected.length || missing.length) {
 		throw new Error(
 			`tarball contents differ; unexpected=[${unexpected.join(', ')}] missing=[${missing.join(', ')}]`,
 		)
@@ -58,7 +52,8 @@ export function validateExportFiles(packageRoot, exists) {
 }
 
 export function validateBundle(source) {
-	for (const testingMarker of ['createTestCluster', 'MockWorkspace', 'mock-tab-']) {
+	// Strings that exist only in the memory runtime (src/memory.ts).
+	for (const testingMarker of ['chrome-158', 'query blocked', 'https://app.test/']) {
 		if (source.includes(testingMarker)) {
 			throw new Error(`testing code leaked into the core consumer bundle: ${testingMarker}`)
 		}

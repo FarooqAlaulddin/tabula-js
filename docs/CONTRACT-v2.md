@@ -41,30 +41,30 @@ function createTabula<M extends object = Record<string, unknown>, P = unknown>(
 interface Tabula<M, P> {
   readonly ready: Promise<Capabilities>     // settles once, for the first epoch
   capabilities(): Capabilities | null       // null until probed
-  status(): 'initializing' | 'active' | 'suspended' | 'destroyed'
+  status(): Status
   epochId(): string | null
-  on(event: 'status', fn: (status) => void, options?: { signal?: AbortSignal }): () => void
-  on(event: 'restored', fn: () => void, options?: { signal?: AbortSignal }): () => void
+  on(event: 'status', fn: (status: Status) => void, options?: ListenOptions): () => void
+  on(event: 'restored', fn: () => void, options?: ListenOptions): () => void
   members: {
     list(): readonly Member<P>[] | null         // null: unknown
     announce(meta: P): void                     // structured-cloneable hint
-    on(event: 'change', fn: (members: readonly Member<P>[] | null) => void, options?): () => void
+    on(event: 'change', fn: (members: readonly Member<P>[] | null) => void, options?: ListenOptions): () => void
   }
   leader: {
     run(task: (signal: AbortSignal, lease: { claimId: string }) => unknown,
         options?: { signal?: AbortSignal }): LeaderRegistration
     owner(): Owner
-    on(event: 'change', fn: (owner: Owner) => void, options?): () => void
+    on(event: 'change', fn: (owner: Owner) => void, options?: ListenOptions): () => void
   }
   roles: {
     claim(role: string, options?: { signal?: AbortSignal }): Promise<ClaimResult>
     owner(role: string): Owner
     open(role: string, url: string | URL, options?: OpenOptions): Promise<OpenResult>
-    on(event: 'change', fn: (change: { role: string; owner: Owner }) => void, options?): () => void
+    on(event: 'change', fn: (change: { role: string; owner: Owner }) => void, options?: ListenOptions): () => void
   }
   channel: {
     send<K extends keyof M & string>(type: K, data: M[K]): 'sent' | 'unsupported' | 'suspended'
-    on<K extends keyof M & string>(type: K, fn: (data: M[K], meta: { from: string }) => void, options?): () => void
+    on<K extends keyof M & string>(type: K, fn: (data: M[K], meta: { from: string }) => void, options?: ListenOptions): () => void
     // meta.from: the sender's epochId
   }
   destroy(): Promise<void>
@@ -72,6 +72,8 @@ interface Tabula<M, P> {
 
 type Capabilities = { locks: Support; query: Support; channel: Support }
 type Support = 'supported' | 'unsupported'
+type Status = 'initializing' | 'active' | 'suspended' | 'destroyed'
+type ListenOptions = { signal?: AbortSignal }
 type Owner =
   | { kind: 'owned'; epochId: string | null; self: boolean }
   | { kind: 'vacant' }
@@ -89,7 +91,7 @@ interface RoleHandle {
   readonly signal: AbortSignal                // aborts once; reason is the EndReason
   readonly reason: EndReason | null
   release(): Promise<void>                    // settles when the lock is released
-  on(event: 'focus-request', fn: () => void, options?): () => void
+  on(event: 'focus-request', fn: () => void, options?: ListenOptions): () => void
 }
 type LeaderAbortReason = 'stopped' | 'lost' | 'frozen' | 'suspended' | 'destroyed'
 interface LeaderRegistration {
@@ -97,10 +99,11 @@ interface LeaderRegistration {
   readonly done: Promise<{ reason: 'stopped' | 'completed' | 'error' | 'destroyed' | 'unsupported'; error?: unknown }>
 }
 type OpenOptions = { features?: string; timeoutMs?: number; signal?: AbortSignal }
+interface WindowLike { readonly closed: boolean; focus(): void }  // the WindowProxy in a browser
 type OpenResult =
-  | { status: 'opened' | 'owned-unverified' | 'focused'; owner: Owner; window: WindowProxy }
+  | { status: 'opened' | 'owned-unverified' | 'focused'; owner: Owner; window: WindowLike }
   | { status: 'already-open'; owner: Owner }
-  | { status: 'timeout' | 'superseded' | 'aborted' | 'suspended' | 'destroyed'; window: WindowProxy | null }
+  | { status: 'timeout' | 'superseded' | 'aborted' | 'suspended' | 'destroyed'; window: WindowLike | null }
   | { status: 'blocked' | 'unsupported' | 'not-ready' }
 
 class TabulaError extends Error {
@@ -428,6 +431,9 @@ name moves to a new lock name.
     `console.error` where it is missing; the memory runtime collects them).
 - **G21. Errors and reads.** Every rejection or throw from Tabula is a `TabulaError`
   with a stable `code`. Arrays and objects returned by reads are frozen copies.
+  Announced `meta`, one's own and peers', is copied when it enters Tabula and frozen
+  through its plain objects and arrays; the contents of a `Map`, `Set`, `Date` or typed
+  array inside it are copies but cannot be frozen.
   - Lane: L1.
 - **G22. Mixed deployment.** A 0.5.x tab and a 1.0 tab of one namespace exclude each
   other on the leader and on every role. The 1.0 tab reads a 0.5 owner as

@@ -1,6 +1,6 @@
 {
 	"packageName": "@thinkly/tabula-js",
-	"gzipBudgetBytes": 16384,
+	"gzipBudgetBytes": 8192,
 	"typescript": {
 		"minimum": "5.7.2",
 		"latest": "7.0.2"
@@ -9,6 +9,8 @@
 		"package/CHANGELOG.md",
 		"package/LICENSE",
 		"package/README.md",
+		"package/dist/core.js",
+		"package/dist/core.js.map",
 		"package/dist/index.cjs",
 		"package/dist/index.cjs.map",
 		"package/dist/index.d.cts",

@@ -76,22 +76,28 @@ async function compileDeclarations(directory) {
 	await writeFile(
 		path.join(directory, 'index.ts'),
 		lines(
-			`import { createWorkspace, type Workspace } from '${policy.packageName}'`,
-			`import { createMockWorkspace, createTestCluster } from '${policy.packageName}/testing'`,
-			`interface State { theme: 'light' | 'dark' }`,
-			`const workspace: Workspace<State> = createWorkspace<State>('typed')`,
-			`workspace.state.set('theme', 'dark')`,
-			`createMockWorkspace<State>().state.set('theme', 'light')`,
-			`createTestCluster<State>('typed-cluster').createTab()`,
+			`import { createTabula, TabulaError, type ClaimResult, type SendResult, type Tabula } from '${policy.packageName}'`,
+			`import { World, createTabula as createMemoryTabula } from '${policy.packageName}/testing'`,
+			'interface Messages { ping: { n: number } }',
+			`const make = (): Tabula<Messages> => createTabula<Messages>({ namespace: 'typed' })`,
+			'void make',
+			'const world = new World()',
+			`const tab = createMemoryTabula<Messages>({ namespace: 'typed' }, world.document())`,
+			`const sent: SendResult = tab.channel.send('ping', { n: 1 })`,
+			'// @ts-expect-error the payload type is checked',
+			`tab.channel.send('ping', { n: 'one' })`,
+			`const claimed: Promise<ClaimResult> = tab.roles.claim('editor')`,
+			`const code: 'destroyed' | 'duplicate' | 'invalid-argument' = new TabulaError('destroyed', 'x').code`,
+			'void sent, claimed, code',
 		),
 	)
 	await writeFile(
 		path.join(directory, 'index.cts'),
 		lines(
-			`import { createWorkspace } from '${policy.packageName}'`,
-			`import { createMockWorkspace } from '${policy.packageName}/testing'`,
-			'void createWorkspace',
-			'void createMockWorkspace',
+			`import { createTabula } from '${policy.packageName}'`,
+			`import { World } from '${policy.packageName}/testing'`,
+			'void createTabula',
+			'void World',
 		),
 	)
 	await writeFile(
@@ -117,30 +123,46 @@ async function compileDeclarations(directory) {
 }
 
 async function executeNodeConsumers(directory) {
+	// The memory runtime runs the real core in Node: two documents, a claim, a peer's read.
+	const scenario = [
+		'const world = new World()',
+		"const a = createMemoryTabula({ namespace: 'n' }, world.document())",
+		"const b = createMemoryTabula({ namespace: 'n' }, world.document())",
+		'await world.settle()',
+		"assert.equal(a.status(), 'active')",
+		"const claim = a.roles.claim('editor')",
+		'await world.settle()',
+		"assert.equal((await claim).status, 'claimed')",
+		"assert.equal(b.roles.owner('editor').kind, 'owned')",
+		'const destroyed = a.destroy()',
+		'await world.settle()',
+		'await destroyed',
+		"assert.throws(() => a.channel.send('x', 1), (error) => error.code === 'destroyed')",
+	]
 	await writeFile(
 		path.join(directory, 'esm.mjs'),
 		lines(
 			`import { strict as assert } from 'node:assert'`,
-			`import { createWorkspace } from '${policy.packageName}'`,
-			`import { createMockWorkspace, createTestCluster } from '${policy.packageName}/testing'`,
-			"assert.equal(typeof createWorkspace, 'function')",
-			'const mock = createMockWorkspace()',
-			"mock.state.set('key', 1)",
-			"assert.equal(mock.state.get('key'), 1)",
-			"assert.equal(typeof createTestCluster('esm').createTab, 'function')",
+			`import { createTabula, TabulaError } from '${policy.packageName}'`,
+			`import { World, createTabula as createMemoryTabula, TabulaError as MemoryTabulaError } from '${policy.packageName}/testing'`,
+			"assert.equal(typeof createTabula, 'function')",
+			'assert.equal(TabulaError, MemoryTabulaError)',
+			...scenario,
 		),
 	)
 	await writeFile(
 		path.join(directory, 'cjs.cjs'),
 		lines(
 			`const assert = require('node:assert').strict`,
-			`const { createWorkspace } = require('${policy.packageName}')`,
-			`const { createMockWorkspace, createTestCluster } = require('${policy.packageName}/testing')`,
-			"assert.equal(typeof createWorkspace, 'function')",
-			'const mock = createMockWorkspace()',
-			"mock.state.set('key', 1)",
-			"assert.equal(mock.state.get('key'), 1)",
-			"assert.equal(typeof createTestCluster('cjs').createTab, 'function')",
+			`const { createTabula } = require('${policy.packageName}')`,
+			`const { World, createTabula: createMemoryTabula } = require('${policy.packageName}/testing')`,
+			"assert.equal(typeof createTabula, 'function')",
+			'void (async () => {',
+			...scenario,
+			'})().catch((error) => {',
+			'\tconsole.error(error)',
+			'\tprocess.exitCode = 1',
+			'})',
 		),
 	)
 	run('node', ['esm.mjs'], { capture: true, cwd: directory })
@@ -150,7 +172,7 @@ async function executeNodeConsumers(directory) {
 async function browserBundleSmoke(directory) {
 	const result = await build({
 		stdin: {
-			contents: `import { createWorkspace } from '${policy.packageName}'; globalThis.__packageSmoke = typeof createWorkspace === 'function'`,
+			contents: `import { createTabula } from '${policy.packageName}'; const t = createTabula({ namespace: 'smoke' }); const check = () => { if (t.status() === 'active' && t.capabilities()?.locks === 'supported') globalThis.__packageSmoke = true }; t.on('status', check); t.ready.then(check)`,
 			resolveDir: directory,
 			sourcefile: 'consumer.ts',
 		},

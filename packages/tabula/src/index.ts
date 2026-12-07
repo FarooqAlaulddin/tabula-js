@@ -21,6 +21,7 @@ export type {
 	Tabula,
 	TabulaOptions,
 } from './core'
+export type { WindowLike } from './runtime'
 export { TabulaError } from './core'
 
 /** Creates the Tabula instance for one namespace in this document (docs/CONTRACT-v2.md). */

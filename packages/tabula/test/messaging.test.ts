@@ -264,3 +264,45 @@ describe('G21 errors and reads', () => {
 		expect(Object.isFrozen(await run(w, () => b.t.roles.claim('r')))).toBe(true)
 	})
 })
+
+describe('G21 announced meta', () => {
+	it('own and peer meta are copies frozen through, so mutating a read changes nothing', async () => {
+		const w = newWorld()
+		const a = await mountActive(w)
+		const b = await mountActive(w)
+		const mine = { nested: { n: 1 }, list: [1] }
+		a.t.members.announce(mine)
+		mine.nested.n = 2
+		await w.settle()
+		const own = a.t.members.list()!.find((m) => m.self)!.meta as typeof mine
+		const seen = b.t.members.list()!.find((m) => m.epochId === a.t.epochId())!.meta as typeof mine
+		for (const meta of [own, seen]) {
+			expect(meta).toEqual({ nested: { n: 1 }, list: [1] })
+			expect(Object.isFrozen(meta.nested)).toBe(true)
+			expect(() => {
+				meta.nested.n = 99
+			}).toThrow()
+			expect(() => meta.list.push(2)).toThrow()
+		}
+		expect(own).not.toBe(mine)
+		expect(b.t.members.list()!.find((m) => m.epochId === a.t.epochId())!.meta).toEqual({
+			nested: { n: 1 },
+			list: [1],
+		})
+	})
+
+	it('a cycle and a typed array are accepted and copied', async () => {
+		const w = newWorld()
+		const a = await mountActive(w)
+		const b = await mountActive(w)
+		const cyclic: Record<string, unknown> = { bytes: new Uint8Array([1, 2]) }
+		cyclic.self = cyclic
+		a.t.members.announce(cyclic)
+		await w.settle()
+		const seen = b.t.members.list()!.find((m) => m.epochId === a.t.epochId())!.meta as any
+		expect(seen.self).toBe(seen)
+		expect(Object.isFrozen(seen)).toBe(true)
+		expect(Array.from(seen.bytes)).toEqual([1, 2])
+		expect(seen.bytes).not.toBe(cyclic.bytes)
+	})
+})

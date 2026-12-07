@@ -150,12 +150,26 @@ function checkName(kind: string, value: unknown): string {
 	return value
 }
 
-function cloneable(value: unknown): void {
+/** A structured clone, or invalid-argument if the value cannot be cloned. */
+function cloneable<T>(value: T): T {
 	try {
-		structuredClone(value)
+		return structuredClone(value)
 	} catch (error) {
 		throw fail('invalid-argument', 'data cannot be cloned', error)
 	}
+}
+
+/**
+ * Freezes plain objects and arrays all the way down, so reads cannot change state (G21).
+ * Frozen first, then walked, so a cycle stops at a frozen node. Typed arrays cannot be
+ * frozen and Map, Set and Date stay mutable inside; they are copies all the same.
+ */
+function deepFreeze<T>(value: T): T {
+	if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value
+	if (ArrayBuffer.isView(value)) return value
+	Object.freeze(value)
+	for (const key of Object.keys(value)) deepFreeze((value as Record<string, unknown>)[key])
+	return value
 }
 
 const resolved = <T extends object>(value: T) => Promise.resolve(Object.freeze(value))
@@ -851,7 +865,8 @@ class Engine {
 				return
 			case 'p': {
 				if (typeof message.e !== 'string' || message.e === epoch.id) return
-				epoch.presence.set(message.e, { visible: message.v === true, meta: message.m })
+				// The channel delivered a private clone; freezing it is enough (G21).
+				epoch.presence.set(message.e, { visible: message.v === true, meta: deepFreeze(message.m) })
 				if (!epoch.memberIds.has(message.e)) {
 					this.refresh()
 					return
@@ -923,8 +938,7 @@ class Engine {
 	announce(meta: unknown): void {
 		this.usable('announce')
 		if (meta === undefined) throw fail('invalid-argument', 'meta must not be undefined')
-		cloneable(meta)
-		this.meta = meta
+		this.meta = deepFreeze(cloneable(meta))
 		const epoch = this.known()
 		if (epoch && this.rebuild(epoch)) this.events.emit('members', epoch.members)
 		this.postPresence()

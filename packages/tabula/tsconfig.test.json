@@ -3,9 +3,10 @@
 	"compilerOptions": {
 		"rootDir": ".",
 		"noEmit": true,
-		"types": ["../../node_modules/vitest/globals", "../../node_modules/vite/client"],
+		"types": ["../../node_modules/vitest/globals", "../../node_modules/vite/client", "node"],
+		"paths": { "@tabula/*": ["src/*"], "@legacy/*": ["../tabula-legacy/src/*"] },
 		"declaration": false,
 		"declarationMap": false
 	},
-	"include": ["src", "test"]
+	"include": ["src", "test", "invariants"]
 }
