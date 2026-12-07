@@ -279,7 +279,7 @@ New defects found by Gemini round 1 (verified in code, 2026-12-06):
   - **CDP freeze is a no-op in headless Chromium.** Lead-verified with a separate
     script: ticks kept running during a "freeze" (20 ticks of 50 ms in 1 s) and
     no `freeze` or `resume` event fired.
-    - So S2's A7 verdict and the repo's `e2e/tests/chromium-lifecycle.spec.ts`
+    - So S2's A7 verdict and the repo's `e2e/tests/chromium-lifecycle.spec.ts` (removed 2026-12-07)
       (cited by `docs/BEHAVIOR.md` as automated freeze evidence) do not prove
       freezing. A real freeze is DEFERRED-HEADED.
     - S4 used `Debugger.pause` as a stand-in for a stalled page.
