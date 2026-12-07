@@ -64,6 +64,12 @@ or a stub that serves the same `/boot` and `api/feed/events` contract.
   open one, resuming from the last event id it relayed, and no event delivered after
   the handover is missed by any remaining tab. Also run with the successor being a
   tab that joined after the last event (it learns the cursor from a peer).
+- **T5f. Handover under real freeze (lane 3).** In real Chrome headless with
+  `release-leader`, freeze the tab that holds the stream over CDP (the test asserts
+  the page's `freeze` event fired), let another tab take the stream while events
+  keep arriving, then resume the frozen tab. Every tab's applied event ids are
+  strictly increasing and gap-free against the server's log: none applied twice, none
+  missed.
 - **T6. Logout everywhere.** Logging out in one tab makes every other live tab of
   the origin show the signed-out state; a tab restored from the bfcache afterwards
   shows it after its re-check.
@@ -89,6 +95,12 @@ or a stub that serves the same `/boot` and `api/feed/events` contract.
   with no answer it connects with the server's re-anchor path (the existing `gap`
   handling), never with `newest=0` silently. Scenario T5 runs with a tab that joined
   after the last event.
+- **Duplicates are dropped by event id.** Under `release-leader` a resumed old leader
+  and the new leader can both deliver frames for a moment, and the cursor catch-up can
+  repeat an event a follower already has. Every tab, the leader included, applies an
+  event only if its id is above the last id it applied, and ignores it otherwise. The
+  leader task closes its `EventSource` synchronously as the first statement of its
+  signal's `abort` handler, before anything else.
 - **Logout and skew reach live tabs only.** A tab in the bfcache or still
   initializing misses the broadcast. On `restored` and at boot, Thread re-checks the
   session and the schema against the server (it already does at boot). The logout

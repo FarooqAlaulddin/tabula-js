@@ -27,7 +27,8 @@ command that proves its exit check and the result observed when it was run.
 | Contract: every guarantee names its lane and limits | PASS | `docs/CONTRACT-v2.md` G1-G22, section 5 table |
 | agy review of the contract, every finding resolved | PASS | 18 findings below, 17 accepted, 1 partly accepted |
 | Codex review of the contract | BLOCKED | `codex exec` -> `ERROR: You've hit your usage limit ... try again at Dec 9th, 2026 11:59 PM.` Re-run the same prompt when the quota returns; see Owner actions |
-| API freeze | PENDING | waits on the Codex review |
+| Substitute second critic (agy, `gemini-4-hydrogen-xhigh`, a different model from the first agy run; no Claude models) | PASS | same prompt and files; 16 findings (H1-H16), output `reviews/hydrogen-contract.md`; resolutions below; contract changes landed first, then the core |
+| API freeze | PROVISIONAL | frozen on two critics; the Codex review re-runs when its quota returns (2026-12-09). Rule: any breaking Codex finding is fixed before Phase 8 (pack) |
 
 ### Question asked (both critics, read-only)
 
@@ -76,8 +77,59 @@ codex-contract.md "$(cat contract-prompt.md)"` (exit 1, usage limit).
 | F17 | major | chained remount races; registry symbol unversioned | Accepted. Teardowns chain per namespace; symbol `tabula-js:v2:registry` |
 | F18 | minor | fast bfcache round trip can rerun a task before the old run settles | Accepted. A registration never starts while its previous invocation is unsettled (G9, G15) |
 
+### Substitute critic findings and resolutions
+
+The critic labels them F1-F16; they are H1-H16 here to keep them apart from the agy table.
+
+| # | Sev | Finding | Resolution |
+|---|---|---|---|
+| H1 | major | `held` can carry a `vacant` owner after the holder released | Accepted. `held.owner` excludes `vacant`; a vacant re-read reports `unknown` |
+| H2 | major | `meta.from` undefined; open and closed unions unstated | Accepted. `from` is the sender's `epochId`; contract lists open and closed unions |
+| H3 | major | `announce` per state; `undefined` meta ambiguous; token reuse and role binding | Accepted. `announce` allowed in every state before destroy and refuses `undefined`; the confirmation names its role; token stripping left to the router, a reused settled token is ignored |
+| H4 | major | `timeoutMs` validation and grace default; self-owned `open`; window meaning; `pagehide(persisted false)` | Accepted. Validated, 10,000 ms default, 1,000 ms grace, self-owned returns `already-open` with no message, `window` is the opened window, non-persisted `pagehide` destroys |
+| H5 | major | `options.signal` mapping; `claimId` for leader tasks; `done` on destroy with a hung task | Accepted. Signal maps to `stopped`; each task invocation gets `lease.claimId`; `done` settles at once on destroy |
+| H6 | blocker | pending leader request survives `release-leader` freeze (S7 X2); API inside frozen `channel.on` | Accepted. Pending request withdrawn in the freeze listener; `claim`/`open` return `not-ready` while frozen, `send`/`announce` work |
+| H7 | major | `query` capability, failed-probe `ready`, reads after destroy | Accepted. Failed probe still reaches `active` and resolves `ready`; `locks` supported with `query` unsupported is legal; reads after destroy are unknown/`null` |
+| H8 | major | lanes overstated for G3, G4, G5, G9, G10 | Accepted. G3 Firefox/Safari hidden limit, G4 "no cap" replaced by the measured scale and forced-discard note, G5 lanes stated, G9 Firefox/Safari bfcache limit, G10 L3 includes pending watchers |
+| H9 | minor | `reportError` fallback; G8 immediacy when unknown | Accepted. Fallback to `console.error` (already in the browser runtime) recorded in G20; G8 self entry stated only when `list()` is not `null` |
+| H10 | blocker | `send` returning `not-ready` while initializing breaks Thread T6/T7 boot-time skew and logout | Accepted. Channel opens synchronously in `createTabula`; `send` returns `sent` from the first line; `not-ready` removed from `send` |
+| H11 | major | no leader `yield()`; hidden-leader timer throttling in T5 | Partly accepted: recipe 1 documents throttling (server-side resume by cursor, not a timer) and yielding as `stop()` then `run()` again, which re-queues. Rejected as a core API: a `yield()` adds a second way to end a run with no case `stop()` plus `run()` does not cover |
+| H12 | blocker | presence before the channel opens is lost; late hello race | Accepted. Channel opens before the membership lock; presence heard before the first snapshot is kept; presence posted at grant and at active |
+| H13 | major | an unsettled task across suspend or freeze makes the registration hold the leader idle | Accepted. A registration with an unsettled invocation does not queue for the lock; leftover runs from an older epoch never keep it |
+| H14 | major | release nudge lost when the channel closes synchronously | Accepted. `destroy()` keeps the channel until its locks are released, then sends a final nudge; `pagehide` relies on watcher grants (G13) |
+| H15 | major | second `open` while pending reloads the popup; proxy misbinding; reload recovery | Accepted. A second `open` with a live pending window focuses it and returns the pending result; the reloaded-opener path (no proxy, `already-open` plus `focus-request`) stated |
+| H16 | minor | registry schema; `decodeURIComponent` guard; 0.5 and 1.0 in one realm | Accepted. Registry entries are `{ version: 2, teardown }`; decode already guarded; same-document 0.5 plus 1.0 declared unsupported |
+
+## Phase 2: evidence for the contract
+
+| Step | State | Proof |
+|---|---|---|
+| Real Firefox (S8, headless, raw WebDriver BiDi, Firefox 161.0.1): bfcache with locks, popup after awaits, lifecycle events, `clientId` | PASS | `cd research/redesign-2026-12/spikes/s8-firefox-bidi && ./rerun.sh` -> `RESULTS-S8.md`, `out/digest.md` |
+| A4 Firefox (release on `pagehide` restores bfcache) | FAILS -> contract narrowed | `iso`: held locks 0/5 cached, one pending request 0/5, release on `pagehide`/`beforeunload`/hidden 0/5 each, channel alone 5/5. G9 and G10 narrowed: a Tabula page is not bfcache-eligible in Firefox; cost is back-forward speed, not exclusion (S8 X1b: peer granted 0-2 ms after `pagehide`). Risk recorded in G10 |
+| A26 Firefox (popup activation across awaits) | HOLDS | 5/5 sync, after `query()`, after 1.5 s; 6 s and no activation blocked 5/5 (blocker forced on). G17 limit updated |
+| Firefox freeze absence and hidden throttling | HOLDS | no `freeze`/`resume`, `visibilitychange` 5/5, hidden timers about 1 tick/s. G3 and G11 limits updated |
+| A2 Firefox (one `clientId` per document) | HOLDS | 60/60 same across a document's locks, 60/60 distinct per tab, 40/40 new per document |
+| Firefox tab unloading (A23-like) | NOT MEASURED -> L5 | BiDi cannot open `about:unloads` and has no discard command; owner checklist |
+| Real Safari (lane 4: A1, A3, A12, A20, A27, bfcache) | OWNER ACTION | needs Safari remote automation enabled; G9, G10, G17 Safari limits stay recorded as L4 |
+| Exit: no guarantee rests on gate evidence | PASS | every Firefox/Safari dependency is either HOLDS evidence (S8) or a named limit with its lane (L4, L5) in `docs/CONTRACT-v2.md` section 3 and the section 5 table |
+
+Note: at the first S8 launches Firefox's own updater moved the installed Firefox from 158.0.1 to 161.0.1; the harness then disabled updates in every temporary profile.
+
+## Phase 3: protocol prototype budget (measured before Phase 4)
+
+| Measure | Result | Command |
+|---|---|---|
+| Source lines (core.ts 1291 + runtime.ts 118) | 1,409 of 1,500 | `wc -l packages/tabula/src/core.ts packages/tabula/src/runtime.ts` |
+| Gzipped size (esbuild bundle, minified, `gzip -9`) | 6,640 B of 8,192 B | `esbuild packages/tabula/src/index.ts --bundle --minify --format=esm \| gzip -9 \| wc -c` |
+
+| After H1-H16: source lines (core.ts 1349 + runtime.ts 117) | 1,466 of 1,500 | same command |
+| After H1-H16: gzipped size | 6,871 B of 8,192 B | same command |
+
 ## Owner actions
 
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
 2. Codex reviews (contract before API freeze, core before Phase 5): the Codex account hit its usage limit until 2026-12-09. The prompts are kept in `research/redesign-2026-12/reviews/`; re-run them and resolve the findings.
 3. Contract and consumer sign-off for Thread (`CONSUMER-THREAD.md`, `docs/CONTRACT-v2.md`).
+4. Lane 4: enable Safari remote automation (`safaridriver --enable`) and run the Safari checks (A1, A3, A12, A20, A27, bfcache release); it runs visible.
+5. Lane 5 manual checklist: real Firefox tab unloading (`about:unloads`), real-click popups in Firefox and Safari, OS sleep, PWA window, private windows, notification-click focus, headed hidden tabs.
+6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
