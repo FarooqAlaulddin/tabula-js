@@ -1,12 +1,16 @@
 import { expect, test } from '@playwright/test'
 import {
-	claimView,
-	destroyWorkspace,
-	getTabId,
+	claimRole,
+	destroyTabula,
+	getEpochId,
+	getMemberEpochs,
 	isLeader,
 	openTab,
+	restoreFromBfcache,
+	roleOwner,
+	suspendToBfcache,
 	uniqueNs,
-	waitForTabCount,
+	waitForMemberCount,
 } from '../helpers/tabula-page'
 
 test.describe('Portable adversarial coordination', () => {
@@ -15,102 +19,106 @@ test.describe('Portable adversarial coordination', () => {
 		await page.goto('/deferred.html')
 		await page.evaluate((namespace) => (window as any).__createAndDestroy(namespace), ns)
 		await expect(page.locator('#status')).toHaveText('done')
-		const result = await page.evaluate(() => {
-			const { queued: _queued, ...snapshot } = (window as any).__destroyResult
-			return snapshot
-		})
+		const result = await page.evaluate(() => (window as any).__destroyResult)
 		expect(result).toEqual({
-			lifecycle: 'destroyed',
-			readyError: expect.objectContaining({ name: 'WorkspaceDestroyedError' }),
-			mutationError: expect.objectContaining({ name: 'WorkspaceDestroyedError' }),
+			status: 'destroyed',
+			readyError: { name: 'TabulaError', code: 'destroyed' },
+			claimError: { name: 'TabulaError', code: 'destroyed' },
+			runError: { name: 'TabulaError', code: 'destroyed' },
+			destroyAgain: null,
 		})
 		const locks = await page.evaluate(async (namespace) => {
-			const prefix = `tabula-js:v1:${encodeURIComponent(namespace)}:`
 			const snapshot = await navigator.locks.query()
-			return [...(snapshot.held ?? []), ...(snapshot.pending ?? [])].filter((lock) =>
-				lock.name?.startsWith(prefix),
+			return [...(snapshot.held ?? []), ...(snapshot.pending ?? [])].filter(
+				(lock) => lock.name?.startsWith('tabula-js:') && lock.name.includes(`:${namespace}:`),
 			).length
 		}, ns)
 		expect(locks).toBe(0)
 	})
 
-	test('eight-tab join and claim storm converges on one leader and view owner', async ({
+	test('eight-tab join and claim storm converges on one leader and one role owner', async ({
 		context,
 	}) => {
 		const ns = uniqueNs('combined-storm')
 		const pages = await Promise.all(Array.from({ length: 8 }, () => context.newPage()))
 		await Promise.all(pages.map((page) => openTab(page, ns)))
-		await Promise.all(pages.map((page) => waitForTabCount(page, 8, 10000)))
+		await Promise.all(pages.map((page) => waitForMemberCount(page, 8)))
 
-		const claims = await Promise.all(pages.map((page) => claimView(page, 'editor')))
+		const claims = await Promise.all(pages.map((page) => claimRole(page, 'editor')))
 		const winner = claims.findIndex((claim) => claim.status === 'claimed')
 		expect(winner).toBeGreaterThanOrEqual(0)
 		expect(claims.filter((claim) => claim.status === 'claimed')).toHaveLength(1)
-		expect(claims.filter((claim) => claim.status === 'conflict')).toHaveLength(7)
-		const ownerId = claims[winner].ownerId
+		expect(claims.filter((claim) => claim.status === 'held')).toHaveLength(7)
+		const ownerId = await getEpochId(pages[winner])
 
 		await Promise.all(
 			pages.map((page) =>
 				page.waitForFunction(
-					(expected) => (window as any).__tabula.views.get('editor')?.id === expected,
+					(expected) => (window as any).__tabula.roles.owner('editor').epochId === expected,
 					ownerId,
 				),
 			),
 		)
-		expect((await Promise.all(pages.map(isLeader))).filter(Boolean)).toHaveLength(1)
+		await expect
+			.poll(async () => (await Promise.all(pages.map(isLeader))).filter(Boolean).length)
+			.toBe(1)
 
 		const departing = pages.filter((_, index) => index !== winner).slice(0, 4)
-		await Promise.all(departing.map((page) => destroyWorkspace(page)))
+		await Promise.all(departing.map((page) => destroyTabula(page)))
 		await Promise.all(departing.map((page) => page.close()))
 		const survivors = pages.filter((page) => !departing.includes(page))
-		await Promise.all(survivors.map((page) => waitForTabCount(page, 4, 10000)))
-		expect((await Promise.all(survivors.map(isLeader))).filter(Boolean)).toHaveLength(1)
+		await Promise.all(survivors.map((page) => waitForMemberCount(page, 4)))
+		await expect
+			.poll(async () => (await Promise.all(survivors.map(isLeader))).filter(Boolean).length)
+			.toBe(1)
 		expect(
 			await Promise.all(
 				survivors.map((page) =>
-					page.evaluate(() => (window as any).__tabula.views.get('editor')?.id ?? null),
+					page.evaluate(() => (window as any).__tabula.roles.owner('editor').epochId ?? null),
 				),
 			),
 		).toEqual(Array(4).fill(ownerId))
 	})
 
-	test('simultaneous leader and view-owner termination transfers both authorities', async ({
+	test('simultaneous leader and role-owner termination transfers both authorities', async ({
 		context,
 	}) => {
 		const ns = uniqueNs('dual-authority-loss')
 		const pages = await Promise.all(Array.from({ length: 3 }, () => context.newPage()))
 		await Promise.all(pages.map((page) => openTab(page, ns)))
-		await Promise.all(pages.map((page) => waitForTabCount(page, 3)))
+		await Promise.all(pages.map((page) => waitForMemberCount(page, 3)))
+		await expect
+			.poll(async () => (await Promise.all(pages.map(isLeader))).filter(Boolean).length)
+			.toBe(1)
 		const leaderIndex = (await Promise.all(pages.map(isLeader))).findIndex(Boolean)
-		expect(leaderIndex).toBeGreaterThanOrEqual(0)
 		const ownerIndex = pages.findIndex((_, index) => index !== leaderIndex)
 		const survivorIndex = pages.findIndex(
 			(_, index) => index !== leaderIndex && index !== ownerIndex,
 		)
 		const owner = pages[ownerIndex]
 		const survivor = pages[survivorIndex]
-		expect((await claimView(owner, 'editor')).status).toBe('claimed')
-		await survivor.waitForFunction(() => (window as any).__tabula.views.has('editor'))
+		expect((await claimRole(owner, 'editor')).status).toBe('claimed')
+		await expect.poll(async () => (await roleOwner(survivor, 'editor')).kind).toBe('owned')
 
 		await Promise.all([
 			pages[leaderIndex].close({ runBeforeUnload: false }),
 			owner.close({ runBeforeUnload: false }),
 		])
 		await expect.poll(() => isLeader(survivor), { timeout: 10000 }).toBe(true)
-		await survivor.waitForFunction(() => !(window as any).__tabula.views.has('editor'), {
-			timeout: 10000,
-		})
-		expect((await claimView(survivor, 'editor')).status).toBe('claimed')
+		await expect
+			.poll(() => roleOwner(survivor, 'editor'), { timeout: 10000 })
+			.toEqual({ kind: 'vacant' })
+		expect((await claimRole(survivor, 'editor')).status).toBe('claimed')
 	})
 
-	test('four-tab refresh storm preserves distinct context identities and converges', async ({
+	test('four-tab refresh storm gives every tab a new instance id and converges', async ({
 		context,
 	}) => {
 		const ns = uniqueNs('refresh-storm')
 		const pages = await Promise.all(Array.from({ length: 4 }, () => context.newPage()))
 		await Promise.all(pages.map((page) => openTab(page, ns)))
-		await Promise.all(pages.map((page) => waitForTabCount(page, 4)))
-		const before = await Promise.all(pages.map(getTabId))
+		await Promise.all(pages.map((page) => waitForMemberCount(page, 4)))
+		const before = await Promise.all(pages.map(getEpochId))
 		expect(new Set(before).size).toBe(4)
 
 		await Promise.all(pages.map((page) => page.reload()))
@@ -119,69 +127,67 @@ test.describe('Portable adversarial coordination', () => {
 				page.waitForFunction(() => document.getElementById('status')?.textContent === 'ready'),
 			),
 		)
-		await Promise.all(pages.map((page) => waitForTabCount(page, 4, 10000)))
-		expect(await Promise.all(pages.map(getTabId))).toEqual(before)
-		expect((await Promise.all(pages.map(isLeader))).filter(Boolean)).toHaveLength(1)
+		await Promise.all(pages.map((page) => waitForMemberCount(page, 4)))
+		const after = await Promise.all(pages.map(getEpochId))
+		expect(new Set(after).size).toBe(4)
+		for (const id of after) expect(before).not.toContain(id)
+		expect((await getMemberEpochs(pages[0])).sort()).toEqual([...after].sort())
+		await expect
+			.poll(async () => (await Promise.all(pages.map(isLeader))).filter(Boolean).length)
+			.toBe(1)
 	})
 
-	test('suspension past the presence timeout recovers membership and queued state', async ({
-		context,
-	}) => {
-		const ns = uniqueNs('timeout-recovery')
+	test('a suspended tab leaves the member list and rejoins on restore', async ({ context }) => {
+		const ns = uniqueNs('suspend-recovery')
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
-		for (const page of [pageA, pageB]) {
-			await page.goto(`/?ns=${ns}&heartbeat=100&timeout=300&readyTimeout=500`)
-			await page.waitForFunction(() => document.getElementById('status')?.textContent === 'ready')
-		}
-		await Promise.all([waitForTabCount(pageA, 2), waitForTabCount(pageB, 2)])
+		await Promise.all([openTab(pageA, ns), openTab(pageB, ns)])
+		await Promise.all([waitForMemberCount(pageA, 2), waitForMemberCount(pageB, 2)])
+		const idBefore = await getEpochId(pageA)
 
-		await pageA.evaluate(() => {
-			window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
-			;(window as any).__tabula.state.set('queued-while-suspended', 'restored')
-		})
-		await waitForTabCount(pageB, 1, 5000)
-		await pageA.evaluate(() => {
-			window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
-		})
-		await Promise.all([waitForTabCount(pageA, 2, 10000), waitForTabCount(pageB, 2, 10000)])
-		await pageB.waitForFunction(
-			() => (window as any).__tabula.state.get('queued-while-suspended') === 'restored',
-		)
+		await suspendToBfcache(pageA)
+		await waitForMemberCount(pageB, 1)
+		await restoreFromBfcache(pageA)
+		await Promise.all([waitForMemberCount(pageA, 2), waitForMemberCount(pageB, 2)])
+		expect(await getEpochId(pageA)).not.toBe(idBefore)
+		expect(await getMemberEpochs(pageB)).toContain(await getEpochId(pageA))
 	})
 
-	test('unsupported protocol traffic emits one recovery signal and cannot mutate state', async ({
+	test('malformed traffic on the channel is ignored and cannot disturb the instance', async ({
 		page,
 	}) => {
-		const ns = uniqueNs('mixed-protocol')
-		await openTab(page, ns)
+		const ns = uniqueNs('foreign-traffic')
+		const errors: string[] = []
+		page.on('pageerror', (error) => errors.push(String(error)))
+		await openTab(page, ns, '&leader=off')
+		await waitForMemberCount(page, 1)
 		await page.evaluate((namespace) => {
-			const channel = new BroadcastChannel(`tabula:${namespace}`)
-			const base = {
-				protocol: { major: 2, revision: 0, minRevision: 0 },
-				type: 'state:set',
-				from: { tabId: 'future-tab', instanceId: 'future-instance' },
-				sentAt: Date.now(),
-				payload: { key: 'unsafe', value: 'must-not-apply' },
-			}
-			channel.postMessage({ ...base, id: 'future:1' })
-			channel.postMessage({ ...base, id: 'future:2' })
+			;(window as any).__received = []
+			;(window as any).__tabula.channel.on('ping', (data: unknown) =>
+				(window as any).__received.push(data),
+			)
+			const channel = new BroadcastChannel(`tabula-js:v2:${namespace}`)
+			for (const junk of [
+				null,
+				undefined,
+				42,
+				'garbage',
+				[],
+				{},
+				{ k: 'unknown-kind' },
+				{ k: 'm' },
+				{ k: 'm', t: 'ping' },
+				{ k: 'x', to: 'someone', r: 'editor' },
+				{ k: 'p', meta: { huge: 'x'.repeat(10) } },
+			])
+				channel.postMessage(junk)
 			channel.close()
 		}, ns)
-		await page.waitForFunction(
-			() =>
-				(window as any).__tabulaEvents.filter(
-					(event: any) => event.type === 'protocol:incompatible',
-				).length === 1,
-		)
-		expect(await page.evaluate(() => (window as any).__tabula.state.get('unsafe'))).toBeUndefined()
-		expect(
-			await page.evaluate(
-				() =>
-					(window as any).__tabulaEvents.find(
-						(event: any) => event.type === 'protocol:incompatible',
-					)?.recovery,
-			),
-		).toBe('Save work and reload all application tabs.')
+		await page.waitForTimeout(500)
+		expect(await page.evaluate(() => (window as any).__received)).toEqual([])
+		expect(await page.evaluate(() => (window as any).__tabula.status())).toBe('active')
+		expect(await page.evaluate(() => (window as any).__tabula.members.list().length)).toBe(1)
+		expect((await claimRole(page, 'editor')).status).toBe('claimed')
+		expect(errors).toEqual([])
 	})
 })

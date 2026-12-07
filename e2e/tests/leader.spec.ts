@@ -1,32 +1,28 @@
 import { expect, test } from '@playwright/test'
 import {
-	destroyWorkspace,
-	getLeaderTabId,
+	destroyTabula,
+	getEpochId,
+	getLeaderEpoch,
 	isLeader,
+	lockCounts,
 	openTab,
 	uniqueNs,
-	waitForTabCount,
+	waitForMemberCount,
 } from '../helpers/tabula-page'
 
-test.describe('Leader Election', () => {
-	test('eight contenders never overlap leader callback intervals', async ({ context }) => {
+test.describe('Leader election', () => {
+	test('eight contenders never overlap leader task intervals', async ({ context }) => {
 		const ns = uniqueNs('leader-contention')
 		const monitor = await context.newPage()
 		await monitor.goto('/blank.html')
 		await monitor.evaluate((namespace) => {
-			const audit = {
-				starts: [] as string[],
-				ends: [] as string[],
-			}
+			const audit = { starts: [] as string[], ends: [] as string[] }
 			;(window as any).__leaderAudit = audit
 			const channel = new BroadcastChannel(`tabula-e2e-leader-audit:${namespace}`)
 			channel.onmessage = (event) => {
 				const message = event.data as { type: 'start' | 'end'; auditId: string }
-				if (message.type === 'start') {
-					audit.starts.push(message.auditId)
-				} else {
-					audit.ends.push(message.auditId)
-				}
+				if (message.type === 'start') audit.starts.push(message.auditId)
+				else audit.ends.push(message.auditId)
 			}
 		}, ns)
 
@@ -37,6 +33,8 @@ test.describe('Leader Election', () => {
 				return contender
 			}),
 		)
+		// Precondition: all eight really are members before exclusion is tested.
+		await Promise.all(contenders.map((page) => waitForMemberCount(page, 8)))
 		await expect
 			.poll(async () => {
 				const states = await Promise.all(contenders.map((page) => isLeader(page)))
@@ -47,23 +45,18 @@ test.describe('Leader Election', () => {
 		while (contenders.length > 0) {
 			const states = await Promise.all(contenders.map((page) => isLeader(page)))
 			expect(states.filter(Boolean)).toHaveLength(1)
-			const lockSnapshot = await monitor.evaluate(async (namespace) => {
-				const name = `tabula-js:v1:${encodeURIComponent(namespace)}:leader`
-				const snapshot = await navigator.locks.query()
-				return snapshot.held?.filter((lock) => lock.name === name).length ?? 0
-			}, ns)
-			expect(lockSnapshot).toBe(1)
+			expect((await lockCounts(monitor, ns, 'leader')).held).toBe(1)
 
 			const leaderIndex = states.findIndex(Boolean)
 			expect(leaderIndex).toBeGreaterThanOrEqual(0)
 			const [holder] = contenders.splice(leaderIndex, 1)
-			await destroyWorkspace(holder)
+			await destroyTabula(holder)
 			await holder.close()
 			if (contenders.length > 0) {
 				await expect
 					.poll(async () => {
-						const nextStates = await Promise.all(contenders.map((page) => isLeader(page)))
-						return nextStates.filter(Boolean).length
+						const next = await Promise.all(contenders.map((page) => isLeader(page)))
+						return next.filter(Boolean).length
 					})
 					.toBe(1)
 			}
@@ -77,9 +70,6 @@ test.describe('Leader Election', () => {
 				})),
 			)
 			.toEqual({ starts: 8, ends: 8 })
-		const audit = await monitor.evaluate(() => (window as any).__leaderAudit)
-		expect(audit.starts).toHaveLength(8)
-		expect(audit.ends).toHaveLength(8)
 	})
 
 	test('an abrupt holder close transfers the lock without running its cleanup', async ({
@@ -89,6 +79,7 @@ test.describe('Leader Election', () => {
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
 		await Promise.all([openTab(pageA, ns), openTab(pageB, ns)])
+		await Promise.all([waitForMemberCount(pageA, 2), waitForMemberCount(pageB, 2)])
 
 		await expect.poll(async () => [await isLeader(pageA), await isLeader(pageB)]).toContain(true)
 		const aIsLeader = await isLeader(pageA)
@@ -100,37 +91,35 @@ test.describe('Leader Election', () => {
 		expect(await follower.evaluate(() => (window as any).__leaderLifecycle.setupCount)).toBe(1)
 	})
 
-	test('destroying a queued contender aborts its lock request', async ({ context }) => {
+	test('destroying a queued contender ends its request without running its task', async ({
+		context,
+	}) => {
 		const ns = uniqueNs('leader-queued-destroy')
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
 		await Promise.all([openTab(pageA, ns), openTab(pageB, ns)])
+		await Promise.all([waitForMemberCount(pageA, 2), waitForMemberCount(pageB, 2)])
 		await expect.poll(async () => [await isLeader(pageA), await isLeader(pageB)]).toContain(true)
 
 		const aIsLeader = await isLeader(pageA)
 		const holder = aIsLeader ? pageA : pageB
 		const queued = aIsLeader ? pageB : pageA
 		expect(await queued.evaluate(() => (window as any).__leaderLifecycle.setupCount)).toBe(0)
-		await destroyWorkspace(queued)
-		await destroyWorkspace(holder)
+		await destroyTabula(queued)
+		await destroyTabula(holder)
 
 		await expect
-			.poll(() =>
-				queued.evaluate(() => ({
-					...(window as any).__leaderLifecycle,
-				})),
-			)
-			.toEqual({ setupCount: 0, cleanupCount: 0 })
+			.poll(() => queued.evaluate(() => ({ ...(window as any).__leaderLifecycle })))
+			.toMatchObject({ setupCount: 0, cleanupCount: 0 })
+		expect((await lockCounts(holder, ns, 'leader')).pending).toBe(0)
 	})
 
-	test('abrupt execution-context termination releases a held workspace lock', async ({
-		context,
-	}) => {
+	test('abrupt execution-context termination releases a held leader lock', async ({ context }) => {
 		const ns = uniqueNs('leader-terminated-context')
 		const holder = await context.newPage()
-		await holder.goto('/')
+		await holder.goto('/blank.html')
 		await holder.evaluate(async (namespace) => {
-			const lockName = `tabula-js:v1:${encodeURIComponent(namespace)}:leader`
+			const lockName = `tabula-js:v1:${namespace}:leader`
 			const source = `navigator.locks.request(${JSON.stringify(
 				lockName,
 			)}, async () => { postMessage('held'); await new Promise(() => {}) })`
@@ -143,160 +132,131 @@ test.describe('Leader Election', () => {
 
 		const follower = await context.newPage()
 		await openTab(follower, ns)
+		// Precondition: the worker's lock makes someone else the leader.
+		await expect
+			.poll(() => follower.evaluate(() => (window as any).__tabula.leader.owner().kind))
+			.toBe('owned')
 		expect(await isLeader(follower)).toBe(false)
 		await holder.evaluate(() => (window as any).__lockWorker.terminate())
 
 		await expect.poll(() => isLeader(follower), { timeout: 10000 }).toBe(true)
 	})
 
-	test('single tab is always leader', async ({ context }) => {
+	test('a single tab is the leader and runs its task once', async ({ context }) => {
 		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		await openTab(pageA, ns)
-
-		expect(await isLeader(pageA)).toBe(true)
+		await expect.poll(() => isLeader(pageA)).toBe(true)
+		expect(await pageA.evaluate(() => (window as any).__leaderLifecycle.setupCount)).toBe(1)
 	})
 
-	test('each tab in a pair elects some leader (both have non-null leader)', async ({ context }) => {
+	test('each tab of a pair names the same leader', async ({ context }) => {
 		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
-
 		await openTab(pageA, ns)
 		await openTab(pageB, ns)
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
 
-		const leaderFromA = await getLeaderTabId(pageA)
-		const leaderFromB = await getLeaderTabId(pageB)
-
-		expect(leaderFromA).not.toBeNull()
-		expect(leaderFromB).not.toBeNull()
+		await expect.poll(async () => await getLeaderEpoch(pageA)).not.toBeNull()
+		await expect.poll(async () => await getLeaderEpoch(pageB)).not.toBeNull()
+		expect(await getLeaderEpoch(pageA)).toBe(await getLeaderEpoch(pageB))
+		const leaderId = await getLeaderEpoch(pageA)
+		const ids = [await getEpochId(pageA), await getEpochId(pageB)]
+		expect(ids).toContain(leaderId)
 	})
 
-	test('leadership transfers when leader tab closes — remaining tab becomes leader', async ({
+	test('leadership transfers when the leader tab closes, and leader change fires', async ({
 		context,
 	}) => {
 		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		await openTab(pageA, ns)
+		await expect.poll(() => isLeader(pageA)).toBe(true)
 
-		// A is the only tab, so it must be leader
-		expect(await isLeader(pageA)).toBe(true)
-
-		// open B, wait for mutual discovery
 		const pageB = await context.newPage()
 		await openTab(pageB, ns)
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
+		expect(await isLeader(pageB)).toBe(false)
 
-		// close A (the leader)
-		await destroyWorkspace(pageA)
+		await destroyTabula(pageA)
 		await pageA.close()
 
-		// B should become leader after detecting A's departure
-		await pageB.waitForFunction(() => (window as any).__tabula.isLeader() === true, {
-			timeout: 10000,
-		})
-		expect(await isLeader(pageB)).toBe(true)
+		await expect.poll(() => isLeader(pageB), { timeout: 10000 }).toBe(true)
+		const changes = await pageB.evaluate(() =>
+			(window as any).__events.filter((e: any) => e.type === 'leader').map((e: any) => e.owner),
+		)
+		expect(changes.at(-1)).toMatchObject({ kind: 'owned', self: true })
 	})
 
-	test('after leader refresh, onLeader callback resumes (notification count keeps incrementing)', async ({
+	test('after the leader reloads, the task resumes in whichever tab leads', async ({ context }) => {
+		const ns = uniqueNs()
+		const pageA = await context.newPage()
+		await openTab(pageA, ns)
+		await expect.poll(() => isLeader(pageA)).toBe(true)
+		const pageB = await context.newPage()
+		await openTab(pageB, ns)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
+
+		// B, a follower, hears A's ticks.
+		await pageB.waitForFunction(() => (window as any).__ticks.length >= 2, undefined, {
+			timeout: 10000,
+		})
+		const idA = await getEpochId(pageA)
+		expect(await pageB.evaluate(() => (window as any).__ticks[0].from)).toBe(idA)
+
+		await pageA.reload()
+		await pageA.waitForFunction(() => document.getElementById('status')?.textContent === 'ready')
+
+		// The lock moved to B (A's old lock was released with the old document).
+		await expect.poll(() => isLeader(pageB), { timeout: 10000 }).toBe(true)
+		expect(await pageB.evaluate(() => (window as any).__leaderLifecycle.setupCount)).toBe(1)
+		// A, now a follower, hears B's ticks: the task is running in the new leader.
+		const idB = await getEpochId(pageB)
+		await pageA.waitForFunction(
+			(from) => (window as any).__ticks.some((t: any) => t.from === from),
+			idB,
+			{ timeout: 10000 },
+		)
+	})
+
+	test('task cleanup runs when leadership is lost by destroy, and the peer starts its own task', async ({
 		context,
 	}) => {
 		const ns = uniqueNs()
-
-		// Open tab A — becomes leader, onLeader starts incrementing notificationCount
-		const pageA = await context.newPage()
-		await openTab(pageA, ns)
-		expect(await isLeader(pageA)).toBe(true)
-
-		// Wait for the onLeader interval to fire a few times (1s interval in fixture)
-		// Read badge value, wait, read again, verify it increased
-		await pageA.waitForFunction(
-			() => Number(document.getElementById('notif-badge')?.dataset.count) >= 1,
-			{ timeout: 10000 },
-		)
-		const countBefore = await pageA.evaluate(() =>
-			Number(document.getElementById('notif-badge')?.dataset.count),
-		)
-		expect(countBefore).toBeGreaterThanOrEqual(1)
-
-		// Open tab B so the workspace persists across refresh
-		const pageB = await context.newPage()
-		await openTab(pageB, ns)
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
-
-		// Refresh tab A — it should rejoin and eventually one tab becomes leader
-		const urlA = pageA.url()
-		await pageA.goto(urlA)
-		await pageA.waitForFunction(() => document.getElementById('status')?.textContent === 'ready', {
-			timeout: 5000,
-		})
-
-		// Wait for leader election to settle and onLeader to resume incrementing
-		// Check whichever tab is leader — its badge should keep going up
-		await pageA.waitForFunction(() => (window as any).__tabula.tabs.leader() !== null, {
-			timeout: 5000,
-		})
-		await pageB.waitForFunction(() => (window as any).__tabula.tabs.leader() !== null, {
-			timeout: 5000,
-		})
-
-		// Wait enough time for the onLeader interval (1s) to fire several more times
-		// Then check that at least one tab's badge is increasing
-		// Poll until the notificationCount state value exceeds what we saw before
-		await pageA.waitForFunction(
-			(prevCount) => {
-				const count = (window as any).__tabula.state.get('notificationCount') ?? 0
-				return count > prevCount
-			},
-			countBefore,
-			{ timeout: 10000 },
-		)
-
-		const countAfter = await pageA.evaluate(
-			() => (window as any).__tabula.state.get('notificationCount') ?? 0,
-		)
-		expect(countAfter).toBeGreaterThan(countBefore)
-	})
-
-	test('onLeader cleanup runs when leadership is lost', async ({ context }) => {
-		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
-
 		await openTab(pageA, ns)
 		await openTab(pageB, ns)
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
 
-		// Identify current leader and follower
+		await expect.poll(async () => [await isLeader(pageA), await isLeader(pageB)]).toContain(true)
 		const aIsLeader = await isLeader(pageA)
 		const leader = aIsLeader ? pageA : pageB
 		const follower = aIsLeader ? pageB : pageA
 
 		await leader.waitForFunction(() => (window as any).__leaderLifecycle.setupCount === 1)
-		expect(await leader.evaluate(() => ({ ...(window as any).__leaderLifecycle }))).toEqual({
+		expect(await leader.evaluate(() => ({ ...(window as any).__leaderLifecycle }))).toMatchObject({
 			setupCount: 1,
 			cleanupCount: 0,
 		})
 
-		// Destroy the leader but keep its page open so cleanup remains directly observable.
-		await destroyWorkspace(leader)
+		// Destroy the leader but keep its page open so cleanup stays observable.
+		await destroyTabula(leader)
 		await leader.waitForFunction(() => (window as any).__leaderLifecycle.cleanupCount === 1)
-		expect(await leader.evaluate(() => ({ ...(window as any).__leaderLifecycle }))).toEqual({
+		expect(await leader.evaluate(() => (window as any).__leaderLifecycle)).toMatchObject({
 			setupCount: 1,
 			cleanupCount: 1,
+			reasons: ['destroyed'],
 		})
 
-		// The follower independently acquires leadership and runs its own setup.
-		await follower.waitForFunction(() => (window as any).__tabula.isLeader() === true, {
-			timeout: 10000,
-		})
+		await expect.poll(() => isLeader(follower), { timeout: 10000 }).toBe(true)
 		await follower.waitForFunction(() => (window as any).__leaderLifecycle.setupCount === 1)
-		expect(await follower.evaluate(() => ({ ...(window as any).__leaderLifecycle }))).toEqual({
+		expect(await follower.evaluate(() => (window as any).__leaderLifecycle)).toMatchObject({
 			setupCount: 1,
 			cleanupCount: 0,
 		})
