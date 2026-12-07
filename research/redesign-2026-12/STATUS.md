@@ -28,7 +28,7 @@ command that proves its exit check and the result observed when it was run.
 | agy review of the contract, every finding resolved | PASS | 18 findings below, 17 accepted, 1 partly accepted |
 | Codex review of the contract | BLOCKED | `codex exec` -> `ERROR: You've hit your usage limit ... try again at Dec 9th, 2026 11:59 PM.` Re-run the same prompt when the quota returns; see Owner actions |
 | Substitute second critic (agy, `gemini-4-hydrogen-xhigh`, a different model from the first agy run; no Claude models) | PASS | same prompt and files; 16 findings (H1-H16), output `reviews/hydrogen-contract.md`; resolutions below; contract changes landed first, then the core |
-| API freeze | PROVISIONAL | frozen on two critics; the Codex review re-runs when its quota returns (2026-12-09). Rule: any breaking Codex finding is fixed before Phase 8 (pack) |
+| API freeze | PASS on two critics; Codex OWNER ACTION | frozen on agy and the substitute critic. Codex was still blocked when 1.0.0 was packed: `codex exec` on 2026-12-07 -> `ERROR: You've hit your usage limit ... try again at Dec 9th, 2026 11:59 PM.` 1.0.0 is packed but not published, so the rule becomes: any breaking Codex finding is fixed, and 1.0.0 is re-packed and its checks re-run, before the owner publishes (Owner actions 2 and 8) |
 
 ### Question asked (both critics, read-only)
 
@@ -369,6 +369,33 @@ Phase 1 required recipes 1, 3 and 4 for Thread and no `state` module (`CONSUMER-
 
 Exit (2026-12-07, hardened core): `pnpm exec vitest run docs/recipes` -> `Tests 9 passed (9)`; `pnpm exec playwright test --config conformance/playwright.config.ts recipes` -> part of `63 passed`; `node lane3/run.mjs suite t5f` -> 2 of 2; `pnpm typecheck` (includes `tsc -p docs/recipes/tsconfig.json`) exit 0; `pnpm docs:check` compiles the three recipes strict against the packed tarball (`"recipes":3`). Recipes 3 and 4 have no lane 3 scenario: their behaviour across bfcache is the `restored` re-check, proved in lane 1 and by the core's G9 lane 3 run; a real-bfcache run of the recipe is part of Thread's T6 in Phase 7.
 
+## Phase 7: consumer integration (Thread)
+
+Worktree `/Users/fsa/Projects/Threads-wt-tabula`, branch `feed-tabs-tabula` (not pushed), commits `65607f035` (Tabula 1.0.0 from a vendored tarball pinned by integrity), `7b98a7ec7` (shared stream, tab count, logout and skew through Tabula behind the `feed-tabs` meta flag; the flag off keeps today's code), `5379a6896` (acceptance scenarios). The scenarios drive the built frontend in Chrome 158 headless over CDP, with a stub server on 127.0.0.1:54301.
+
+| Step | State | Evidence (2026-12-07) |
+|---|---|---|
+| 1. Install the packed tarball behind the flag | PASS | `shasum -a 256 apps/feed/frontend/vendor/thinkly-tabula-js-1.0.0.tgz` -> `2c2d29769708b96eaf4c3fab3ff15b439a4655a5f38556d982fb6a8550bb1b34`, the Phase 8 release artifact; the lockfile resolves `file:vendor/thinkly-tabula-js-1.0.0.tgz` with a matching integrity |
+| 2. Acceptance scenarios against the real app | PASS | `npm run test:tabs` (from `apps/feed/frontend`) -> `PASS T1` `PASS T2` `PASS T3` `PASS T4` `PASS T5` `PASS T5f` `PASS T6` `PASS T7` `PASS T8` `PASS T9`, exit 0, rerun by the main session after the agent's runs; afterwards no listener on 54300-54349 and no Chrome on those ports. Thread's own gates on the 1.0.0 install: `npm run check` exit 0, `npm test` 1037 pass, 0 fail |
+| 3. Consumer sign-off | OWNER ACTION | Owner actions 3 |
+
+Precondition and outcome per scenario (from the agent's report, the run above reproduces the verdicts):
+
+| Scenario | Precondition asserted first | Outcome |
+|---|---|---|
+| T1 count | flag meta in every page; `navigator.locks.query` and `BroadcastChannel` present | 2, 2, 1 across two workspaces; moves update every tab with no reload; 0 old presence messages |
+| T2 count survives throttling | `visibilityState === 'hidden'` in A and B at start, after 6 s and after a third tab joined and left | both read 2 when shown; no timer feeds the count |
+| T3 closed tab dropped | A reads 2 | A reads 1, 30 ms after B closed (old stale window 150 s) |
+| T4 one stream | server: 1 connection with 3 tabs | events 1..20 applied in order, gap-free, in all 3 tabs |
+| T5 handover | the leader is the tab holding the one EventSource | successor opened with the last cursor, 1..45 gap-free; a late joiner resumed from cursor 5 and applied 6, 7, 8 |
+| T5f handover under real freeze | `freeze` event fired, 6,004 ms frozen, 0 ticks, all tabs hidden, server 15 -> 74 while frozen | stream closed 0 ms after the freeze, a peer took it within 1 ms, every tab applied 1..150 gap-free |
+| T6 logout everywhere | server kept the session, exactly 1 logout POST | other tabs reached sign-in; real bfcache restore (`persisted=true`, `notRestoredReasons` null) reached sign-in 60 ms after back |
+| T7 skew | no banner before; exactly 1 skewed answer served | banner in every tab; a later tab on another build saw it at boot |
+| T8 flag off | meta absent | old counter and one stream per tab, no Tabula message, no page error |
+| T9 degraded | in the page: `navigator.locks` undefined; `locks.query()` throws; `BroadcastChannel` undefined | locks and query variants fall back to the old counter and a stream per tab; channel variant reads 1; no page errors |
+
+Tabula defects or contract gaps found by the consumer: none. Harness limits recorded by the agent: applied ids are derived from the frames each tab receives under the hub's own rule (no test hook added to product code); hidden tabs paint nothing, so a tab is brought to the front before it is read; the order of the logout message before the form POST is unit-tested, not proved in the browser.
+
 ## Phase 8: release 1.0
 
 | Step | State | Evidence (2026-12-07) |
@@ -377,8 +404,26 @@ Exit (2026-12-07, hardened core): `pnpm exec vitest run docs/recipes` -> `Tests 
 | 2. Mixed deployment (lane 2) | PASS | `conformance/mixed.spec.ts`, a page on the published 0.5.0 artifact (`compat/fixtures/0.5.0/package.tgz`) next to a 1.0 page, one namespace, Chromium, Firefox and WebKit: a 0.5 leader excludes 1.0, which reads it as `{ kind: 'owned', epochId: null, self: false }` and takes over when it leaves; a 1.0 leader excludes 0.5, which leads once 1.0 stops; roles exclude both ways (1.0 `claim` -> `held` with that owner; 0.5 `claim` -> `conflict`). Precondition asserted: the 0.5 page holds the shared lock name in the lock table. `pnpm exec playwright test --config conformance/playwright.config.ts` -> `63 passed` |
 | 2a. "Each reads the other's role owner as owned" | NARROWED | measured on all three engines: the 0.5 side is excluded but cannot name a 1.0 owner (`conflict`, `owner: null`, `views.has` false), because 0.5 builds owners from its own broadcasts and 1.0 sends none. 0.5.x is not patched (fixed choice), so this is a G22 limit in the contract and the guide, and the test asserts the measured reading |
 | 3. Docs | PASS | root `README.md` is the 1.0 entry (contract v2, floor, coordination domain, fencing rule, recipes, migration; 0.5 demos labelled 0.5.0); `docs/CONTRACT-v2.md` states the floor (Chrome/Edge 98, Firefox 96, Safari 15.4), the coordination domain and the fencing rule (G12); `docs/recipes/` holds the three recipes; `docs/BEHAVIOR.md` is marked 0.5.x and says 0.5.x has no automated freeze proof (`grep -n "automated freeze proof" docs/BEHAVIOR.md` -> line 66, "Version 0.5.x has no automated freeze proof.") |
+| 3a. Version 1.0.0 | PASS | commit `chore: version 1.0.0`: a major changeset, `pnpm changeset:version` -> `packages/tabula/package.json` 1.0.0 and a `## 1.0.0` CHANGELOG section; the README status line and the install command (`@1`; `next` still serves 0.5.0) updated; API baseline `1.0.0` added in the same commit, identical declarations to `1.0.0-next.0`; `pnpm api:check` exit 0 |
+| 3b. Pack 1.0.0 and check the artifact | PASS | `node scripts/release.mjs prepare --tag latest` exit 0 (1.0.0 is not a prerelease, so the policy requires `latest`): `thinkly-tabula-js-1.0.0.tgz`, 153,149 bytes, sha256 `2c2d29769708b96eaf4c3fab3ff15b439a4655a5f38556d982fb6a8550bb1b34`, source commit `fed97e4`; its package check -> `{"package":"@thinkly/tabula-js@1.0.0","tarballFiles":18,"typescript":{"minimum":"5.7.2","latest":"7.0.2"},"bundle":{"gzipBytes":7852,"minifiedBytes":23576},"gzipBudgetBytes":8192}`; `node scripts/release.mjs verify --tag latest` -> `verified thinkly-tabula-js-1.0.0.tgz (2c2d2976...)`; `pnpm docs:check` -> 1.0 set against `thinkly-tabula-js-1.0.0.tgz` (`"samples":8`, `"recipes":3`, `"contractTypes":18`) and 0.5 set; `pnpm lint:platform` -> `5 files, no violations`. `release:dry-run` is not run: it calls the registry and needs the CI OIDC identity; it is part of the owner's publish |
 | 4. Lane 5 release checklist | OWNER ACTION | Owner actions 5 |
 | 5. Publish and deprecate 0.5.x | OWNER ACTION | Owner actions 8; this run does not publish |
+
+## Final verification (2026-12-07, branch `redesign-1.0`)
+
+| Gate | State | Command and result |
+|---|---|---|
+| Typecheck | PASS | `pnpm typecheck` exit 0 (packages, tests, invariants, recipes) |
+| Lint | PASS | `pnpm lint` -> `Checked 159 files ... No fixes applied.`; `pnpm lint:platform` -> `5 files, no violations` |
+| Unit and lane 1 | PASS | `pnpm test` -> `Test Files 39 passed (39)`, `Tests 755 passed (755)` (lane 1, 46 section 12 invariants, memory conformance, recipes) |
+| Lane 2 browsers | PASS | `pnpm test:conformance` -> `63 passed` (Chromium, Firefox, WebKit: conformance, recipes, mixed deployment, insecure origin) |
+| Lane 3 | PASS | `node lane3/run.mjs all` -> suite 9 of 9, barrier 24 of 24, exit 0; `node lane3/run.mjs suite t5f` -> 2 of 2 |
+| e2e (0.5 suite, pinned to 0.5) | PASS | `pnpm test:e2e` -> `162 passed`, exit 0 |
+| Docs | PASS | `pnpm docs:check` -> 1.0 set against `thinkly-tabula-js-1.0.0.tgz` and 0.5 set |
+| API | PASS | `pnpm api:check` exit 0 (baseline `1.0.0`) |
+| Budget | PASS on gzip; lines OWNER DECISION | 7,835 B (esbuild) and 7,852 B (packed) under 8,192; 1,680 counted lines against 1,500 (Owner actions 9) |
+| Artifact | PASS | `node scripts/release.mjs prepare --tag latest` and `verify --tag latest`; not published |
+| Consumer | PASS | Thread `npm run test:tabs` on the 1.0.0 artifact, 10 of 10 |
 
 ## Owner actions
 
