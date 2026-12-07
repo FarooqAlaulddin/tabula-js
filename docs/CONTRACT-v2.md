@@ -1,0 +1,393 @@
+# Tabula 1.0 contract (v2)
+
+Status: DRAFT for API freeze. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 1.0.
+Design and evidence: [MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
+[ASSUMPTIONS.md](../research/redesign-2026-12/ASSUMPTIONS.md).
+
+Every guarantee below has an id, the lane whose tests prove it, and its limits.
+Lanes: **L1** simulation (memory runtime), **L2** conformance (memory runtime and
+Playwright Chromium, Firefox, WebKit headless), **L3** real Chrome headless over raw
+CDP, **L4** real Safari (`safaridriver`), **L5** manual release checklist. A
+guarantee that rests on an engine the automated lanes cannot reach says so and names
+the risk.
+
+## 1. Scope and terms
+
+- **Coordination domain.** The origin's storage bucket in one browser profile (Web
+  Locks section 2.2). Separate profiles, private windows and partitioned third-party
+  iframes are separate domains. Tabula does not bridge them.
+- **Document.** A browsing context's active document. An iframe is its own document.
+- **Epoch.** One lifetime of a Tabula instance inside one document: from creation, or
+  from a bfcache restore, to `pagehide`, `destroy()` or document death. Each epoch has
+  a fresh random `epochId` that is never stored.
+- **Namespace.** An app-chosen string that scopes every lock and message name.
+- **Authority.** Exclusion (leader, roles) comes only from the browser's lock table.
+  Messages are hints and are trusted only after a lock-table snapshot confirms them.
+- **Browser floor.** Chrome/Edge 98, Firefox 96, Safari 15.4. Below the floor, or
+  where a capability is missing, Tabula reports `unsupported`; it never fakes
+  exclusion.
+
+## 2. API
+
+```ts
+function createTabula<M extends object = Record<string, unknown>, P = unknown>(
+  options: {
+    namespace: string
+    freeze?: 'keep' | 'release-leader'      // default 'keep'
+    openParam?: string                      // default 'tabula-open'
+  },
+): Tabula<M, P>
+
+interface Tabula<M, P> {
+  readonly ready: Promise<Capabilities>     // settles once, for the first epoch
+  capabilities(): Capabilities | null       // null until probed
+  status(): 'initializing' | 'active' | 'suspended' | 'destroyed'
+  epochId(): string | null
+  on(event: 'status', fn: (status) => void, options?: { signal?: AbortSignal }): () => void
+  on(event: 'restored', fn: () => void, options?: { signal?: AbortSignal }): () => void
+  members: {
+    list(): readonly Member<P>[] | null         // null: unknown
+    announce(meta: P): void                     // structured-cloneable hint
+    on(event: 'change', fn: (members: readonly Member<P>[] | null) => void, options?): () => void
+  }
+  leader: {
+    run(task: (signal: AbortSignal) => unknown, options?: { signal?: AbortSignal }): LeaderRegistration
+    owner(): Owner
+    on(event: 'change', fn: (owner: Owner) => void, options?): () => void
+  }
+  roles: {
+    claim(role: string, options?: { signal?: AbortSignal }): Promise<ClaimResult>
+    owner(role: string): Owner
+    open(role: string, url: string | URL, options?: OpenOptions): Promise<OpenResult>
+    on(event: 'change', fn: (change: { role: string; owner: Owner }) => void, options?): () => void
+  }
+  channel: {
+    send<K extends keyof M & string>(type: K, data: M[K]): 'sent' | 'unsupported' | 'suspended' | 'not-ready'
+    on<K extends keyof M & string>(type: K, fn: (data: M[K], meta: { from: string }) => void, options?): () => void
+  }
+  destroy(): Promise<void>
+}
+
+type Capabilities = { locks: Support; query: Support; channel: Support }
+type Support = 'supported' | 'unsupported'
+type Owner =
+  | { kind: 'owned'; epochId: string | null; self: boolean }
+  | { kind: 'vacant' }
+  | { kind: 'unknown' }
+type Member<P> = { epochId: string; self: boolean; visible: boolean | 'unknown';
+                   meta: P | undefined; isLeader: boolean; roles: readonly string[] }
+type EndReason = 'released' | 'lost' | 'suspended' | 'destroyed'
+type ClaimResult =
+  | { status: 'claimed'; handle: RoleHandle }
+  | { status: 'held'; owner: Owner }
+  | { status: 'aborted' | 'unsupported' | 'not-ready' }
+interface RoleHandle {
+  readonly role: string
+  readonly claimId: string
+  readonly signal: AbortSignal                // aborts once; reason is the EndReason
+  readonly reason: EndReason | null
+  release(): Promise<void>                    // settles when the lock is released
+  on(event: 'focus-request', fn: () => void, options?): () => void
+}
+type LeaderAbortReason = 'stopped' | 'lost' | 'frozen' | 'suspended' | 'destroyed'
+interface LeaderRegistration {
+  stop(): Promise<void>                       // settles when the task settled and the lock is released
+  readonly done: Promise<{ reason: 'stopped' | 'completed' | 'error' | 'destroyed' | 'unsupported'; error?: unknown }>
+}
+type OpenOptions = { features?: string; timeoutMs?: number; signal?: AbortSignal }
+type OpenResult =
+  | { status: 'opened' | 'owned-unverified' | 'focused'; owner: Owner; window: WindowProxy }
+  | { status: 'already-open'; owner: Owner }
+  | { status: 'timeout' | 'superseded' | 'aborted' | 'suspended' | 'destroyed'; window: WindowProxy | null }
+  | { status: 'blocked' | 'unsupported' | 'not-ready' }
+
+class TabulaError extends Error {
+  readonly code: 'destroyed' | 'duplicate' | 'invalid-argument'
+}
+```
+
+Result unions are open: a minor version may add a status or a code. Switch on
+`status` (or `code`) with a default branch.
+
+Calls and their failure modes:
+
+- Every method except `status()`, `epochId()`, `capabilities()`, the owner and list
+  reads, and `destroy()` throws `TabulaError('destroyed')` after `destroy()`.
+- `namespace`, `role` and message `type` must be non-empty, well-formed strings
+  (no lone surrogates) of at most 256 characters once `encodeURIComponent` encoded;
+  otherwise `TabulaError('invalid-argument')` is thrown at call time (WebKit refuses
+  lock names over 1024 characters, S6 A31). Data passed to `send` and `announce` must
+  be structured-cloneable; otherwise `TabulaError('invalid-argument')`.
+- `open` throws `TabulaError('invalid-argument')` for an invalid URL and for
+  `features` containing `noopener` or `noreferrer` (the opener then gets no
+  `WindowProxy`, so focus and confirmation cannot work).
+- Before the first snapshot (`initializing`) and while `suspended`, `claim` and
+  `open` return `not-ready`, reads return unknown, `send` returns `not-ready` or
+  `suspended`. `leader.run` may be called at any time before `destroy()`: the
+  registration waits for the instance to become active.
+- `ready` settles once, with the capabilities, when the first epoch becomes
+  `active`; it rejects with `TabulaError('destroyed')` if `destroy()` comes first. A
+  bfcache restore does not re-settle it: watch `status` or `restored` instead. On
+  restore the status moves `suspended` -> `initializing` -> `active`, and `restored`
+  is emitted after `active`.
+- `leader.run` task signals abort with a `LeaderAbortReason`. After `lost`, `frozen`
+  or `suspended` the registration stays active: whatever the task then returns or
+  throws is ignored (not reported, not an end), and the task runs again on the next
+  grant, never while its previous invocation is still unsettled. After `stopped` or
+  `destroyed` the registration ends.
+- The open token is read from `openParam` in the document URL once, when
+  `createTabula` runs, so a router that rewrites the URL later does not lose it.
+
+`@thinkly/tabula-js/testing` exports the same core running on an in-memory runtime
+(simulated documents, lock table, channel, clock and lifecycle), so app tests exercise
+the real protocol.
+
+### Lock, channel and registry names
+
+| Name | Mode | Holder |
+|---|---|---|
+| `tabula-js:v1:<ns>:leader` | exclusive, queued | the leader; queued only while a `leader.run` registration is active |
+| `tabula-js:v1:<ns>:view:<role>` | exclusive, `ifAvailable` | the role owner |
+| `tabula-js:v2:<ns>:t:<epochId>` | exclusive | every epoch, for its whole life (membership) |
+| the same `t:` name, from peers | shared, queued | watchers (death detection) |
+| channel `tabula-js:v2:<ns>` | | nudges, presence, open and focus messages, app messages |
+| `globalThis[Symbol.for('tabula-js:v2:registry')]` | | live instances per namespace in this realm |
+
+`<ns>`, `<role>` and `<epochId>` are `encodeURIComponent` encoded. The leader and role
+names are exactly the 0.5 names, so 0.5 and 1.0 tabs exclude each other. The window
+name used by `open` is derived from the namespace and role and is not configurable.
+
+## 3. Guarantees
+
+### Exclusion
+
+- **G1. One leader, one owner per role.** Within one coordination domain and one
+  namespace, at most one document holds the leader lock, and at most one holds each
+  role lock, at any time, including mixed 0.5.x and 1.0 deployments. This is the
+  browser's Web Locks guarantee; Tabula adds no second path to authority.
+  - Lane: L1 (seeded schedules), L2 (three engines; mixed 0.5.0 and 1.0).
+  - Limits: the lock is exclusive; the work it guards is not. Loss is reported
+    asynchronously (G12), so an old task or role owner can overlap its successor
+    after `destroy()`, `pagehide`, a steal by another tab, or a `release-leader`
+    freeze, until it observes its aborted signal. No fairness or grant order (see
+    non-guarantees).
+- **G2. Never faked.** Where Web Locks are missing, or `query()` or `request()`
+  throws in the probe (for example a sandboxed opaque-origin iframe, S5 A24),
+  `capabilities().locks` is `unsupported`, `claim` returns `unsupported`,
+  `leader.run` ends with `unsupported`, `open` returns `unsupported`, owner reads
+  return unknown and `members.list()` returns `null`. `createTabula` never throws
+  for a missing capability.
+  - Lane: L1, L2 (capability removed in the page).
+
+### Observation
+
+- **G3. No heartbeats.** Membership, leader and role owners are read from the lock
+  table (`query()`, joined by `clientId` within one snapshot). A live document stays
+  a member while it holds its membership lock, which nothing times out: no timer,
+  heartbeat or visibility state removes it.
+  - Lane: L1 (throttled profile), L3 (a tab hidden 8 minutes or more stays listed;
+    a really frozen tab stays listed).
+  - Limits: headed browsers, natural memory-pressure discard and OS sleep are not
+    reached by automated lanes (L5).
+- **G4. Departure is discovered, not timed out.** When a document closes, crashes or
+  is discarded, the browser releases its locks; every peer's shared watcher on its
+  membership lock is granted, and the peer refreshes. No timer decides departure.
+  Every member is watched (no cap).
+  - Lane: L1, L2 (close, three engines), L3 (discard, crash; Chrome only).
+  - Limits: a frozen peer's watcher grant runs only at its resume (S7 X2); every
+    other peer watches independently. Crash and discard in Firefox and Safari are not
+    reached by automated lanes (L5).
+- **G5. Eventual discovery.** Each instance refreshes on a channel nudge, a watcher
+  grant, `visibilitychange`, `pageshow`, `resume`, `focus`, and a backstop interval
+  (about once a minute when hidden, by browser throttling). After the lock table
+  stops changing, every running instance reports it on its next refresh. Tabula
+  promises the current state eventually, not observation of every short-lived
+  participant.
+  - Lane: L1 (lost nudges, seeded schedules), L2.
+  - Limits: without `BroadcastChannel` there are no nudges: joins and owner changes
+    are seen at the next lifecycle event or backstop (up to about a minute hidden).
+- **G6. Unknown is a value.** Before the first snapshot, while `suspended`, and when
+  locks or `query()` are unsupported, reads return `{ kind: 'unknown' }` (owners) or
+  `null` (members), never "vacant" or "empty".
+  - Lane: L1.
+- **G7. Snapshots are ordered.** A snapshot from an older epoch or an older sequence
+  is dropped, so the lock-derived fields (membership, `self`, `isLeader`, `roles`,
+  owners) never move back to an older state.
+  - Lane: L1.
+  - Limits: `visible` and `meta` are hints (G8) and follow message order.
+- **G8. Hints are hints.** `visible` and `meta` in a member come from messages; they
+  are `'unknown'` / `undefined` until heard and may lag. An instance re-sends its
+  presence (visibility and last announced `meta`) when it starts an epoch, when its
+  visibility changes, when it calls `announce`, and when a snapshot shows a new
+  member, so a late joiner hears every live peer's meta. Its own entry reflects
+  `announce` at once. `self`, `isLeader` and `roles` come from the lock table.
+  - Lane: L1, L2.
+  - Limits: a peer that is frozen when a new member appears answers at its resume
+    (Chrome delivers channel messages to frozen pages, S7 X2, but Tabula defers its
+    own work while frozen).
+
+### Lifecycle
+
+- **G9. One lifetime per epoch.** A bfcache restore starts a new epoch with a new
+  `epochId` and emits `restored`. Nothing from the old epoch acts in the new one: its
+  handles have ended with `suspended`, its listeners on internal events, timers and
+  channel are gone, and its tasks' signals aborted with `suspended`. Roles are not
+  re-claimed (the app decides); `leader.run` registrations rejoin the queue, and a
+  task whose previous invocation has not settled is not started again until it does.
+  - Lane: L1, L3 (real bfcache round trip).
+- **G10. Tabula keeps nothing into the bfcache.** On `pagehide` every held lock is
+  released and every pending request aborted, and the channel is closed, so waiters
+  are granted and Tabula does not prevent caching. The app's own resources (an open
+  `EventSource`, an unload handler) can still prevent it.
+  - Lane: L1, L3 (Chrome: waiter granted and page restored, with held locks and
+    pending watchers).
+  - Limits: Firefox and Safari bfcache are not reachable by L2 (Playwright's Firefox
+    and WebKit never cache pages). Risk: an engine that keeps a lock into its cache
+    or refuses to cache after release. Tabula's behaviour is engine-independent
+    (everything is released on `pagehide`), so the risk is restorability, not
+    exclusion. Checked by L4 and L5 (owner actions).
+- **G11. Freeze.** Default `freeze: 'keep'`: a frozen document keeps every lock, so
+  exclusion is kept over availability. With `freeze: 'release-leader'` the leader
+  lock is released inside the `freeze` listener, the running tasks' signals abort
+  with `frozen`, and the registrations rejoin the queue on `resume`; a successor can
+  be granted before the frozen page resumes. While frozen, Tabula starts no query and
+  no lock request; channel messages that the browser delivers are recorded and
+  handled at `resume`, except app messages, which reach `channel.on` listeners as
+  the browser delivers them.
+  - Lane: L1, L3 (real freeze in Chrome).
+  - Limits: Firefox and Safari fire no `freeze` event, so `release-leader` is a
+    no-op there. Under `release-leader` an old task can overlap its successor after
+    resume until it observes its aborted signal.
+- **G12. A tab's authority ends at the tab.** Loss of a role or of leadership is
+  reported asynchronously (`handle.signal`, the task's `signal`); already-scheduled
+  work can run first, and effects already started still happen. Anything with effects
+  outside the page must be fenced by the server using `claimId` (a correlation id,
+  not an ordered fence: the server arbitrates).
+  - Lane: L1 (loss by steal, by teardown), documented in the guarded-edit recipe.
+- **G13. Teardown leaves no lock.** `destroy()` and `pagehide` resolve every held
+  lock's callback synchronously and abort every pending request before any step that
+  can throw; role and leader locks are released before the membership lock, so a
+  peer does not see a departing 1.0 owner as a 0.5 owner (`epochId: null`).
+  `destroy()` settles only when every lock this instance requested is released or
+  withdrawn. A lock granted after teardown began is released at once.
+  - Lane: L1 (destroy at every await point), L2.
+  - Limits: release order is a request to the browser; a peer snapshot taken between
+    two releases can still see a role owner whose membership is already gone, read
+    as `epochId: null`, until its next refresh.
+- **G14. One instance per namespace per realm.** A second `createTabula` with a live
+  namespace in the same realm (also from a second bundled copy of 1.x) throws
+  `TabulaError('duplicate')`. After `destroy()` has been called, a new instance may
+  be created; it starts only after every earlier instance of that namespace has
+  finished its teardown (teardowns chain, so `t1.destroy(); t2 = create();
+  t2.destroy(); t3 = create()` starts `t3` after `t1` and `t2`).
+  - Lane: L1, L2.
+
+### Leader
+
+- **G15. Leader tasks.** The instance queues for the leader lock only while at least
+  one registration is active and the instance is active. On grant every active task
+  runs with its own signal. `stop()` aborts the task's signal with `stopped` and
+  releases the lock after the task settles (if no other registration is active); a
+  task that never settles keeps the lock until `destroy()` or `pagehide`. A task that
+  throws or rejects without an abort is reported via `reportError` and its
+  registration ends with `error`; a task that returns without an abort ends with
+  `completed`. `done` never rejects.
+  - Lane: L1, L2, L3 (`release-leader` under real freeze).
+
+### Roles and open
+
+- **G16. Claim is immediate and a value.** `claim` never waits for another holder: it
+  returns `claimed`, `held` (with the owner from the latest snapshot), `aborted`
+  (signal already aborted), `unsupported`, or `not-ready` (before the first snapshot
+  or while suspended). A handle ends exactly once, with `released`, `lost`,
+  `suspended` or `destroyed`; aborting `options.signal` releases it.
+  - Lane: L1, L2.
+- **G17. Open decides synchronously.** `open` makes its decision from the current
+  snapshot and calls `window.open` in the same call stack, before any `await`, so a
+  call made inside a user gesture keeps the gesture. Results: `focused` (this epoch
+  holds a live `WindowProxy` bound to the current owner's `epochId`: `focus()` is
+  called on it), `already-open` (owned elsewhere; a `focus-request` is sent to the
+  owner), `opened` (the opened document claimed the role and its `opened` message,
+  carrying the token and its `epochId`, is confirmed by a snapshot),
+  `owned-unverified` (the role became owned and no matching `opened` message arrived
+  within a grace period), `blocked` (`window.open` returned `null`), `timeout`,
+  `superseded`, `suspended`, `destroyed`, `aborted`, `unsupported`, `not-ready`.
+  Every call settles. The opened document posts `opened` inside its grant callback,
+  before its general nudge.
+  - Lane: L1 (every outcome, settle under every barrier), L3 (popup allowed inside a
+    real gesture, `null` without one, in real Chrome).
+  - Limits: Chrome keeps activation for about 5 s across awaits (S5 A26); Firefox and
+    Safari are not measured, which is why nothing is awaited. A stale `owned` returns
+    `already-open`; a stale `vacant` opens one extra window whose claim returns
+    `held`. A `WindowProxy` whose owner changed, or that a cross-origin-opener policy
+    severed (S5 A22), is dropped instead of focused. `focus-request` reaches the
+    owner only if it runs 1.0 with a channel and is live and not frozen; a 0.5 owner
+    never gets it. Exclusion is never at risk.
+- **G18. Focus.** `focused` is reported only when `focus()` was called on this
+  epoch's own `WindowProxy` for that window. Tabula does not promise that the
+  browser foregrounds it. `focus-request` is delivery of a request, not focus.
+  - Lane: L3 (a tab opened by the opener is foregrounded by `focus()` inside a real
+    click in real Chrome, S6 A35).
+  - Limits: focus of a separate popup window was inconclusive in S6 and is L5; no
+    automated lane reaches Firefox or Safari focus (L5, owner action).
+
+### Channel, events, errors, reads
+
+- **G19. Channel.** `send` delivers to every other live instance of the namespace in
+  the domain, never to the sender. It returns `unsupported` without
+  `BroadcastChannel`, `not-ready` while initializing, `suspended` while suspended,
+  and throws `TabulaError('destroyed')` after `destroy()`, and
+  `TabulaError('invalid-argument')` for data that cannot be cloned, at call time.
+  Messages are hints: order and delivery between live documents were never broken in
+  2,000-message runs on four engines (S2), but delivery to a document that is frozen,
+  cached or dying is not promised. In Chrome a frozen page's `channel.on` listeners
+  can run while it is frozen (S7 X2).
+  - Lane: L1 (suspended, initializing), L2 (delivery on three engines).
+- **G20. Isolated listeners.** A throwing app listener is reported via `reportError`
+  and does not stop core handling or other listeners. Internal messages never reach
+  app listeners.
+  - Lane: L1.
+- **G21. Errors and reads.** Every rejection or throw from Tabula is a `TabulaError`
+  with a stable `code`. Arrays and objects returned by reads are frozen copies.
+  - Lane: L1.
+- **G22. Mixed deployment.** A 0.5.x tab and a 1.0 tab of one namespace exclude each
+  other on the leader and on every role. The 1.0 tab reads a 0.5 owner as
+  `{ kind: 'owned', epochId: null, self: false }`; 0.5.x is not changed. Nothing
+  else bridges: 0.5 tabs are not members, and channel messages and `focus-request`
+  do not cross between 0.5 and 1.0.
+  - Lane: L2 (a published 0.5.0 page next to a 1.0 page).
+
+## 4. Non-guarantees
+
+- Liveness of any kind of work: a hidden or frozen tab runs late or not at all.
+- That work guarded by a lock stops the moment the lock is lost (G1, G12).
+- Fairness or order of lock grants (FIFO was observed only headless; the memory
+  runtime permutes grants).
+- Focus of a window other than through the opener's `WindowProxy` in a gesture.
+- Coordination across profiles, private windows, origins or partitioned iframes.
+- Persistence: nothing is stored; a reload is a new document and a new epoch.
+- Shared state: not in 1.0 (no consumer asked for it).
+
+## 5. Evidence by lane
+
+| Guarantee | L1 | L2 | L3 | L4/L5 |
+|---|---|---|---|---|
+| G1 | yes | yes, mixed | | |
+| G2 | yes | yes | | |
+| G3 | yes | | hidden 8 min, freeze | headed, discard, OS sleep (L5) |
+| G4 | yes | close | discard, crash | Firefox, Safari discard (L5) |
+| G5-G8 | yes | G5, G8 | | |
+| G9 | yes | | bfcache | Safari bfcache |
+| G10 | yes | | bfcache | Firefox, Safari bfcache |
+| G11 | yes | | freeze | |
+| G12-G14 | yes | G13, G14 | | |
+| G15 | yes | yes | freeze | |
+| G16 | yes | yes | | |
+| G17 | yes | | popup | Firefox, Safari popups |
+| G18 | | | tab focus | popup-window focus; Firefox, Safari focus |
+| G19 | yes | yes | | |
+| G20, G21 | yes | | | |
+| G22 | | yes | | |
+
+The test files and their results are listed in
+[STATUS.md](../research/redesign-2026-12/STATUS.md).
