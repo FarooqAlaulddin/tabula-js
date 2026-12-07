@@ -32,7 +32,7 @@
 		"release:publish:next": "node scripts/release.mjs publish --tag next",
 		"published:check": "node scripts/verify-published.mjs",
 		"api:snapshot": "node scripts/snapshot-api-baseline.mjs",
-		"api:check": "pnpm api:snapshot && git diff --exit-code -- v1-milestone/api-baselines && test -z \"$(git status --porcelain -- v1-milestone/api-baselines)\""
+		"api:check": "pnpm api:snapshot && node scripts/check-api-baselines.mjs && git diff --exit-code -- v1-milestone/api-baselines && test -z \"$(git status --porcelain -- v1-milestone/api-baselines)\""
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "0.18.5",
