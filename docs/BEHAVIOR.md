@@ -167,12 +167,12 @@ operation tie-breakers. Peers that receive the same validated operation set conv
 regardless of delivery order. Deletes create tombstones that prevent delayed sets or
 snapshots from resurrecting a key for the workspace cohort's lifetime. See
 [state unit tests](../packages/tabula-legacy/src/__tests__/state.test.ts) and
-[state browser tests](../e2e/tests/state.spec.ts).
+state browser tests (removed in the 0.7 port: 0.7 has no shared state).
 
 **Automated:** startup has a bounded usable-readiness budget, not a bounded completeness
 promise. Missing peers produce observable `repairing` status; retained late responses
 continue merging until the current live peer set is complete. See
-[state browser tests](../e2e/tests/state.spec.ts) and
+state browser tests (removed in the 0.7 port: 0.7 has no shared state) and
 [synchronization unit tests](../packages/tabula-legacy/src/__tests__/coordinator.test.ts).
 
 **Automated scope:** deterministic last-write-wins ordering does not merge concurrent
