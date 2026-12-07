@@ -170,6 +170,7 @@ API changes after the freeze:
 - Commit `chore: release the new core as 0.7.0, not 1.0.0` (owner decision, 2026-12-07: the redesign is a large change, not a stable 1.0): no API change. Baseline `1.0.0` removed (never published), `v1-milestone/api-baselines/0.7.0` added in the same commit; `diff -r` against `1.0.0-next.0` differs only in the version, the package tree hash and the tarball file name.
 - Commit `fix: third critic findings K1-K14 and R1-R18`, baseline `0.7.0` regenerated in the same commit (`diff` against `1.0.0-next.0`). Main entry: `Status` adds `frozen` (K2: a frozen instance says so); `LeaderAbortReason` adds `completed` and `error` (K1: the task signal aborts however the invocation ends); `OpenResult`'s `owner` narrowed to the owned case (K13: an open result always names a holder); `WindowLike.close()` (K3: a window that is not ours is closed); `announce(meta: P & ({} | null))` (K4a: `undefined` is refused, and now by the type too); `send` takes no data argument when the message type allows `undefined` (K4b). Testing entry: the same, plus `Runtime.now()` removed (nothing called it), `Runtime.clearTimeout` documented to ignore null, and the memory runtime's test hooks used by the R10 cells and R14-R16 (`Task.timer` and `port`, `World.options` readable, `World.timersOf`, `World.hasPendingDelivery`, `MemoryWindow.severed` and `close()`, `MemoryWindow.opener` reassignable). The `0.7.0` declaration files are now tracked (`git add -f`: a `dist` ignore rule had kept them out of the commit that created the baseline; its manifest's hashes were already checked).
 - Commit `chore: remove the 1.0.0-next.0 API snapshot` (owner decision: no 1.0.0): no API change. The pre-decision snapshot `1.0.0-next.0` is removed; `0.7.0` is the frozen baseline. The lines above that cite it are the record of what was compared at the time.
+- Commit `fix: re-nudge peers once the lock table stops listing a release` (owner decision, 2026-12-07), baseline `0.7.0` regenerated in the same commit. Testing entry only (the main entry's declarations are unchanged): `WorldOptions.releaseLag`, which models WebKit settling a release before `query()` drops the lock, and the private `World.drop` it uses.
 
 ### Budget
 
@@ -189,6 +190,7 @@ Measurement rules, fixed so the number cannot drift:
 | After G21 meta copying and freezing (N1) and the `WindowLike` export | 1,346 + 32 + 115 = 1,493 | 7,038 B |
 | After the core review fixes C1-C25 (see Core hardening) | 1,516 + 32 + 132 = 1,680 | 7,835 B |
 | After the third critic's fixes K1-K14 and R1-R18 (see Third critic) | 1,623 + 32 + 125 = 1,780 | 8,160 B (8,179 B as the package gate measures it) |
+| After the WebKit trailing-release fix (G5, found by the e2e port) | 1,644 + 32 + 125 = 1,801 | 8,238 B (8,265 B as the package gate measures it) |
 
 The third row's step removed duplicated paths (four shared helpers replacing repeated try/catch, rebuild and freeze-and-resolve code), dead state (an unread registry version, a write-only hold state, a settled flag made redundant by promises settling once, and a flag that always equalled `frozen`) and pass-through wrappers, and shortened multi-line comments to one line each with their guarantee ids kept. The wire envelope's one-letter keys are a deliberate size choice and carry a legend in `core.ts`. Command output (2026-12-07):
 
@@ -224,6 +226,18 @@ $ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula
     1780 total
 $ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
     8160
+```
+
+**Owner decision: both limits after the WebKit trailing-release fix (decided 2026-12-07: the line limit is raised to 1,801 and the size limit to 8,265 B as the package gate measures it, the measured size after the fix).** Porting `e2e/` to 0.7.0 found a WebKit failure: in 3 of 300 runs of the roles spec a peer read a released role as owned for more than 5 s. Cause, from traces of failing runs: WebKit settles a lock request (the releaser then sends its nudge) before `locks.query()` stops listing the lock, so a peer that refreshes on that nudge reads the old owner and keeps it until the 15 s backstop. What pushed the core over: the releaser now remembers the lock names it released with a nudge; while its own snapshot still lists one of them as held by this client it reads the table again, and once no snapshot does it nudges the peers a second time (G5). The set is limited to locks this instance released, so a lock taken by a steal or a re-claim is never chased (an earlier draft that checked every lock the client was listed for looped on a stolen role and failed R10). Proof: lane 1 `observation.test.ts` (a role release and a leader release under a simulated 50 ms table lag; both fail without the fix), the WebKit roles spec 300 of 300 with the fix. The memory runtime gains a `releaseLag` option that models the lag. The code was not compressed to fit. Command output (2026-12-07):
+
+```
+$ wc -l packages/tabula/src/core.ts packages/tabula/src/index.ts packages/tabula/src/runtime.ts
+    1644 packages/tabula/src/core.ts
+      32 packages/tabula/src/index.ts
+     125 packages/tabula/src/runtime.ts
+    1801 total
+$ pnpm exec esbuild packages/tabula/src/index.ts --bundle --minify --format=esm | gzip -9 | wc -c
+    8238
 ```
 
 Before the review fixes, 1,493 lines left 7 under the limit. A further fix that crosses it is recorded here as an owner decision with its size and cause; the code is not compressed to fit.

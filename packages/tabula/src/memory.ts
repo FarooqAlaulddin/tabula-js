@@ -40,6 +40,11 @@ export interface WorldOptions {
 	 * and receiver is kept; across senders, and against lock grants, it is not.
 	 */
 	channelJitter?: number
+	/**
+	 * WebKit: a held lock's request settles this many ms before the table drops it, so a
+	 * query() in between still lists the lock and waiters still wait (default 0).
+	 */
+	releaseLag?: number
 }
 
 export interface DocumentOptions {
@@ -150,6 +155,7 @@ export class World {
 			crashDelay: options.crashDelay ?? 250,
 			queryLatency: options.queryLatency ?? 3,
 			channelJitter: options.channelJitter ?? 2,
+			releaseLag: options.releaseLag ?? 0,
 		}
 		this.profile = options.profile ?? 'chrome-158'
 		this.random = xorshift(this.options.seed)
@@ -361,9 +367,18 @@ export class World {
 
 	private finish(request: Request, settle: () => void): void {
 		if (request.doc.state === 'dead') return
+		if (request.held && this.options.releaseLag > 0) {
+			settle()
+			this.schedule(null, this.options.releaseLag, () => this.drop(request))
+			return
+		}
+		this.drop(request, settle)
+	}
+
+	private drop(request: Request, settle?: () => void): void {
 		const index = this.requests.indexOf(request)
 		if (index !== -1) this.requests.splice(index, 1)
-		settle()
+		settle?.()
 		if (request.held) this.process(request.name)
 	}
 
