@@ -37,7 +37,7 @@ const unions: Array<[string, RegExp, RegExp]> = [
 	[
 		'LeaderAbortReason',
 		/type LeaderAbortReason = ([^\n]+)/,
-		/export type LeaderAbortReason = ([^\n]+)/,
+		/export type LeaderAbortReason =([\s\S]*?)\nexport /,
 	],
 	[
 		'LeaderRegistration.done reason',

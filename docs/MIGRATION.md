@@ -33,7 +33,7 @@ The behaviour of 0.7 is specified, guarantee by guarantee, in
 |---|---|
 | `createWorkspace(namespace, options)` | `createTabula({ namespace, freeze, openParam })` |
 | `workspace.ready` | `tabs.ready`: resolves with the capabilities when the instance is active |
-| `workspace.status()` | `tabs.status()`: `initializing`, `active`, `suspended` or `destroyed` |
+| `workspace.status()` | `tabs.status()`: `initializing`, `active`, `frozen`, `suspended` or `destroyed` (`frozen` from a `freeze` event to `resume`) |
 | `workspace.state` | removed: keep truth on the server; use `channel` for notifications |
 | `workspace.tabs.list()` | `tabs.members.list()`: `null` while unknown |
 | `workspace.tabs.current().id` | `tabs.epochId()`: new on every load and every bfcache restore |
@@ -92,7 +92,9 @@ void registration.stop()
 ```
 
 The signal's reason says why the task stopped: `stopped`, `lost`, `frozen`,
-`suspended` or `destroyed`. A leader keeps its lock while its page is frozen.
+`suspended` or `destroyed`, or `completed` and `error` when the task itself returned
+or threw; the signal aborts however the invocation ends, so cleanup bound to it always
+runs. A leader keeps its lock while its page is frozen.
 `createTabula({ namespace, freeze: 'release-leader' })` gives the lock up on
 freeze so another tab can lead. That is only safe when the leader's work is
 idempotent, because the frozen task can overlap its successor after resume (G11).

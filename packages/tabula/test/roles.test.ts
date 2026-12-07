@@ -310,18 +310,19 @@ describe('G17 open decides synchronously', () => {
 		expect(status).toBe('owned-unverified')
 	})
 
-	it('a second open while pending and live focuses the window and returns the same call', async () => {
+	it('a second open while pending and live focuses the window and joins the same call', async () => {
 		const w = newWorld()
 		const { t, doc } = await mountActive(w)
 		const children = popups(w, null)
 		const p1 = doc.gesture(() => t.roles.open('r', URL1))
 		const win = (w as any).lastWindow
 		void win
+		await w.advance(10) // the window's document loads as a browser task
 		const p2 = doc.gesture(() => t.roles.open('r', URL1))
-		expect(p2).toBe(p1)
 		expect(children).toHaveLength(1)
 		await w.settle(11_000)
 		expect((await p1).status).toBe('timeout')
+		expect(await p2).toEqual(await p1)
 	})
 
 	it('superseded: the pending window is gone, a new open replaces it', async () => {
@@ -329,10 +330,12 @@ describe('G17 open decides synchronously', () => {
 		const { t, doc } = await mountActive(w)
 		const children = popups(w, null)
 		const p1 = doc.gesture(() => t.roles.open('r', URL1))
+		await w.advance(10) // the window's document loads as a browser task
 		await children[0]!.doc.close()
 		expect(children[0]!.doc.state).toBe('dead')
 		const p2 = doc.gesture(() => t.roles.open('r', URL1))
 		expect(await p1).toMatchObject({ status: 'superseded' })
+		await w.advance(10)
 		expect(children).toHaveLength(2)
 		await w.settle(11_000)
 		expect((await p2).status).toBe('timeout')

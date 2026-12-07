@@ -1,11 +1,13 @@
 // The composed barrier matrix (MASTERPLAN section 8, lane 3): A owns membership, leadership
 // and a role; B observes and waits; C opens the role. A is paused at one of three barriers
-// and then suffers one of four events. Run with the channel on, then with it disabled.
+// and then suffers one of four events. Run with the channel on, then with it disabled, and
+// under both freeze policies ('keep' and 'release-leader', CONTRACT-v2 G11).
 import { sleep } from './lib.mjs'
 
 const ROLE = 'editor'
 const BARRIERS = ['grant', 'nudge', 'release']
 const EVENTS = ['freeze', 'bfcache', 'destroy', 'crash']
+const POLICIES = ['keep', 'release-leader']
 const OPEN_TIMEOUT = 4000
 // Without a channel, owner changes are seen at the backstop (15 s, CONTRACT-v2 section on limits).
 const SETTLE_ON = 10000
@@ -95,7 +97,6 @@ function checkReader(who, state, truth, dead) {
 			const own = held.epoch !== null && held.epoch === state.epochId
 			problems.push({
 				a: 'converged',
-				known: own && read.kind === 'vacant' ? 'self-vacant' : null,
 				msg: `${who} ${what} reads ${read.kind}, holder is ${held.epoch ?? 'orphan'}${own ? ' (itself)' : ''}`,
 			})
 		}
@@ -104,11 +105,21 @@ function checkReader(who, state, truth, dead) {
 }
 
 async function runCell(chrome, base, cell, n) {
-	const { barrier, event, chan } = cell
+	const { barrier, event, chan, policy } = cell
 	const ns = `l3-${n}`
 	const res = { assertions: [], notes: [] }
 	const check = (name, ok, detail = '') => res.assertions.push({ name, ok: !!ok, detail })
 	const known = new Set((await chrome.targets()).map((t) => t.targetId))
+	// The leader lock is exclusive: no sample of the lock table may show two holders.
+	let maxLeaderHolders = 0
+	let tableSamples = 0
+	const sampled = async (page) => {
+		const table = await lockTable(chrome, page, ns)
+		tableSamples += 1
+		const holders = table.held.filter((l) => l.name === names(ns).leader).length
+		maxLeaderHolders = Math.max(maxLeaderHolders, holders)
+		return table
+	}
 	const pages = []
 	const url = (q = '') => `${base}/harness.html?${chan === 'off' ? 'nochan=1&' : ''}${q}`
 	let A = null
@@ -122,16 +133,17 @@ async function runCell(chrome, base, cell, n) {
 		pages.push(B)
 		C = await chrome.newPage(url())
 		pages.push(C)
-		await l3(chrome, A, `create({ namespace: ${JSON.stringify(ns)} })`)
+		const opts = `{ namespace: ${JSON.stringify(ns)}, freeze: ${JSON.stringify(policy)} }`
+		await l3(chrome, A, `create(${opts})`)
 		await l3(chrome, A, 'ready()')
 		l3(chrome, A, 'runLeader()')
 		await until(() => l3(chrome, A, 'state()').then((s) => s.leaderRunning), 5000, 'A leader start')
-		await l3(chrome, B, `create({ namespace: ${JSON.stringify(ns)} })`)
+		await l3(chrome, B, `create(${opts})`)
 		await l3(chrome, B, 'ready()')
 		await l3(chrome, B, 'runLeader()')
-		await l3(chrome, C, `create({ namespace: ${JSON.stringify(ns)} })`)
+		await l3(chrome, C, `create(${opts})`)
 		await l3(chrome, C, 'ready()')
-		const target = `${base}/harness.html?auto=${ROLE}&ns=${ns}`
+		const target = `${base}/harness.html?auto=${ROLE}&ns=${ns}&freeze=${policy}`
 		await l3(
 			chrome,
 			C,
@@ -164,7 +176,7 @@ async function runCell(chrome, base, cell, n) {
 		).catch(() => null)
 		check('barrier-reached', reached, reached ? '' : `gate never reached ${barrier}`)
 		if (!reached) return res
-		const table0 = await lockTable(chrome, B, ns)
+		const table0 = await sampled(B)
 		const truth0 = truthOf(table0, ns)
 		const clientA = [...truth0.epochOfClient].find(([, e]) => e === epochA)?.[0] ?? null
 		check(
@@ -195,6 +207,22 @@ async function runCell(chrome, base, cell, n) {
 			await sleep(200)
 			await chrome.freeze(A)
 			await sleep(1500)
+			// While A is frozen: the policy decides who holds the leader lock (G11).
+			const frozenTable = await sampled(B)
+			const holder = truthOf(frozenTable, ns).leader
+			const bLeadsFrozen = (await l3(chrome, B, 'state()')).leaderRunning === true
+			if (policy === 'keep')
+				check(
+					'frozen-keeps-leader-lock',
+					holder?.epoch === epochA && !bLeadsFrozen,
+					`holder ${holder?.epoch ?? 'none'} (A ${epochA}) B leads ${bLeadsFrozen}`,
+				)
+			else
+				check(
+					'frozen-released-leader-lock',
+					holder?.epoch !== epochA && holder?.epoch === epochB && bLeadsFrozen,
+					`holder ${holder?.epoch ?? 'none'} (A ${epochA} B ${epochB}) B leads ${bLeadsFrozen}`,
+				)
 			await clickOpen()
 		} else if (event === 'bfcache') {
 			await chrome.bfcacheAway(A, `${base}/away.html`)
@@ -252,6 +280,19 @@ async function runCell(chrome, base, cell, n) {
 				fz && rs && fz.ticks === rs.ticks && rs.t - fz.t >= 1000,
 				`freeze event ${!!fz} resume event ${!!rs} ticks ${fz?.ticks}->${rs?.ticks} dur ${rs && fz ? rs.t - fz.t : '?'}ms`,
 			)
+			const aborts = log.filter((e) => e.k === 'leader-abort' && e.t >= fz.t && e.t <= rs.t)
+			if (policy === 'keep')
+				check(
+					'keep-no-abort-at-freeze',
+					aborts.length === 0,
+					`aborts in freeze window ${JSON.stringify(aborts.map((e) => e.reason))}`,
+				)
+			else
+				check(
+					'release-aborts-frozen',
+					aborts.length === 1 && aborts[0].reason === 'frozen',
+					`aborts in freeze window ${JSON.stringify(aborts.map((e) => e.reason))}`,
+				)
 		} else if (event === 'bfcache') {
 			await chrome.bfcacheBack(A)
 			const back = await until(
@@ -297,7 +338,7 @@ async function runCell(chrome, base, cell, n) {
 		let states = {}
 		const t0 = Date.now()
 		while (Date.now() - t0 < (chan === 'off' ? SETTLE_OFF : SETTLE_ON)) {
-			table = await lockTable(chrome, B, ns)
+			table = await sampled(B)
 			const truth = truthOf(table, ns)
 			problems = []
 			states = {}
@@ -310,10 +351,15 @@ async function runCell(chrome, base, cell, n) {
 		}
 		res.notes.push(`settled=${problems.length === 0 ? `${Date.now() - t0}ms` : 'NO'}`)
 		await sleep(400)
-		table = await lockTable(chrome, B, ns)
+		table = await sampled(B)
 		const truth = truthOf(table, ns)
 
 		const falseOwned = problems.filter((p) => p.a === 'false-owned')
+		check(
+			'at-most-one-leader-holder',
+			maxLeaderHolders <= 1,
+			`max leader lock holders ${maxLeaderHolders} over ${tableSamples} samples`,
+		)
 		check('no-false-owned', falseOwned.length === 0, falseOwned.map((p) => p.msg).join('; '))
 		const converged = problems.filter((p) => p.a === 'converged')
 		res.converged = converged
@@ -325,8 +371,7 @@ async function runCell(chrome, base, cell, n) {
 			for (const who of ['B', 'C']) {
 				for (const e of states[who]?.incoming ?? []) {
 					const m = e.message
-					if (e.t > tDead + 250 && m && dead.has(m.e))
-						late.push(`${who} got ${m.k} from dead ${m.e}`)
+					if (e.t > tDead && m && dead.has(m.e)) late.push(`${who} got ${m.k} from dead ${m.e}`)
 				}
 			}
 			if (aAlive) {
@@ -415,12 +460,13 @@ async function runCell(chrome, base, cell, n) {
 export async function runBarrier({ chrome, base }) {
 	const cells = []
 	const only = process.argv.slice(3)
-	for (const chan of ['on', 'off'])
-		for (const barrier of BARRIERS)
-			for (const event of EVENTS) {
-				const label = `barrier=${barrier} event=${event} channel=${chan}`
-				if (only.every((f) => label.includes(f))) cells.push({ chan, barrier, event })
-			}
+	for (const policy of POLICIES)
+		for (const chan of ['on', 'off'])
+			for (const barrier of BARRIERS)
+				for (const event of EVENTS) {
+					const label = `barrier=${barrier} event=${event} channel=${chan} freeze=${policy}`
+					if (only.every((f) => label.includes(f))) cells.push({ chan, barrier, event, policy })
+				}
 	let passed = 0
 	let failed = 0
 	const failures = []
@@ -430,20 +476,14 @@ export async function runBarrier({ chrome, base }) {
 		const t0 = Date.now()
 		const res = await runCell(chrome, base, cell, n)
 		const bad = res.assertions.filter((a) => !a.ok)
-		const label = `barrier=${cell.barrier} event=${cell.event} channel=${cell.chan}`
-		const knownOnly =
-			bad.length > 0 &&
-			bad.every((a) => a.name === 'converged') &&
-			(res.converged ?? []).every((p) => p.known === 'self-vacant')
+		const label = `barrier=${cell.barrier} event=${cell.event} channel=${cell.chan} freeze=${cell.policy}`
 		if (bad.length === 0) {
 			passed += 1
 			console.log(`PASS ${label} [${res.notes.join(' ')}] (${Date.now() - t0}ms)`)
 		} else {
 			failed += 1
 			failures.push({ label, bad })
-			console.log(
-				`FAIL${knownOnly ? '[known-bug:leader-self-vacant]' : ''} ${label} [${res.notes.join(' ')}]`,
-			)
+			console.log(`FAIL ${label} [${res.notes.join(' ')}]`)
 			for (const a of bad) console.log(`     - ${a.name}: ${a.detail}`)
 		}
 	}

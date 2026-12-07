@@ -189,6 +189,7 @@ describe('C18 open arguments and platform failures (G21)', () => {
 		await w.settle()
 		const win = {
 			closed: false,
+			close: () => {},
 			focus: () => {
 				throw new Error('severed')
 			},

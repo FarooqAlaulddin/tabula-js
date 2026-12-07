@@ -31,6 +31,7 @@ export interface Port {
 export interface WindowLike {
 	readonly closed: boolean
 	focus(): void
+	close(): void
 }
 export type LifecycleEvent =
 	| 'pagehide'
@@ -43,8 +44,8 @@ export type LifecycleEvent =
 export interface Runtime {
 	readonly locks: Locks | null
 	channel(name: string): Port | null
-	now(): number
 	setTimeout(fn: () => void, ms: number): unknown
+	/** Ignores a handle that is null, as the browser's does. */
 	clearTimeout(handle: unknown): void
 	listen(event: LifecycleEvent, fn: (persisted: boolean) => void): () => void
 	hidden(): boolean
@@ -78,15 +79,8 @@ export function browserRuntime(): Runtime {
 	try {
 		nativeLocks = g.navigator?.locks ?? null
 	} catch {}
+	// The native LockManager already has this shape: request() and query() with held and pending arrays.
 	const locks: Locks | null = nativeLocks
-		? {
-				request: (name, options, callback) => nativeLocks.request(name, options, callback),
-				query: async () => {
-					const table = await nativeLocks.query()
-					return { held: table.held ?? [], pending: table.pending ?? [] }
-				},
-			}
-		: null
 	return {
 		locks,
 		channel(name) {
@@ -104,9 +98,8 @@ export function browserRuntime(): Runtime {
 				return null
 			}
 		},
-		now: () => g.performance?.now() ?? Date.now(),
-		setTimeout: (fn, ms) => g.setTimeout(fn, ms),
-		clearTimeout: (handle) => g.clearTimeout(handle),
+		setTimeout: g.setTimeout.bind(g), // bound: native timers throw on another `this`
+		clearTimeout: g.clearTimeout.bind(g),
 		listen(event, fn) {
 			const target =
 				event === 'freeze' || event === 'resume' || event === 'visibilitychange' ? doc : win
