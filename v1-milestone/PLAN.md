@@ -1,5 +1,10 @@
 # Tabula V1 Feature Milestone -> 0.8.0 Master Plan
 
+> **Superseded.** This plan is stopped. The 0.7.0 and 0.8.0 train is replaced by the
+> redesign in [research/redesign-2026-12/MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
+> following [docs/REVIEW-2026-12.md](../docs/REVIEW-2026-12.md). P6-001, P6-002 and P7-001
+> are blocked.
+
 Goal: turn the current `0.1.0` source baseline into a published, feature-complete,
 production-credible `0.8.0` of Tabula's deliberately narrow product: a thin,
 removable coordination layer that lets same-origin desktop web apps treat browser
@@ -214,6 +219,6 @@ P4-003 -> P5-001 -> P5-002 -> P6-001 -> P6-002 -> P7-001
 | P5-002 | Stabilize through evidence-resetting 0.x releases | human | done |
 | P5-003 | Close the burn-in evidence gate | human | dropped |
 | P5-004 | Feedback from a Plone/Volto application evaluated for adoption | agent | done |
-| P6-001 | Build and verify the 0.7.0 release-readiness candidate | agent | todo |
-| P6-002 | Approve the 0.8.0 milestone gate | human | todo |
-| P7-001 | Publish 0.8.0 and close the v1 feature milestone | human | todo |
+| P6-001 | Build and verify the 0.7.0 release-readiness candidate | agent | blocked |
+| P6-002 | Approve the 0.8.0 milestone gate | human | blocked |
+| P7-001 | Publish 0.8.0 and close the v1 feature milestone | human | blocked |

@@ -2,7 +2,7 @@
 id: P6-001
 title: Build and verify the 0.7.0 release-readiness candidate
 phase: 6
-status: todo
+status: blocked
 depends_on: [P5-002]
 owner: agent
 scope: frozen 0.7.0 artifact + complete independent verification
@@ -53,5 +53,7 @@ Candidate changeset/release notes, manifests/snapshots, compatibility fixtures, 
 manual evidence, and this Outcome.
 
 ## Outcome
+
+Blocked: superseded by the 2026-12 redesign; see [docs/REVIEW-2026-12.md](../../docs/REVIEW-2026-12.md).
 
 (pending)

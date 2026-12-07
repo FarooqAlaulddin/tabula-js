@@ -2,7 +2,7 @@
 id: P6-002
 title: Approve the 0.8.0 milestone gate
 phase: 6
-status: todo
+status: blocked
 depends_on: [P6-001]
 owner: human
 scope: criterion-by-criterion release approval
@@ -53,5 +53,7 @@ owning phase; this task cannot waive or edit the underlying requirement.
 This Outcome and final release-note approval.
 
 ## Outcome
+
+Blocked: superseded by the 2026-12 redesign; see [docs/REVIEW-2026-12.md](../../docs/REVIEW-2026-12.md).
 
 (pending)

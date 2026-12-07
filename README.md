@@ -87,6 +87,17 @@ the same core API at their integration boundary. The npm package documentation i
 an executable React `useSyncExternalStore` example built directly against the packed
 core artifact.
 
+## Known issues in 0.5.x
+
+- **M1:** a hidden, throttled tab is pruned by its peers after 15 s and is not re-admitted until it is visible. Workaround: set `timeout: 60000` or more.
+- **D1:** an invalid pre-ready `state.set`, or a throwing listener during the queue flush, fails the workspace and drops the rest of the queued calls.
+- **D2 and N3:** calling `destroy()` while a claim waits for its lock leaves the lock held until unload, so a remount conflicts with itself. Held-lock callbacks keep a lock after teardown.
+- **D3:** after sleep or a forward clock jump, the first tab to tick prunes every peer and membership stays one-sided. A backward jump keeps ghost peers alive.
+
+Minimum browser floor: Chrome/Edge 98, Firefox 96, Safari 15.4.
+
+New adoption is not recommended until the 1.0 core ships. See [the redesign master plan](research/redesign-2026-12/MASTERPLAN.md).
+
 ## Important boundaries
 
 - State is memory-only and disappears when the final tab closes.
