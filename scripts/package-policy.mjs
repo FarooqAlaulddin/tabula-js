@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 const requiredExportFiles = [
 	'dist/index.js',
 	'dist/index.cjs',
@@ -64,4 +66,19 @@ export function validateGzipSize(actualBytes, budgetBytes) {
 	if (actualBytes > budgetBytes) {
 		throw new Error(`core browser bundle is ${actualBytes} bytes gzip; budget is ${budgetBytes}`)
 	}
+}
+
+// A validated tarball may be written only to the release folder or to the API
+// snapshot's own temporary folder (a direct child of the OS temp folder).
+export function validatePackageOutput(output, { root, tmp }) {
+	const normalized = path.resolve(output)
+	const directory = path.dirname(normalized)
+	const release = directory === path.join(root, 'release-artifacts')
+	const snapshot =
+		path.dirname(directory) === path.resolve(tmp) &&
+		path.basename(directory).startsWith('tabula-api-baseline-')
+	if (!normalized.endsWith('.tgz') || !(release || snapshot)) {
+		throw new Error(`invalid validated-package output path: ${normalized}`)
+	}
+	return normalized
 }

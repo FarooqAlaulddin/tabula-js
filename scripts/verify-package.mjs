@@ -13,6 +13,7 @@ import {
 	validateExportFiles,
 	validateGzipSize,
 	validateManifest,
+	validatePackageOutput,
 	validateTarEntries,
 } from './package-policy.mjs'
 
@@ -279,12 +280,8 @@ try {
 	const packageOutput = process.env.TABULA_PACKAGE_OUTPUT
 	if (packageOutput) {
 		if (suppliedPackage) throw new Error('cannot copy a supplied package as a release candidate')
-		const normalizedOutput = path.resolve(packageOutput)
-		const allowedDirectory = path.join(root, 'release-artifacts')
-		if (path.dirname(normalizedOutput) !== allowedDirectory || !normalizedOutput.endsWith('.tgz')) {
-			throw new Error(`invalid validated-package output path: ${normalizedOutput}`)
-		}
-		await mkdir(allowedDirectory, { recursive: true })
+		const normalizedOutput = validatePackageOutput(packageOutput, { root, tmp: tmpdir() })
+		await mkdir(path.dirname(normalizedOutput), { recursive: true })
 		await copyFile(tarball, normalizedOutput)
 	}
 
