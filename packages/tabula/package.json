@@ -1,6 +1,6 @@
 {
 	"name": "@thinkly/tabula-js",
-	"version": "1.0.0-next.0",
+	"version": "1.0.0",
 	"description": "Coordinate browser tabs as views of a single workspace",
 	"repository": {
 		"type": "git",
