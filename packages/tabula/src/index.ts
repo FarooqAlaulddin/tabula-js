@@ -1,31 +1,31 @@
-export { createWorkspace } from '@tabula/tabula'
+import { type Tabula, type TabulaOptions, createTabulaOn } from './core'
+import { browserRuntime } from './runtime'
+
 export type {
-	TabMeta,
-	ViewClaimToken,
-	ViewClaimResult,
-	WorkspaceOptions,
-	ViewOpenOptions,
-	ViewHandle,
-	Workspace,
-	WorkspaceState,
-	WorkspaceViews,
-	WorkspaceTabs,
-	WorkspaceEventMap,
-	ViewClaimedEvent,
-	ViewVacantEvent,
-	ViewConflictEvent,
-	LeaderChangeEvent,
-	ProtocolIncompatibleEvent,
-	ProtocolVersion,
-	WorkspaceLifecycle,
-	WorkspaceStatus,
-	WorkspaceSyncState,
-} from '@tabula/tabula'
-export {
-	CapabilityError,
-	StorageCorruptionError,
-	StorageOperationError,
-	ViewAlreadyClaimedError,
-	WorkspaceDestroyedError,
-	WorkspaceFailedError,
-} from '@tabula/tabula'
+	Capabilities,
+	ClaimResult,
+	EndReason,
+	ErrorCode,
+	LeaderAbortReason,
+	LeaderEnd,
+	LeaderRegistration,
+	ListenOptions,
+	Member,
+	OpenOptions,
+	OpenResult,
+	Owner,
+	RoleHandle,
+	SendResult,
+	Status,
+	Support,
+	Tabula,
+	TabulaOptions,
+} from './core'
+export { TabulaError } from './core'
+
+/** Creates the Tabula instance for one namespace in this document (docs/CONTRACT-v2.md). */
+export function createTabula<M extends object = Record<string, unknown>, P = unknown>(
+	options: TabulaOptions,
+): Tabula<M, P> {
+	return createTabulaOn<M, P>(browserRuntime(), options)
+}

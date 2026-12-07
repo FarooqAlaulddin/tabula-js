@@ -43,5 +43,15 @@
 			"research",
 			"test-results"
 		]
-	}
+	},
+	"overrides": [
+		{
+			"include": ["packages/tabula/test/**"],
+			"linter": {
+				"rules": {
+					"style": { "noNonNullAssertion": "off" }
+				}
+			}
+		}
+	]
 }

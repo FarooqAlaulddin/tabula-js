@@ -37,6 +37,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Platform API lint
+        run: pnpm lint:platform
+
       - name: Build
         run: pnpm build
 
@@ -45,6 +48,9 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+      - name: Conformance on the memory runtime (lane 2)
+        run: pnpm exec vitest run --config conformance/vitest.config.ts
 
   browser:
     name: E2E (${{ matrix.engine }})
@@ -80,6 +86,9 @@ jobs:
 
       - name: Run ${{ matrix.engine }} suite
         run: pnpm exec playwright test --config e2e/playwright.config.ts --project=${{ matrix.engine }}
+
+      - name: Run ${{ matrix.engine }} conformance (lane 2)
+        run: pnpm exec playwright test --config conformance/playwright.config.ts --project=${{ matrix.engine }}
 
       - name: Retain browser failure evidence
         if: failure()
