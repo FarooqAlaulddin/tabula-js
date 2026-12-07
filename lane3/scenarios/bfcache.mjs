@@ -34,8 +34,7 @@ async function roundTrip(ctx, ns, withPeer) {
 		await l3(chrome, B, 'runLeader()')
 	}
 	const O = await observerPage(ctx)
-	await chrome.activate(O)
-	await sleep(500)
+	await chrome.activate(O, B ? [A, B] : [A])
 	const sA0 = await l3(chrome, A, 'state()')
 	const epochA = sA0.epochId
 	const epochB = B ? (await l3(chrome, B, 'state()')).epochId : null

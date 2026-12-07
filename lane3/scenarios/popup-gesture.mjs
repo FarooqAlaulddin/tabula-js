@@ -23,7 +23,6 @@ export async function run(ctx) {
 	const target = `${base}/harness.html?auto=${ROLE}&ns=${ns}`
 	await l3(chrome, C, `configureOpen(${q(ROLE)}, ${q(target)}, 4000)`)
 	await chrome.activate(C)
-	await sleep(500)
 	const pre = await chrome.ev(
 		C,
 		'JSON.stringify({ vis: document.visibilityState, active: navigator.userActivation.isActive, been: navigator.userActivation.hasBeenActive })',

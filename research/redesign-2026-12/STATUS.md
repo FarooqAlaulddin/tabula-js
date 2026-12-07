@@ -414,12 +414,14 @@ Lane 3 runs the real core, unbundled from `packages/tabula/src`, in real Chrome 
 | Crash (G4) | PASS | `crash` | `Target.targetCrashed` | peers dropped A and B led about 230 ms after `Page.crash` |
 | Popup inside a gesture | PASS | `popup-gesture` | `navigator.userActivation.isActive` true at the call inside a real `Input.dispatchMouseEvent` click | `opened` in 24 ms and the popup claimed the role; control: a timer call 7.5 s later, `isActive` false, returned `blocked` with no popup target |
 | Focus | PASS | `focus` | popup `hidden` and unfocused before the second open, inside a real click | `focused`: popup visible and `hasFocus`; a tab without the `WindowProxy` got `already-open` and the owner one `focus-request` |
-| Barrier test on the real core | PASS | `lane3/run.mjs barrier` | each cell pauses the real core at its barrier (grant, nudge, release) and fires its event (freeze, bfcache, destroy, crash), channel on and off | 24 of 24: every open settles, the lock table converges, no lock leaks, no old-epoch action |
+| Barrier test on the real core | PASS | `lane3/run.mjs barrier` | each cell pauses the real core at its barrier (grant, nudge, release) and fires its event (freeze, bfcache, destroy, crash), channel on and off, under both freeze policies; every cell samples the lock table (at most one leader holder in any sample); the freeze cells check who holds the leader lock while A is frozen (keep: A, no abort; release-leader: B, one abort `frozen`) | 48 of 48 on the final core; no message from an epoch after it died, no tab ever reads the leader or a role vacant while it is held (no slack, no waiver; see R10) |
 | Insecure origin (G2, peer request) | PASS | `insecure-origin` | `isSecureContext === false`, no `navigator.locks`, `crypto.randomUUID` undefined, host `insecure.test` mapped to 127.0.0.1 | `createTabula` did not throw; locks and query unsupported; claim and leader `unsupported`; reads unknown; send `sent`; destroy resolved |
 | Consumer T5f, harness and recipe consumers | PASS | `t5f-handover`, `t5f-recipe` | `freeze` event fired, ticks unchanged for 6 s while the server went from event 15 to 74 | the frozen leader's stream closed 0 ms after the freeze; B took it 2-3 ms later from cursor 15; A, B and C each applied ids 1..150, no gap, no duplicate |
 | Lane 4 run | OWNER ACTION | Safari | see Owner actions 4 | not run: remote automation must be enabled by the owner |
 
 Lane 2 on the same core also covers the insecure origin on all three engines (each engine launched with a proxy on 127.0.0.1 that sends `insecure.test` to the vite server; `isSecureContext === false` asserted first): `pnpm test:conformance` -> `63 passed`.
+
+Tab visibility in lane 3 (found during the final verification): a scenario hides a tab by bringing another to the front, and the switch reaches each renderer asynchronously, so `Chrome.activate(front, hidden)` now waits until the front page reads `visible` and every named page reads `hidden`, and fails the scenario if that is not reached in 5 s; the fixed sleeps after a switch are gone from every scenario and the barrier. Waiting exposed an environment fault the sleeps had hidden: on macOS, once the display turns off, a running headless Chrome reports every tab as visible until it turns on again (one run's freeze precondition failed at 03:45, when the display turned off; a run whose display turned off at 04:05 failed every later cell with `activate: front visible, back [visible, visible]`; a fresh Chrome with the display off was not affected). `lane3/run.mjs` therefore keeps the display on for the run (`caffeinate -d -u -w <pid>`, started and ended by the run). Run on the final core: `node lane3/run.mjs all` -> `SUITE 10 passed, 0 failed, 0 not produced of 10`, `SUMMARY 48 passed, 0 failed of 48`, exit 0.
 
 ### Exit: every guarantee has a passing test in its named lane
 
@@ -448,12 +450,12 @@ Exit (2026-12-07, hardened core): `pnpm exec vitest run docs/recipes` -> `Tests 
 
 ## Phase 7: consumer integration (Thread)
 
-Worktree `/Users/fsa/Projects/Threads-wt-tabula`, branch `feed-tabs-tabula` (not pushed), commits `65607f035` (Tabula 1.0.0 from a vendored tarball pinned by integrity), `7b98a7ec7` (shared stream, tab count, logout and skew through Tabula behind the `feed-tabs` meta flag; the flag off keeps today's code), `5379a6896` (acceptance scenarios). The scenarios drive the built frontend in Chrome 158 headless over CDP, with a stub server on 127.0.0.1:54301.
+Worktree `/Users/fsa/Projects/Threads-wt-tabula`, branch `feed-tabs-tabula` (not pushed), commits `65607f035` (Tabula 1.0.0 from a vendored tarball pinned by integrity; replaced by 0.7.0 in `116c10714`), `7b98a7ec7` (shared stream, tab count, logout and skew through Tabula behind the `feed-tabs` meta flag; the flag off keeps today's code), `5379a6896` (acceptance scenarios). The scenarios drive the built frontend in Chrome 158 headless over CDP, with a stub server on 127.0.0.1:54301.
 
 | Step | State | Evidence (2026-12-07) |
 |---|---|---|
-| 1. Install the packed tarball behind the flag | PASS | `shasum -a 256 apps/feed/frontend/vendor/thinkly-tabula-js-1.0.0.tgz` -> `2c2d29769708b96eaf4c3fab3ff15b439a4655a5f38556d982fb6a8550bb1b34`, the Phase 8 release artifact; the lockfile resolves `file:vendor/thinkly-tabula-js-1.0.0.tgz` with a matching integrity |
-| 2. Acceptance scenarios against the real app | PASS | `npm run test:tabs` (from `apps/feed/frontend`) -> `PASS T1` `PASS T2` `PASS T3` `PASS T4` `PASS T5` `PASS T5f` `PASS T6` `PASS T7` `PASS T8` `PASS T9`, exit 0, rerun by the main session after the agent's runs; afterwards no listener on 54300-54349 and no Chrome on those ports. Thread's own gates on the 1.0.0 install: `npm run check` exit 0, `npm test` 1037 pass, 0 fail |
+| 1. Install the packed tarball behind the flag | PASS | commit `116c10714` (`chore: vendor Tabula 0.7.0 in place of 1.0.0`): `shasum -a 256 apps/feed/frontend/vendor/thinkly-tabula-js-0.7.0.tgz` -> `2b7ef4e6b326679122d3a40a4c5354a38524b4e34c97f9915fa913ea085f6c85`, the Phase 8 release artifact; the lockfile resolves `file:vendor/thinkly-tabula-js-0.7.0.tgz` (`version` 0.7.0) with its integrity |
+| 2. Acceptance scenarios against the real app | PASS | on the 0.7.0 install: `npm run test:tabs` (from `apps/feed/frontend`) -> `PASS T1` `PASS T2` `PASS T3` `PASS T4` `PASS T5` `PASS T5f` `PASS T6` `PASS T7` `PASS T8` `PASS T9`, exit 0, run by the main session; afterwards no listener on 54300-54349 and no Chrome on those ports. Thread's own gates: `npm run check` exit 0, `npm test` -> `# pass 1037`, `# fail 0` |
 | 3. Consumer sign-off | OWNER ACTION | Owner actions 3 |
 
 Precondition and outcome per scenario (from the agent's report, the run above reproduces the verdicts):
@@ -473,7 +475,7 @@ Precondition and outcome per scenario (from the agent's report, the run above re
 
 Tabula defects or contract gaps found by the consumer: none. Harness limits recorded by the agent: applied ids are derived from the frames each tab receives under the hub's own rule (no test hook added to product code); hidden tabs paint nothing, so a tab is brought to the front before it is read; the order of the logout message before the form POST is unit-tested, not proved in the browser.
 
-## Phase 8: release 1.0
+## Phase 8: release (0.7.0, by owner decision; the plan said 1.0)
 
 | Step | State | Evidence (2026-12-07) |
 |---|---|---|
@@ -481,26 +483,26 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 | 2. Mixed deployment (lane 2) | PASS | `conformance/mixed.spec.ts`, a page on the published 0.5.0 artifact (`compat/fixtures/0.5.0/package.tgz`) next to a 1.0 page, one namespace, Chromium, Firefox and WebKit: a 0.5 leader excludes 1.0, which reads it as `{ kind: 'owned', epochId: null, self: false }` and takes over when it leaves; a 1.0 leader excludes 0.5, which leads once 1.0 stops; roles exclude both ways (1.0 `claim` -> `held` with that owner; 0.5 `claim` -> `conflict`). Precondition asserted: the 0.5 page holds the shared lock name in the lock table. `pnpm exec playwright test --config conformance/playwright.config.ts` -> `63 passed` |
 | 2a. "Each reads the other's role owner as owned" | NARROWED | measured on all three engines: the 0.5 side is excluded but cannot name a 1.0 owner (`conflict`, `owner: null`, `views.has` false), because 0.5 builds owners from its own broadcasts and 1.0 sends none. 0.5.x is not patched (fixed choice), so this is a G22 limit in the contract and the guide, and the test asserts the measured reading |
 | 3. Docs | PASS | root `README.md` is the 1.0 entry (contract v2, floor, coordination domain, fencing rule, recipes, migration; 0.5 demos labelled 0.5.0); `docs/CONTRACT-v2.md` states the floor (Chrome/Edge 98, Firefox 96, Safari 15.4), the coordination domain and the fencing rule (G12); `docs/recipes/` holds the three recipes; `docs/BEHAVIOR.md` is marked 0.5.x and says 0.5.x has no automated freeze proof (`grep -n "automated freeze proof" docs/BEHAVIOR.md` -> line 66, "Version 0.5.x has no automated freeze proof.") |
-| 3a. Version 1.0.0 | PASS | commit `chore: version 1.0.0`: a major changeset, `pnpm changeset:version` -> `packages/tabula/package.json` 1.0.0 and a `## 1.0.0` CHANGELOG section; the README status line and the install command (`@1`; `next` still serves 0.5.0) updated; API baseline `1.0.0` added in the same commit, identical declarations to `1.0.0-next.0`; `pnpm api:check` exit 0 |
-| 3b. Pack 1.0.0 and check the artifact | PASS | `node scripts/release.mjs prepare --tag latest` exit 0 (1.0.0 is not a prerelease, so the policy requires `latest`): `thinkly-tabula-js-1.0.0.tgz`, 153,149 bytes, sha256 `2c2d29769708b96eaf4c3fab3ff15b439a4655a5f38556d982fb6a8550bb1b34`, source commit `fed97e4`; its package check -> `{"package":"@thinkly/tabula-js@1.0.0","tarballFiles":18,"typescript":{"minimum":"5.7.2","latest":"7.0.2"},"bundle":{"gzipBytes":7852,"minifiedBytes":23576},"gzipBudgetBytes":8192}`; `node scripts/release.mjs verify --tag latest` -> `verified thinkly-tabula-js-1.0.0.tgz (2c2d2976...)`; `pnpm docs:check` -> 1.0 set against `thinkly-tabula-js-1.0.0.tgz` (`"samples":8`, `"recipes":3`, `"contractTypes":18`) and 0.5 set; `pnpm lint:platform` -> `5 files, no violations`. `release:dry-run` is not run: it calls the registry and needs the CI OIDC identity; it is part of the owner's publish |
+| 3a. Version 0.7.0 | PASS | commit `chore: release the new core as 0.7.0, not 1.0.0` (owner decision, 2026-12-07: a large change, not a stable 1.0): `packages/tabula/package.json` 0.7.0, a `## 0.7.0` CHANGELOG section, the install command `@next`; API baseline `0.7.0` in place of `1.0.0` (never published). The third critic's API changes regenerate it in commit `fix: third critic findings K1-K14 and R1-R18` (listed under "API changes after the freeze"); `pnpm api:check` exit 0 |
+| 3b. Pack 0.7.0 and check the artifact | PASS | `node scripts/release.mjs prepare --tag next` exit 0 (0.x goes under `next`; `latest` still serves 0.5.0): `thinkly-tabula-js-0.7.0.tgz`, 166,621 bytes, sha256 `2b7ef4e6b326679122d3a40a4c5354a38524b4e34c97f9915fa913ea085f6c85`, source commit `a9feb59`; its package check -> `{"package":"@thinkly/tabula-js@0.7.0","tarballFiles":18,"typescript":{"minimum":"5.7.2","latest":"7.0.2"},"bundle":{"gzipBytes":8179,"minifiedBytes":24248},"gzipBudgetBytes":8192}`; `node scripts/release.mjs verify --tag next` -> `verified thinkly-tabula-js-0.7.0.tgz (2b7ef4e6...)`; `pnpm docs:check` -> 0.7 set against `thinkly-tabula-js-0.7.0.tgz` (`"samples":8`, `"recipes":3`, `"contractTypes":18`) and 0.5 set; `pnpm lint:platform` -> `5 files, no violations`. `release:dry-run` is not run: it calls the registry and needs the CI OIDC identity; it is part of the owner's publish |
 | 4. Lane 5 release checklist | OWNER ACTION | Owner actions 5 |
 | 5. Publish and deprecate 0.5.x | OWNER ACTION | Owner actions 8; this run does not publish |
 
-## Final verification (2026-12-07, branch `redesign-1.0`)
+## Final verification (2026-12-07, branch `redesign-1.0`, after the third critic)
 
 | Gate | State | Command and result |
 |---|---|---|
 | Typecheck | PASS | `pnpm typecheck` exit 0 (packages, tests, invariants, recipes) |
-| Lint | PASS | `pnpm lint` -> `Checked 159 files ... No fixes applied.`; `pnpm lint:platform` -> `5 files, no violations` |
-| Unit and lane 1 | PASS | `pnpm test` -> `Test Files 39 passed (39)`, `Tests 755 passed (755)` (lane 1, 46 section 12 invariants, memory conformance, recipes) |
-| Lane 2 browsers | PASS | `pnpm test:conformance` -> `63 passed` (Chromium, Firefox, WebKit: conformance, recipes, mixed deployment, insecure origin) |
-| Lane 3 | PASS | `node lane3/run.mjs all` -> suite 9 of 9, barrier 24 of 24, exit 0; `node lane3/run.mjs suite t5f` -> 2 of 2 |
-| e2e (0.5 suite, pinned to 0.5) | PASS | `pnpm test:e2e` -> `162 passed`, exit 0 |
-| Docs | PASS | `pnpm docs:check` -> 1.0 set against `thinkly-tabula-js-1.0.0.tgz` and 0.5 set |
-| API | PASS | `pnpm api:check` exit 0 (baseline `1.0.0`) |
-| Budget | PASS | 7,835 B (esbuild) and 7,852 B (packed) under 8,192; 1,680 counted lines, the owner's limit |
-| Artifact | PASS | `node scripts/release.mjs prepare --tag latest` and `verify --tag latest`; not published |
-| Consumer | PASS | Thread `npm run test:tabs` on the 1.0.0 artifact, 10 of 10 |
+| Lint | PASS | `pnpm lint` -> `Checked 162 files ... No fixes applied.`; `pnpm lint:platform` -> `5 files, no violations` |
+| Unit and lane 1 | PASS | `pnpm test` -> `Test Files 41 passed (41)`, `Tests 872 passed (872)` (lane 1, section 12 invariants, memory conformance, recipes); `packages/tabula`: `Tests 590 passed (590)` |
+| Lane 2 browsers | PASS | `pnpm test:conformance` -> `78 passed` (Chromium, Firefox, WebKit: conformance, recipes, mixed deployment, insecure origin); memory runtime `Tests 18 passed (18)` |
+| Lane 3 | PASS | `node lane3/run.mjs all` -> `SUITE 10 passed, 0 failed, 0 not produced of 10` (hidden 8 min, freeze, bfcache, discard, crash, popup in a gesture, focus, T5f handover and recipe, insecure origin), `SUMMARY 48 passed, 0 failed of 48`, exit 0 |
+| e2e (0.5 suite, pinned to 0.5) | PASS | `pnpm test:e2e` -> `162 passed` |
+| Docs | PASS | `pnpm docs:check` -> 0.7 set against `thinkly-tabula-js-0.7.0.tgz` (`"samples":8`, `"recipes":3`, `"contractTypes":18`) and 0.5 set |
+| API | PASS | `pnpm api:check` exit 0 (baseline `0.7.0`) |
+| Budget | PASS | 8,160 B from source and 8,179 B packed, under 8,192; 1,780 counted lines, the owner's limit |
+| Artifact | PASS | `node scripts/release.mjs prepare --tag next` and `verify --tag next` on 0.7.0; not published |
+| Consumer | PASS | Thread `npm run test:tabs` on the 0.7.0 artifact, 10 of 10 |
 
 ## Owner actions
 
@@ -511,5 +513,5 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 5. Lane 5 manual checklist: real Firefox tab unloading (`about:unloads`), real-click popups in Firefox and Safari, OS sleep, PWA window, private windows, notification-click focus, headed hidden tabs.
 6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
 7. Port or retire the 0.5 suites: `demo/` (with `scripts/build-demo.mjs`), `packages/example-excalidraw`, `e2e/` (the 0.5 browser suite) and `compat/` (the 0.2-0.4 cross-version suite, which the Phase 8 mixed-deployment test supersedes). Until the owner decides they are kept, pinned to 0.5: dev configs resolve `packages/tabula-legacy/src`, and the demo and compat builds install the published 0.5.0 tarball (`compat/fixtures/0.5.0/package.tgz`) instead of packing `packages/tabula`.
-8. Publish 1.0.0 to npm (by [docs/RELEASING.md](../../docs/RELEASING.md), from a clean checkout of the reviewed branch) and deprecate 0.5.x with a pointer to `docs/MIGRATION.md`. This run packs 1.0.0 and checks the artifact; it does not publish.
+8. Publish 0.7.0 to npm under the `next` tag (by [docs/RELEASING.md](../../docs/RELEASING.md), from a clean checkout of the reviewed branch; the artifact above is from commit `a9feb59`) and deprecate 0.5.x with a pointer to `docs/MIGRATION.md` when 0.7 becomes `latest`. This run packs 0.7.0 and checks the artifact; it does not publish.
 9. DONE (2026-12-07): the owner raised the core line limit to the measured 1,680 lines. The honest-reduction pass (1,642 lines, commit `2ec9ef6` on local branch `worktree-agent-ae097979382dd5329`) is not adopted. After the third critic's fixes, the owner raised it again to the measured 1,780 lines (same day); the 8,192 B size limit stands.

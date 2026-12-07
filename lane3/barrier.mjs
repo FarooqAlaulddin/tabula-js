@@ -149,7 +149,7 @@ async function runCell(chrome, base, cell, n) {
 			C,
 			`configureOpen(${JSON.stringify(ROLE)}, ${JSON.stringify(target)}, ${OPEN_TIMEOUT})`,
 		)
-		await chrome.activate(C)
+		await chrome.activate(C, [A, B])
 
 		const stateA0 = await l3(chrome, A, `state(${JSON.stringify(ROLE)})`)
 		const epochA = stateA0.epochId
@@ -197,14 +197,12 @@ async function runCell(chrome, base, cell, n) {
 		let openedGesture = false
 		const clickOpen = async () => {
 			await chrome.activate(C)
-			await sleep(200)
 			await chrome.click(C, 100, 50)
 			openedGesture = true
 		}
 		let aAlive = true
 		if (event === 'freeze') {
-			await chrome.activate(C)
-			await sleep(200)
+			await chrome.activate(C, [A])
 			await chrome.freeze(A)
 			await sleep(1500)
 			// While A is frozen: the policy decides who holds the leader lock (G11).

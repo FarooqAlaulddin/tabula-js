@@ -45,8 +45,7 @@ export async function run(ctx) {
 	const B = await tabulaPage(ctx, ns)
 	await l3(chrome, B, 'runLeader()')
 	const O = await observerPage(ctx) // created last: the foreground tab
-	await chrome.activate(O)
-	await sleep(500)
+	await chrome.activate(O, [A, B])
 	const epochA = (await l3(chrome, A, 'state()')).epochId
 	const epochB = (await l3(chrome, B, 'state()')).epochId
 

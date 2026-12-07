@@ -24,8 +24,7 @@ async function variant(ctx, policy) {
 	const B = await tabulaPage(ctx, ns, { freeze: policy })
 	await l3(chrome, B, 'runLeader()')
 	const O = await observerPage(ctx)
-	await chrome.activate(O)
-	await sleep(300)
+	await chrome.activate(O, [A, B])
 	const sA0 = await l3(chrome, A, 'state()')
 	const epochA = sA0.epochId
 	const epochB = (await l3(chrome, B, 'state()')).epochId
