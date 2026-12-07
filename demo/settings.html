@@ -46,63 +46,47 @@
 </div>
 
 <script type="module">
-import { createWorkspace } from '@thinkly/tabula-js'
+import { createDemo, wireSession } from './shared.js'
 
-const NS = 'tabula-demo'
-const app = createWorkspace(NS, { heartbeat: 1000, timeout: 4000 })
+const { tabs, state } = createDemo()
 const statusEl = document.getElementById('status')
 
-// Claim after init; selected open() state arrives through the protocol handshake.
-app.ready.then(async () => {
-	try {
-		const result = await app.claim('settings')
-		statusEl.textContent = result.status === 'claimed' ? 'Claimed "settings"' : 'Settings already open'
-	} catch (e) {
-		statusEl.textContent = 'Claim failed: ' + e.message
-	}
-})
+wireSession(state)
 
-// Theme sync — reactive, handles all future changes
-const themeRadios = document.querySelectorAll('input[name="theme"]')
-
-function applyTheme(val) {
-	const theme = val || 'light'
-	document.documentElement.dataset.theme = theme
-	for (const r of themeRadios) r.checked = r.value === theme
-}
-
-app.state.on('theme', applyTheme)
-
-for (const radio of themeRadios) {
-	radio.addEventListener('change', () => app.state.set('theme', radio.value))
-}
-
-// Auth sync
-app.state.on('auth', val => {
-	if (val === 'logged-out') {
-		document.getElementById('overlay-auth').classList.add('active')
+tabs.ready.then(async () => {
+	const result = await tabs.roles.claim('settings')
+	if (result.status === 'claimed') {
+		statusEl.textContent = 'Claimed "settings"'
+		result.handle.signal.addEventListener('abort', () => {
+			statusEl.textContent = `Settings role ended: ${result.handle.reason}`
+		})
+	} else if (result.status === 'held') {
+		statusEl.textContent = 'Settings already open'
+		tabs.channel.send('role:refused', { role: 'settings' })
 	} else {
-		document.getElementById('overlay-auth').classList.remove('active')
+		statusEl.textContent = `Cannot claim "settings": ${result.status}`
 	}
+	await state.sync()
+	state.init('theme', 'light')
+	state.init('auth', 'logged-in')
+}).catch(e => {
+	statusEl.textContent = 'Claim failed: ' + e.message
 })
 
-document.getElementById('btn-login').onclick = () => {
-	app.state.set('auth', 'logged-in')
+// Theme: reactive, handles every change from any tab
+const themeRadios = document.querySelectorAll('input[name="theme"]')
+state.on('theme', val => {
+	for (const r of themeRadios) r.checked = r.value === (val || 'light')
+})
+for (const radio of themeRadios) {
+	radio.addEventListener('change', () => state.set('theme', radio.value))
 }
 
-// Notification display — reactive
-function applyNotif(val) {
+// Leader ticks: the leader tab owns the counter and follows a reset sent from here.
+state.on('ticks', val => {
 	document.getElementById('notif-display').textContent = String(val ?? 0)
-}
-app.state.on('notificationCount', applyNotif)
-
-document.getElementById('btn-reset-notif').onclick = () => app.state.set('notificationCount', 0)
-
-// Init: apply state once coordinator is ready
-app.ready.then(() => {
-	applyTheme(app.state.get('theme'))
-	applyNotif(app.state.get('notificationCount'))
 })
+document.getElementById('btn-reset-notif').onclick = () => state.set('ticks', 0)
 </script>
 </body>
 </html>

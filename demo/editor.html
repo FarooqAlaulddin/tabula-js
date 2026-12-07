@@ -26,65 +26,49 @@
 </div>
 
 <script type="module">
-import { createWorkspace } from '@thinkly/tabula-js'
+import { createDemo, wireSession } from './shared.js'
 
-const NS = 'tabula-demo'
-const app = createWorkspace(NS, { heartbeat: 1000, timeout: 4000 })
+const { tabs, state } = createDemo()
 const statusEl = document.getElementById('status')
 const editorEl = document.getElementById('editor')
 
-// Claim after init; selected open() state arrives through the protocol handshake.
-app.ready.then(async () => {
-	try {
-		const result = await app.claim('editor')
-		statusEl.textContent = result.status === 'claimed' ? 'Claimed "editor"' : 'Read-only: editor already open'
-		if (result.status === 'conflict') editorEl.readOnly = true
-	} catch (e) {
-		statusEl.textContent = 'Claim failed: ' + e.message
-	}
-})
+wireSession(state)
 
-// Theme sync — reactive
-app.state.on('theme', val => {
-	document.documentElement.dataset.theme = val || 'light'
-})
-
-// Auth sync
-app.state.on('auth', val => {
-	if (val === 'logged-out') {
-		document.getElementById('overlay-auth').classList.add('active')
+// One tab owns "editor". The lock behind the role is the exclusion: another tab that
+// asks while it is held is told 'held' and stays read-only.
+tabs.ready.then(async () => {
+	const result = await tabs.roles.claim('editor')
+	if (result.status === 'claimed') {
+		statusEl.textContent = 'Claimed "editor"'
+		result.handle.signal.addEventListener('abort', () => {
+			editorEl.readOnly = true
+			statusEl.textContent = `Editor role ended: ${result.handle.reason}`
+		})
+	} else if (result.status === 'held') {
+		statusEl.textContent = 'Read-only: editor already open'
+		editorEl.readOnly = true
+		tabs.channel.send('role:refused', { role: 'editor' })
 	} else {
-		document.getElementById('overlay-auth').classList.remove('active')
+		statusEl.textContent = `Cannot claim "editor": ${result.status}`
+		editorEl.readOnly = true
 	}
+	await state.sync()
+	state.init('theme', 'light')
+	state.init('auth', 'logged-in')
+}).catch(e => {
+	statusEl.textContent = 'Claim failed: ' + e.message
 })
 
-document.getElementById('btn-login').onclick = () => {
-	app.state.set('auth', 'logged-in')
-}
-
-// Editor content: debounced local → state
+// Editor content: local -> channel (debounced). Other tabs mirror it read-only.
 let debounceTimer
 editorEl.addEventListener('input', () => {
 	clearTimeout(debounceTimer)
-	debounceTimer = setTimeout(() => {
-		app.state.set('editorContent', editorEl.value)
-	}, 100)
+	debounceTimer = setTimeout(() => state.set('editorContent', editorEl.value), 100)
 })
 
-// Editor content: state → local (from other tabs)
-app.state.on('editorContent', val => {
-	if (document.activeElement !== editorEl) {
-		editorEl.value = val ?? ''
-	}
-})
-
-// Init: apply state once ready
-app.ready.then(() => {
-	const theme = app.state.get('theme')
-	if (theme) document.documentElement.dataset.theme = theme
-
-	const content = app.state.get('editorContent')
-	if (content && !editorEl.value) editorEl.value = content
+// Editor content: channel -> local (a late snapshot, or the previous editor's text)
+state.on('editorContent', (val, { remote }) => {
+	if (remote && document.activeElement !== editorEl) editorEl.value = val ?? ''
 })
 </script>
 </body>
