@@ -17,11 +17,11 @@ Supported browsers: Chrome and Edge 98, Firefox 96, Safari 15.4 and later.
 ## Install
 
 ```bash
-npm install @thinkly/tabula-js@next
+npm install @thinkly/tabula-js@1
 ```
 
-1.0 is in its release train (`1.0.0-next`). The quick start, the API reference and
-the testing entry are in the [package README](./packages/tabula/README.md).
+The quick start, the API reference and the testing entry are in the
+[package README](./packages/tabula/README.md).
 
 ## Who it is for
 

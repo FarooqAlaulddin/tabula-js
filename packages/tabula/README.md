@@ -11,7 +11,7 @@ Authority comes from the browser's Web Locks lock table, not from heartbeats or
 storage: a tab that holds a lock owns it, and a closed or crashed tab's locks are
 released by the browser. Messages are hints that make other tabs look again.
 
-> **Status: 1.0.0-next, unreleased.** The behaviour is specified in
+> **Version 1.0.0.** The behaviour is specified in
 > [docs/CONTRACT-v2.md](../../docs/CONTRACT-v2.md): every guarantee, its limits, and
 > the test lane that proves it. The 0.5 documentation is in
 > [packages/tabula-legacy/README.md](../tabula-legacy/README.md).

@@ -166,6 +166,7 @@ $ pnpm api:check       -> exit 0
 API changes after the freeze:
 
 - Commit `fix: core review findings C1-C25` (testing entry only; the main entry's declarations are unchanged): `DocumentFaults` exported; `WorldOptions.queryLatency` and `channelJitter`; `EngineProfile` adds `firefox-161`, `webkit-26`; `DocumentOptions.clientId`, `secure`, `coop`; `MemoryDocument.faults`, `reload()`, `windows`; `MemoryWindow.gone`; `World.uuid()`, `World.waits()`. Reason: the review found the simulation kinder than browsers (C22); the realistic simulation and its fault injection are what reproduce C1-C25. The baseline `1.0.0-next.0` was regenerated in the same commit.
+- Commit `chore: version 1.0.0`: no API change. The baseline `v1-milestone/api-baselines/1.0.0` is added in the same commit; `diff -r` against `1.0.0-next.0` differs only in the version, the package tree hash and the tarball file name.
 
 ### Budget
 
