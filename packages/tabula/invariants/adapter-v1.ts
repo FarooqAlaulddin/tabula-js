@@ -137,7 +137,7 @@ class V1Peer implements Peer {
 		return seen
 	}
 	whenFlushing(_key: string, fn: () => void) {
-		// 1.0 queues nothing: a send goes out at once. The listener runs when the instance becomes
+		// 0.7 queues nothing: a send goes out at once. The listener runs when the instance becomes
 		// active, which is the point where 0.5 flushes its queue.
 		this.t.on('status', (status) => {
 			if (status === 'active') fn()
@@ -158,7 +158,7 @@ class V1Peer implements Peer {
 }
 
 class V1Adapter implements Adapter {
-	readonly version = '1.0' as const
+	readonly version = '0.7' as const
 	readonly world = new World({ seed: 7 })
 	private children: V1Peer[] = []
 

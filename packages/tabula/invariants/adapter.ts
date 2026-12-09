@@ -1,5 +1,5 @@
 // The adapter interface behind the invariant tests. Each property P is written once, in
-// user-observable terms, against this interface. adapter-v1.ts drives Tabula 1.0 through its
+// user-observable terms, against this interface. adapter-v1.ts drives Tabula 0.7 through its
 // own API (memory world); adapter-legacy.ts drives the unpatched 0.5.0 through its own API
 // (fake timers, mock locks, mock BroadcastChannel). A property returns null when it holds and
 // a description of the observed values when it is violated.
@@ -23,7 +23,7 @@ export interface TabOptions {
 	/** Do not wait for the instance to become ready. */
 	awaitReady?: boolean
 	namespace?: string
-	/** 1.0 only; 0.5 has no such option. */
+	/** 0.7 only; 0.5 has no such option. */
 	freeze?: 'keep' | 'release-leader'
 	/** App listeners that throw on core events (join, leader change). */
 	throwingListeners?: boolean
@@ -31,13 +31,13 @@ export interface TabOptions {
 
 export interface Peer {
 	readonly namespace: string
-	/** The id other tabs know this tab by (0.5 tab id, 1.0 epoch id). */
+	/** The id other tabs know this tab by (0.5 tab id, 0.7 epoch id). */
 	id(): string
 	/** Ids of the members listed, self included; null when unknown. */
 	members(): string[] | null
 	hide(): void
 	isHidden(): boolean
-	/** Takes part in leader election (0.5: always; 1.0: registers a leader task). */
+	/** Takes part in leader election (0.5: always; 0.7: registers a leader task). */
 	joinLeaderElection(): void
 	isLeader(): boolean
 	/** The leader as this tab sees it, by id. */
@@ -70,7 +70,7 @@ export interface OpenTracker {
 }
 
 export interface Adapter {
-	readonly version: '1.0' | '0.5.0'
+	readonly version: '0.7' | '0.5.0'
 	tab(options?: TabOptions): Promise<Peer>
 	advance(ms: number): Promise<void>
 	/** Milliseconds on the clock the library runs on. */

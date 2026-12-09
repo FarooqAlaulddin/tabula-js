@@ -48,7 +48,7 @@ describe('G1 one leader, one owner per role', () => {
 		}
 	})
 
-	it('mixed deployment: a raw 0.5-style holder of the v1 names excludes 1.0', async () => {
+	it('mixed deployment: a raw 0.5-style holder of the v1 names excludes 0.7', async () => {
 		const w = newWorld()
 		const old = w.document()
 		const t = createTabula({ namespace: NS }, w.document())

@@ -92,7 +92,7 @@ invariant(
 	'peers that receive the same app updates in different orders agree on the set of keys',
 	async (a) => {
 		const result = await a.keyAdmission()
-		// 1.0: the core has no key-capped shared state, so admission cannot depend on arrival order.
+		// 0.7: the core has no key-capped shared state, so admission cannot depend on arrival order.
 		return !result.stateSurface || result.setsAgree === true ? null : result.detail
 	},
 	/only on 1: k0; only on 2: k1024/,

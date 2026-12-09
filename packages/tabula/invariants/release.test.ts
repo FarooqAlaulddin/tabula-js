@@ -42,7 +42,7 @@ const oldDryRunBranch = () => {
 }
 
 describe('D9: a release dry-run on an already-published version passes CI', () => {
-	it('D9: the dry-run step passes on a published version holds on 1.0 (current release policy)', async () => {
+	it('D9: the dry-run step passes on a published version holds on 0.7 (current release policy)', async () => {
 		const { decidePublishAction, classifyPublishedState } = await policy()
 		expect(
 			classifyPublishedState({ name: NAME, version: VERSION, status: 0, stdout: `${VERSION}\n` }),

@@ -48,7 +48,7 @@ invariant(
 	/but peers see/,
 )
 
-it('D4: 1.0 core has no storage dependency to clear (structural)', () => {
+it('D4: 0.7 core has no storage dependency to clear (structural)', () => {
 	const files = ['core.ts', 'runtime.ts', 'memory.ts'].map(source).join('\n')
 	expect(files).not.toMatch(/\blocalStorage\b|\bsessionStorage\b/)
 })
@@ -90,7 +90,7 @@ invariant(
 	/report the same id/,
 )
 
-it('N4: 1.0 core keeps no tab id in page storage (structural)', () => {
+it('N4: 0.7 core keeps no tab id in page storage (structural)', () => {
 	expect(source('core.ts')).not.toMatch(/sessionStorage|tabula:tab-id/)
 })
 

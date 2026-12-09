@@ -13,7 +13,6 @@ export default defineConfig({
 		exclude: [
 			'e2e/**',
 			'demo/**',
-			'compat/**',
 			'conformance/**',
 			'lane3/**',
 			'research/**',

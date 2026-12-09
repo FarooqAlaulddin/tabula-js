@@ -15,10 +15,10 @@ export function invariant(
 	check: (adapter: Adapter) => Promise<Violation>,
 	violated: RegExp,
 ): void {
-	it(`${id}: ${property} holds on 1.0`, async () => {
+	it(`${id}: ${property} holds on 0.7`, async () => {
 		const adapter = v1()
 		try {
-			expect(await check(adapter), 'violation observed on 1.0').toBeNull()
+			expect(await check(adapter), 'violation observed on 0.7').toBeNull()
 		} finally {
 			await adapter.dispose()
 		}
