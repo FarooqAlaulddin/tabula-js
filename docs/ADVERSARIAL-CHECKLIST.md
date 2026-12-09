@@ -1,36 +1,44 @@
-# Manual adversity verification
+# Manual release checklist (lane 5), Tabula 0.7
 
-Checklist prepared: 2026-08-14. Complete this against a production build from a
-recorded commit. Record browser/OS versions, hardware, profile settings, timestamps,
-console output, screenshots, and issue links. A checked item without attached evidence
-does not satisfy a release gate.
+Lane 5 covers what no automated lane reaches ([CONTRACT-v2.md](./CONTRACT-v2.md),
+section 5): real memory-pressure discard and Firefox tab unloading, OS sleep, headed
+hidden tabs, real-click popups in Firefox and Safari, focus across windows and
+desktops, PWA windows and private windows. Safari's own checks are in
+[SAFARI-CHECKLIST.md](./SAFARI-CHECKLIST.md).
 
-## Scheduling and machine lifecycle
+Run against a production build from a recorded commit. Record browser and OS versions,
+hardware, profile settings, timestamps, console output, screenshots and issue links. A
+checked item without attached evidence does not satisfy the release gate.
 
-- [ ] Put the machine to sleep for longer than the configured presence timeout, then wake it. Confirm tab identities persist, membership and state converge, and only the held Web Lock authorizes leader/view work.
-- [ ] Enable the browser's memory-saver feature and force a follower discard/reload. Confirm a fresh document instance repairs state without a duplicate tab identity.
-- [ ] Repeat discard/reload for the leader. Confirm transfer occurs only after the browser releases the lock and callbacks never overlap.
-- [ ] Repeat discard/reload for a view owner. Confirm eventual vacancy and a newer fenced re-claim; stale handles remain ineffective.
-- [ ] Move windows across multiple monitors and virtual desktops. Confirm presence metadata repairs after background throttling and focus remains best effort.
+Tabula keeps no heartbeats and no storage: membership and ownership come from the
+browser's lock table only. In each item, "the peers" means the other open tabs of the
+same namespace, and `await navigator.locks.query()` in a console shows the lock table.
 
-## Profiles, storage, and restart
+## Machine and browser lifecycle (G3, G4, G5)
 
-- [ ] Run in private browsing with three tabs and two windows. Record whether required storage and Web Locks capabilities are available.
-- [ ] Block site storage before creation. Confirm one synchronous `CapabilityError` and no transport/listener/lock attachment.
-- [ ] Revoke or exhaust storage after readiness during state mutation, view claim, and `open()`. Confirm each transaction fails without partial local commit.
-- [ ] Corrupt presence/view projection storage and confirm quarantine; corrupt leader/view generations and confirm authority acquisition fails without resetting the value.
-- [ ] Force-quit and restart the browser. Confirm Tabula does not claim persistent state, ownership continuity, or cleanup callbacks after process death.
+- [ ] Put the machine to sleep for several minutes, then wake it. Every tab is still listed by its peers with the same `epochId`, there is still exactly one leader, and every read settles to the lock table after wake.
+- [ ] Keep tabs hidden behind other tabs in a visible (headed) browser for at least 8 minutes, in Chrome, Firefox and Safari. They stay listed, and no second leader or role owner appears.
+- [ ] Chrome: turn on Memory Saver and let it discard a follower tab. The peers drop it once it is discarded; reloading it makes a new member with a new `epochId`.
+- [ ] Repeat the discard for the leader tab and for a role owner. Another tab takes over only after the browser released the lock, and `query()` never lists two holders.
+- [ ] Firefox: unload a tab from `about:unloads` (follower, then leader). The peers drop it and the leader moves once its lock is released.
+- [ ] Force-quit and restart the browser. Restored tabs are new members with new `epochId`s; nothing from before the quit claims to own anything.
 
-## Windows, popups, and focus
+## Windows, popups and focus (G17, G18)
 
-- [ ] Open an exclusive named view from a user gesture and verify handoff, conflict, focus request delivery, timeout cleanup, and vacancy.
-- [ ] Attempt the same open without a user gesture and record popup policy. A blocked popup must leave no pending intent.
-- [ ] Request focus while the owner is in another window/desktop. Record request delivery separately from whether browser policy foregrounds it.
+- [ ] Firefox and Safari: call `roles.open` from a real click. The window opens and the result is `opened` once it claims the role.
+- [ ] Call `roles.open` outside a click. The result is `blocked` and nothing is left pending.
+- [ ] Move a window the tab opened with `roles.open` to another monitor or virtual desktop, then call `roles.open` again from a click in the opener. Record whether the result is `focused` and, separately, whether the browser brought the window to the front. From any other tab the result is `already-open`.
+- [ ] Open a role from a notification click. Record whether the window is focused.
+- [ ] Run the app as an installed PWA window next to browser tabs. Both kinds of window are members of the same namespace and share one leader.
+
+## Domains
+
+- [ ] Open tabs in a private window next to tabs in a normal window. The two sets never see each other (a private window is a separate coordination domain), and each set has its own leader.
 
 ## Result
 
-- Status: pending manual execution
-- Commit/deployment:
-- Findings/issues:
+- Status: pending manual run (owner action 5)
+- Commit or deployment:
+- Findings and issues:
 - Evidence links:
 - Reviewer:

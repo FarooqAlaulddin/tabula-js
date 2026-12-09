@@ -1,6 +1,6 @@
 # Tabula 0.7 contract (v2)
 
-Status: DRAFT for API freeze. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 0.7.
+Status: API frozen for 0.7.0; owner and consumer sign-off pending. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 0.7.
 Design and evidence: [MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
 [ASSUMPTIONS.md](../research/redesign-2026-12/ASSUMPTIONS.md).
 
@@ -304,6 +304,10 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
     freeze or bfcache transitions).
   - Limits: without `BroadcastChannel` there are no nudges: joins and owner changes
     are seen at the next lifecycle event or backstop (up to about a minute hidden).
+    WebKit can settle a release before `query()` stops listing the lock (3 of 300
+    Playwright WebKit runs), so a peer that reads at the release nudge can still see
+    the old owner. The releaser therefore reads again while its own snapshot lists a
+    lock it released, and nudges again once none does.
 - **G6. Unknown is a value.** Before the first snapshot, while `suspended`, while
   frozen, after `resume` until the first snapshot taken after it, after `destroy()`,
   and when locks or `query()` are unsupported, reads return `{ kind: 'unknown' }`

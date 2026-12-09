@@ -2,8 +2,8 @@
 
 Recipes are small modules built on the public API of `@thinkly/tabula-js` 0.7. They
 are not part of the package: copy one into your app and adapt it. Each is written for
-a consumer that uses it, and each is tested in lanes 1 to 3 (see
-[docs/CONTRACT-v2.md](../CONTRACT-v2.md) for the lanes).
+a consumer that uses it. Each is tested in lanes 1 and 2, and the leader connection
+also in lane 3 (see [docs/CONTRACT-v2.md](../CONTRACT-v2.md) for the lanes).
 
 | Recipe | Source | Use it when |
 |---|---|---|

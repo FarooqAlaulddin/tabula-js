@@ -67,13 +67,18 @@ roles. Nothing else crosses between versions.
 
 ## Development
 
-The repository uses the pnpm version pinned in `packageManager`. Tests run in three
-automated lanes:
+The repository uses the pnpm version pinned in `packageManager`. The lanes are those of
+[CONTRACT-v2.md](./docs/CONTRACT-v2.md):
 
-- lane 1 simulates browsers in memory;
-- lane 2 runs headless Chromium, Firefox and WebKit through Playwright;
-- lane 3 drives real headless Chrome over raw CDP, for freeze, bfcache, discard,
-  crash, popups and focus.
+- lane 1 simulates browsers in memory (`pnpm test`);
+- lane 2 runs the conformance suite on the memory runtime and on headless Chromium,
+  Firefox and WebKit through Playwright (`pnpm test:conformance`; the browser suite
+  in `e2e/` is `pnpm test:e2e`);
+- lane 3 drives real headless Chrome over raw CDP, for hidden tabs, freeze, bfcache,
+  discard, crash, popups and focus (`node lane3/run.mjs all`; it is not run in CI);
+- lane 4 is real Safari ([SAFARI-CHECKLIST.md](./docs/SAFARI-CHECKLIST.md)) and lane 5
+  the manual release checklist ([ADVERSARIAL-CHECKLIST.md](./docs/ADVERSARIAL-CHECKLIST.md)),
+  both run by the owner.
 
 ```bash
 pnpm install --frozen-lockfile
