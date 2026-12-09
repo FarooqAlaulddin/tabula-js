@@ -19,9 +19,8 @@ Do not combine unrelated consumer changes in one summary.
 
 ## Dist-tags
 
-All prereleases and normal `0.x` checkpoints use `next`. The v1 feature milestone
-never promotes a release artifact to `latest`; that tag is reserved for a future
-`1.0.0` decision. Until then, install documentation must use explicit tags such as
+All prereleases and normal `0.x` checkpoints use `next`. `latest` still serves 0.5.0;
+moving it is a separate owner decision, made together with deprecating 0.5.x. Until then, install documentation must use explicit tags such as
 `@next`, not untagged installs. The repository-pinned publish command consumes an
 already validated tarball:
 
@@ -93,7 +92,7 @@ publish job, and explicitly requests public access and provenance. See npm's
 Pushes to `main` create or update the Changesets version pull request. Pull requests
 that change release inputs run the complete unprivileged candidate pipeline. A manual
 dispatch defaults to dry-run and performs lint, build, typecheck, unit, three-engine
-browser, packed demo, compatibility, and package gates before running the exact
+browser, packed demo, and package gates before running the exact
 `npm publish` command with `--dry-run` against one retained tarball. When
 `npm view <name>@<version>` shows that exact version is already published (the normal
 state for a pull request that does not bump the version), only the `npm publish
@@ -108,8 +107,9 @@ After reviewing the version PR and dry-run artifact, dispatch `Release` on `main
 `dry_run=false`. The separate `npm` environment job downloads and checksum-verifies
 those same bytes, publishes through OIDC, creates an annotated package/version tag,
 and attaches the tarball and machine-readable manifest to the GitHub release. It then
-packs the exact version back from npm and reruns the package, documentation, E2E,
-demo, and compatibility gates against registry bytes. The resulting
+packs the exact version back from npm and reruns the package, documentation, E2E
+and demo gates against registry bytes. The 0.2-0.5 cross-version compatibility suite
+was retired with the 0.7 core (see `compat/README.md`). The resulting
 `published-<version>-verification.json` artifact is retained for 90 days.
 
 A dry run does not prove the OIDC exchange or registry provenance attestation;
@@ -144,10 +144,9 @@ Both artifacts are published with `release:publish:next`.
 Add patch or minor changesets, run `pnpm changeset:version`, and publish with `next`.
 Any behavior correction resets the affected evidence for the gates that cover it.
 
-## 0.4.0 through 0.7.0 evidence checkpoints
+## 0.4.0 and 0.5.0 evidence checkpoints
 
-The dogfood, stabilization, and release-readiness phases publish `0.4.0`, `0.5.0`, and
-`0.7.0` under `next`. Each is an immutable evidence checkpoint. Corrections use an
+The dogfood and stabilization phases published `0.4.0` and `0.5.0` under `next`. Each is an immutable evidence checkpoint. Corrections use an
 appropriate patch or later minor and reset affected evidence; they never skip a gate
 merely to preserve the nominal sequence.
 
@@ -158,19 +157,18 @@ consumer has no user base to measure. `DECISIONS.md` and
 number is deliberately skipped rather than reused, so the published sequence matches the
 frozen fixtures and release evidence already archived under each version.
 
-## 0.8.0 milestone release
+## 0.7.0: the new core
 
-After the `0.7.x` readiness candidate and final human gate pass, prepare `0.8.0` as a
-version/changelog-only release. Runtime, declarations, exports, protocol, defaults,
-errors, and behavioral documentation must match the approved candidate. Validate and
-publish it with the same `next` workflow:
+`0.7.0` is the 2026-12 redesign: a new API on a new core, with Web Locks as the only
+authority (`docs/CONTRACT-v2.md`, `docs/MIGRATION.md`). It replaces the old plan's
+`0.7.x` readiness candidate and `0.8.0` milestone release, which are superseded
+(backlog items P6-001, P6-002 and P7-001 are dropped). It is published under `next`
+from a clean checkout of the reviewed branch, with the same workflow:
 
 ```bash
-pnpm changeset:version
 pnpm changeset:status
 pnpm release:publish:next
 ```
 
-Post-publish verification must install exact `0.8.0` registry bytes. `latest` remains
-absent or unchanged. A future `1.0.0` requires a separate compatibility decision and
-release plan; it is not an automatic promotion performed by this milestone.
+Post-publish verification must install exact `0.7.0` registry bytes. A future `1.0.0`
+requires a separate owner decision and release plan.
