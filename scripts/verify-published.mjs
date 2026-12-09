@@ -97,7 +97,6 @@ try {
 			documentationSamples: 'passed',
 			e2e: ['chromium', 'firefox', 'webkit'],
 			demo: ['chromium', 'firefox', 'webkit'],
-			compatibility: ['chromium', 'firefox', 'webkit'],
 		},
 	}
 	const evidenceFile = path.join(artifactDirectory, `published-${version}-verification.json`)
