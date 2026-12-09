@@ -1,5 +1,10 @@
 # Tabula — Design Decisions
 
+> **Status note (2026-12-07):** Tabula 0.7 is a new core. Its normative contract is
+> [CONTRACT-v2.md](./docs/CONTRACT-v2.md), and the redesign's decisions are in
+> [research/redesign-2026-12](./research/redesign-2026-12/MASTERPLAN.md). Everything
+> below is the design history of 0.1 to 0.5.
+
 > **Status note (2026-08-08):** Sections written before the dated v1 decisions are
 > preserved as the `0.1.0` design history. [The 1.0 behavioral contract](./docs/CONTRACT.md)
 > is normative where it supersedes oldest-tab leadership, timestamp-only state order,

@@ -2,8 +2,8 @@
 
 > **Superseded.** This plan is stopped. The 0.7.0 and 0.8.0 train is replaced by the
 > redesign in [research/redesign-2026-12/MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
-> following [docs/REVIEW-2026-12.md](../docs/REVIEW-2026-12.md). P6-001, P6-002 and P7-001
-> are blocked.
+> following [docs/REVIEW-2026-12.md](../docs/REVIEW-2026-12.md). The redesign ships as
+> 0.7.0 under `next`. P6-001, P6-002 and P7-001 are dropped (2026-12-07).
 
 Goal: turn the current `0.1.0` source baseline into a published, feature-complete,
 production-credible `0.8.0` of Tabula's deliberately narrow product: a thin,

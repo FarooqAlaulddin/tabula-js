@@ -294,6 +294,11 @@ New defects found by Gemini round 1 (verified in code, 2026-12-06):
     server. Local fencing cannot stop effects that are already under way.
   - **A27.** Sending the nudge in the outer `request()` promise's `then` was
     stale 0 times in 800. Other orderings were occasionally stale.
+    - **Narrowed for WebKit (2026-12-07).** The ported e2e suite found Playwright
+      WebKit stale 3 times in 300 with that ordering: the request settles before
+      `query()` stops listing the lock. The core now re-reads while its own snapshot
+      lists a lock it released and nudges again once none does (G5); 300 of 300
+      after the fix. Real Safari is lane 4.
   - **A28.**
     - `query()` with 380 pending requests stays under 1 ms at p95.
     - Detection: 1-10 ms on close; about 250 ms on a Chrome 158 crash.
