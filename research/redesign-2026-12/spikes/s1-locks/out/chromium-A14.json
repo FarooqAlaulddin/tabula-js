@@ -1,0 +1,35 @@
+{
+ "id": "A14",
+ "project": "chromium",
+ "browserVersion": "145.0.7632.6",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "A": {
+   "lockClientId": "d561cdd1",
+   "swSourceId": "a48aec7f",
+   "equalToSource": false,
+   "inMatchAll": false,
+   "matchAllCount": 2,
+   "controlled": true
+  },
+  "B": {
+   "lockClientId": "51c6f24a",
+   "swSourceId": "5ae3f9e5",
+   "equalToSource": false,
+   "inMatchAll": false,
+   "matchAllCount": 2
+  },
+  "matchAllIds": [
+   "5ae3f9e5",
+   "a48aec7f"
+  ],
+  "AafterReload": {
+   "lockClientId": "f98d2f59",
+   "swSourceId": "c980858a",
+   "equalToSource": false,
+   "inMatchAll": false,
+   "controlled": true
+  },
+  "ok": false
+ }
+}

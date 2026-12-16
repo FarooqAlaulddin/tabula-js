@@ -111,3 +111,7 @@ Completed on 2026-08-22:
   named-view claim, conflict, focus and release. Its consumer test suite
   (`web/src/tabula.test.js`, 11 tests through `@thinkly/tabula-js/testing`) passed
   unedited across both removals.
+- **Correction (2026-12-05):** Thread removed the last importer of the library on
+  2026-12-05 (Thread commits `01d91e0d3` and `600726cc4`) and replaced presence with its
+  own counter. The statements above that `0.5.0` remains installed and exercised in
+  Thread Workspaces no longer hold.

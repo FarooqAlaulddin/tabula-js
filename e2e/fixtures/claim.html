@@ -1,31 +1,22 @@
 <!DOCTYPE html>
 <html>
-<head><title>Tabula E2E — Claim</title></head>
+<head><title>Tabula E2E: claim</title></head>
 <body>
 <div id="status">loading</div>
 <script type="module">
-import { createWorkspace } from '@thinkly/tabula-js'
+import { boot, params } from './page.js'
 
-const params = new URLSearchParams(location.search)
-const ns = params.get('ns') || 'e2e-default'
-const viewName = params.get('view') || 'unknown'
-const heartbeat = Number(params.get('heartbeat')) || 200
-const timeout = Number(params.get('timeout')) || 1000
-const openTimeout = Number(params.get('openTimeout')) || 10000
+// The page an app opens for a role: it claims the role as soon as the instance is ready.
+const query = params()
+const tabs = boot(query.get('ns') || 'e2e-default', { leader: false })
+const role = query.get('role') || 'unknown'
 
-const app = createWorkspace(ns, { heartbeat, timeout, openTimeout })
-
-window.__tabula = app
-window.__tabulaEvents = []
-
-// Claim after init completes
-app.ready.then(async () => {
+tabs.ready.then(async () => {
 	try {
-		const result = await app.claim(viewName)
-		if (result.status === 'claimed') window.__viewHandle = result.handle
+		const result = await window.__claim(role)
 		document.getElementById('status').textContent = result.status
-	} catch (e) {
-		document.getElementById('status').textContent = 'error: ' + e.message
+	} catch (error) {
+		document.getElementById('status').textContent = 'error: ' + error.message
 	}
 })
 </script>

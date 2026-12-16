@@ -4,22 +4,31 @@
 <body>
 <div id="status">loading</div>
 <script type="module">
-import { createWorkspace } from '@thinkly/tabula-js'
+import { createTabula } from '@thinkly/tabula-js'
 
 const missing = new URLSearchParams(location.search).get('missing')
 if (missing === 'broadcast-channel') {
 	Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: undefined })
 } else if (missing === 'web-locks') {
-	Object.defineProperty(navigator, 'locks', { configurable: true, value: undefined })
+	Object.defineProperty(Navigator.prototype, 'locks', { configurable: true, value: undefined })
 }
 
-try {
-	createWorkspace(`capability-${missing}`)
-	document.getElementById('status').textContent = 'unexpected-success'
-} catch (error) {
-	window.__capabilityError = { name: error.name, message: error.message }
-	document.getElementById('status').textContent = 'failed-as-expected'
+// 0.7 never throws for a missing capability: it reports 'unsupported' instead.
+window.__probe = async () => {
+	const tabs = createTabula({ namespace: `capability-${missing}` })
+	const capabilities = await tabs.ready
+	const claim = await tabs.roles.claim('editor')
+	const registration = tabs.leader.run(() => {})
+	const end = await registration.done
+	return {
+		capabilities,
+		claim: claim.status,
+		leaderEnd: end.reason,
+		send: tabs.channel.send('ping', {}),
+		status: tabs.status(),
+	}
 }
+document.getElementById('status').textContent = 'loaded'
 </script>
 </body>
 </html>

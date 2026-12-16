@@ -1,0 +1,20 @@
+{
+ "id": "A2b",
+ "project": "chrome-real",
+ "browserVersion": "158.0.8127.108",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "seq": {
+   "initial": "54F3CAAC",
+   "afterPlaywrightReload": "54F3CAAC",
+   "afterLocationReload": "54F3CAAC",
+   "afterGotoSameUrl": "54F3CAAC",
+   "afterGotoOtherSameOriginPage": "54F3CAAC",
+   "afterGotoCrossOrigin": "C14B1D43",
+   "afterBackToOrigin": "9A2EC3A0",
+   "afterSecondReload": "9A2EC3A0"
+  },
+  "distinctIds": 3,
+  "ofTotal": 8
+ }
+}

@@ -1,5 +1,10 @@
 # Tabula V1 Feature Milestone -> 0.8.0 Master Plan
 
+> **Superseded.** This plan is stopped. The 0.7.0 and 0.8.0 train is replaced by the
+> redesign in [research/redesign-2026-12/MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
+> following [docs/REVIEW-2026-12.md](../docs/REVIEW-2026-12.md). The redesign ships as
+> 0.7.0 under `next`. P6-001, P6-002 and P7-001 are dropped (2026-12-07).
+
 Goal: turn the current `0.1.0` source baseline into a published, feature-complete,
 production-credible `0.8.0` of Tabula's deliberately narrow product: a thin,
 removable coordination layer that lets same-origin desktop web apps treat browser
@@ -149,6 +154,8 @@ P0-004 -> P3-002 -> P3-003
 P1-005 + P3-003 -> P3-004 -> P3-001
 P1-003 + P3-001 -> P4-002
 P4-002 + P2-004 -> P4-001 -> P4-003
+P4-001 -> P4-004
+P4-001 + P3-001 -> P4-005
 P4-003 -> P5-001 -> P5-002 -> P6-001 -> P6-002 -> P7-001
 ```
 
@@ -208,11 +215,14 @@ P4-003 -> P5-001 -> P5-002 -> P6-001 -> P6-002 -> P7-001
 | P3-004 | Add frozen-version and mixed-protocol compatibility fixtures | agent | done |
 | P3-001 | Prove the provenance-backed release workflow | agent | done |
 | P4-001 | Complete the feature matrix and freeze the API candidate | agent | done |
+| P4-004 | Make api:check fail when baseline declaration files are untracked | agent | done |
+| P4-005 | Stop api:check from deleting the prepared release tarball | agent | done |
 | P4-002 | Publish 0.2.0 alpha and technical preview | human | done |
 | P4-003 | Publish the feature-complete 0.3.0 API candidate | human | done |
 | P5-001 | Dogfood all public capabilities in real applications | human | done |
 | P5-002 | Stabilize through evidence-resetting 0.x releases | human | done |
 | P5-003 | Close the burn-in evidence gate | human | dropped |
-| P6-001 | Build and verify the 0.7.0 release-readiness candidate | agent | todo |
-| P6-002 | Approve the 0.8.0 milestone gate | human | todo |
-| P7-001 | Publish 0.8.0 and close the v1 feature milestone | human | todo |
+| P5-004 | Feedback from a Plone/Volto application evaluated for adoption | agent | done |
+| P6-001 | Build and verify the 0.7.0 release-readiness candidate | agent | dropped |
+| P6-002 | Approve the 0.8.0 milestone gate | human | dropped |
+| P7-001 | Publish 0.8.0 and close the v1 feature milestone | human | dropped |

@@ -1,0 +1,31 @@
+export { createWorkspace } from '@legacy/tabula'
+export type {
+	TabMeta,
+	ViewClaimToken,
+	ViewClaimResult,
+	WorkspaceOptions,
+	ViewOpenOptions,
+	ViewHandle,
+	Workspace,
+	WorkspaceState,
+	WorkspaceViews,
+	WorkspaceTabs,
+	WorkspaceEventMap,
+	ViewClaimedEvent,
+	ViewVacantEvent,
+	ViewConflictEvent,
+	LeaderChangeEvent,
+	ProtocolIncompatibleEvent,
+	ProtocolVersion,
+	WorkspaceLifecycle,
+	WorkspaceStatus,
+	WorkspaceSyncState,
+} from '@legacy/tabula'
+export {
+	CapabilityError,
+	StorageCorruptionError,
+	StorageOperationError,
+	ViewAlreadyClaimedError,
+	WorkspaceDestroyedError,
+	WorkspaceFailedError,
+} from '@legacy/tabula'

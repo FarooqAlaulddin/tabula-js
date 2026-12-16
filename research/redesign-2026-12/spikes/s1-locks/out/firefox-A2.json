@@ -1,0 +1,57 @@
+{
+ "id": "A2",
+ "project": "firefox",
+ "browserVersion": "146.0.1",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0.1) Gecko/20100101 Firefox/146.0.1",
+ "data": {
+  "before": {
+   "held": [
+    {
+     "name": "a1",
+     "mode": "exclusive",
+     "clientId": "4bce108e"
+    },
+    {
+     "name": "a2",
+     "mode": "exclusive",
+     "clientId": "4bce108e"
+    },
+    {
+     "name": "b1",
+     "mode": "exclusive",
+     "clientId": "1654334e"
+    }
+   ],
+   "pending": []
+  },
+  "afterReloadBeforeReacquire": {
+   "held": [
+    {
+     "name": "b1",
+     "mode": "exclusive",
+     "clientId": "1654334e"
+    }
+   ],
+   "pending": []
+  },
+  "afterReacquire": {
+   "held": [
+    {
+     "name": "b1",
+     "mode": "exclusive",
+     "clientId": "1654334e"
+    },
+    {
+     "name": "a1",
+     "mode": "exclusive",
+     "clientId": "190be292"
+    }
+   ],
+   "pending": []
+  },
+  "a1EqA2": true,
+  "b1DiffersFromA": true,
+  "idChangedAfterReload": true,
+  "ok": true
+ }
+}

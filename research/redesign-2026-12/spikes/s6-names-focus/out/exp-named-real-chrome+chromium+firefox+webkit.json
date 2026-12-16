@@ -1,0 +1,770 @@
+{
+ "real-chrome": {
+  "version": "Chrome/158.0.8127.108",
+  "relaxedPopups": false,
+  "variants": [
+   {
+    "label": "1 control: no reload, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 3,
+    "pagesBeforeReopen": 3,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 3,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "2 A reloads, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "3 A reloads, open(url, \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L2",
+     "id": "L2",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "4 A same-origin navigation (new page), open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A2",
+     "id": "A2",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "5 ledger window reloads, A unchanged, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "6 A reloads twice, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   }
+  ]
+ },
+ "chromium": {
+  "version": "chromium 145.0.7632.6",
+  "relaxedPopups": true,
+  "variants": [
+   {
+    "label": "1 control: no reload, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "2 A reloads, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "3 A reloads, open(url, \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L2",
+     "id": "L2",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "4 A same-origin navigation (new page), open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A2",
+     "id": "A2",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "5 ledger window reloads, A unchanged, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "6 A reloads twice, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   }
+  ]
+ },
+ "firefox": {
+  "version": "firefox 146.0.1",
+  "relaxedPopups": true,
+  "variants": [
+   {
+    "label": "1 control: no reload, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "2 A reloads, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "3 A reloads, open(url, \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L2",
+     "id": "L2",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "4 A same-origin navigation (new page), open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A2",
+     "id": "A2",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "5 ledger window reloads, A unchanged, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "6 A reloads twice, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   }
+  ]
+ },
+ "webkit": {
+  "version": "webkit 26.0",
+  "relaxedPopups": true,
+  "variants": [
+   {
+    "label": "1 control: no reload, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "2 A reloads, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "3 A reloads, open(url, \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L2",
+     "id": "L2",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "4 A same-origin navigation (new page), open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A2",
+     "id": "A2",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "5 ledger window reloads, A unchanged, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "object",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   },
+   {
+    "label": "6 A reloads twice, open(\"\", \"ledger\")",
+    "opened": true,
+    "ledgerBefore": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "pagesAfterFirstOpen": 2,
+    "pagesBeforeReopen": 2,
+    "aDocBeforeReopen": {
+     "href": "http://127.0.0.1:5307/page.html?id=A",
+     "id": "A",
+     "name": ""
+    },
+    "hasWProxy": "undefined",
+    "reopenResult": {
+     "isNull": false,
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "closed": false
+    },
+    "pagesAfterReopen": 2,
+    "newPageCreated": false,
+    "ledgerAfter": {
+     "href": "http://127.0.0.1:5307/page.html?id=L1",
+     "id": "L1",
+     "name": "ledger"
+    },
+    "verdict": "REUSED existing window"
+   }
+  ]
+ }
+}

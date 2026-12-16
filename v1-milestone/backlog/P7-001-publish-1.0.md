@@ -2,7 +2,7 @@
 id: P7-001
 title: Publish 0.8.0 and close the v1 feature milestone
 phase: 7
-status: todo
+status: dropped
 depends_on: [P6-002]
 owner: human
 scope: final version publish + post-release verification + archival
@@ -42,5 +42,12 @@ behavior, protocol, default, or API change is allowed between approval and publi
 Final changeset/changelogs/release notes, PLAN/backlog Outcomes/statuses, and release archive metadata.
 
 ## Outcome
+
+Dropped (2026-12-07, owner decision): superseded by the 2026-12 redesign
+([research/redesign-2026-12/MASTERPLAN.md](../../research/redesign-2026-12/MASTERPLAN.md)), which
+replaced this release train. The new core ships as 0.7.0 under `next`, packed and verified
+but not published; its record is
+[research/redesign-2026-12/STATUS.md](../../research/redesign-2026-12/STATUS.md). The file is
+kept so the reason survives.
 
 (pending)

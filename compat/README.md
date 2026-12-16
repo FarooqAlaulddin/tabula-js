@@ -1,21 +1,19 @@
-# Frozen compatibility fixtures
+# Frozen published packages
 
-`v1-rev0` is the synthetic previous-compatible participant used to exercise protocol
-revision 0. `unsupported-v2` proves the one-shot recovery path for non-overlapping
-protocol ranges. `0.2.0` contains the exact published package tarball and an
-independently bundled participant for future candidates. Every immutable input is
-identified by SHA-256 in `fixtures/manifest.json`; the build fails if content and
-metadata differ.
+`fixtures/<version>/package.tgz` holds the exact tarballs published to npm for 0.2.0,
+0.3.0, 0.4.0 and 0.5.0. `fixtures/manifest.json` records each one's registry
+specification, source commit, npm integrity, shasum and SHA-256. The bytes are never
+regenerated.
 
-P4-003 and P6-001 must test against the frozen `0.2.0` artifact, never an npm
-dist-tag. Recreate a published fixture only when initially recording a new immutable
-version:
+They are kept because other checks consume them:
 
-```bash
-pnpm compat:snapshot -- 0.2.0 <full-source-commit> 1:1:0
-```
+- `conformance/mixed.spec.ts` runs a page on the 0.5.0 tarball next to a 0.7.0 page
+  (the mixed-deployment test).
+- `pnpm docs:check` verifies the 0.5 documentation set against the 0.5.0 tarball.
+- The `v1-milestone/api-baselines/0.4.0` and `0.5.0` declarations were restored from
+  these tarballs and match their manifests.
 
-The snapshot command refuses to overwrite an existing version. It downloads an exact
-registry version, records npm integrity and checksums, and bundles
-`published-participant.js` against those package bytes. Run `pnpm compat:test` and
-review all browser cases before committing the new fixture.
+The cross-version browser suite that used to live here (frozen protocol participants
+for 0.2-0.5 and the synthetic revision-0 and future-major peers) was retired on
+2026-12-07 by owner decision. It tested the 0.5 wire protocol, which 0.7.0 does not
+speak; the 0.5/0.7 boundary is covered by the mixed-deployment test above.

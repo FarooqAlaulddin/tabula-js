@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>F</title><script>
+const bc = new BroadcastChannel('tabula-s3'); let seq = 0;
+const D = window.__d = { posted: 0, vis: [[Date.now(), document.visibilityState]] };
+document.addEventListener('visibilitychange', () => D.vis.push([Date.now(), document.visibilityState]));
+setInterval(() => { bc.postMessage({ seq: seq++, t: Date.now() }); D.posted = seq; }, 2000);
+</script>

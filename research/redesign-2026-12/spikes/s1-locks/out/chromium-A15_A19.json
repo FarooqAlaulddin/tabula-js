@@ -1,0 +1,97 @@
+{
+ "id": "A15_A19",
+ "project": "chromium",
+ "browserVersion": "145.0.7632.6",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "trials": [
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "fifo": true
+   }
+  ],
+  "allFifo": true,
+  "latencyMs": {
+   "n": 20,
+   "min": 0,
+   "median": 1,
+   "max": 2
+  }
+ }
+}

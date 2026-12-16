@@ -1,0 +1,315 @@
+{
+ "engine": "chromium",
+ "version": "145.0.7632.6",
+ "a29rows": [
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 5,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+4ms rejected:AbortError@+5ms tick@+110ms tick@+210ms tick@+311ms tick@+410ms tick@+510ms tick@+610ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 2,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+2ms rejected:AbortError@+2ms tick@+33ms tick@+133ms tick@+233ms tick@+333ms tick@+433ms tick@+534ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 1,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+1ms rejected:AbortError@+1ms tick@+33ms tick@+133ms tick@+232ms tick@+333ms tick@+434ms tick@+533ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 1,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+1ms rejected:AbortError@+1ms tick@+36ms tick@+135ms tick@+235ms tick@+334ms tick@+435ms tick@+535ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 2,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+2ms rejected:AbortError@+2ms tick@+35ms tick@+135ms tick@+235ms tick@+335ms tick@+435ms tick@+535ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 1,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+0ms rejected:AbortError@+1ms tick@+29ms tick@+130ms tick@+230ms tick@+329ms tick@+430ms tick@+530ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 0,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+0ms rejected:AbortError@+0ms tick@+35ms tick@+135ms tick@+235ms tick@+335ms tick@+435ms tick@+535ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+1ms rejected:AbortError@+1ms tick@+30ms tick@+131ms tick@+230ms tick@+330ms tick@+430ms tick@+531ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+1ms rejected:AbortError@+1ms tick@+11ms tick@+112ms tick@+213ms tick@+312ms tick@+411ms tick@+513ms"
+  },
+  {
+   "mode": "frozen",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 0,
+   "ticksBeforeRejectAfterRef": 1,
+   "ticksLoggedDuringFreeze": 0,
+   "firstEventsAfter": "tick@+0ms rejected:AbortError@+0ms tick@+32ms tick@+132ms tick@+232ms tick@+332ms tick@+432ms tick@+532ms"
+  },
+  {
+   "mode": "control-nofreeze",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 0,
+   "ticksLoggedDuringFreeze": null,
+   "firstEventsAfter": "rejected:AbortError@+1ms tick@+46ms tick@+146ms tick@+245ms tick@+344ms tick@+445ms tick@+544ms tick@+646ms"
+  },
+  {
+   "mode": "control-nofreeze",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 0,
+   "ticksLoggedDuringFreeze": null,
+   "firstEventsAfter": "rejected:AbortError@+1ms tick@+54ms tick@+154ms tick@+253ms tick@+354ms tick@+454ms tick@+554ms tick@+654ms"
+  },
+  {
+   "mode": "control-nofreeze",
+   "state": {
+    "grantMs": 0,
+    "held": [
+     "B:exclusive"
+    ],
+    "pending": 0
+   },
+   "rejectAt": "rejected:AbortError",
+   "rejectDtFromUnfreezeOrSteal": 1,
+   "ticksBeforeRejectAfterRef": 0,
+   "ticksLoggedDuringFreeze": null,
+   "firstEventsAfter": "rejected:AbortError@+1ms tick@+50ms tick@+149ms tick@+250ms tick@+351ms tick@+450ms tick@+551ms tick@+650ms"
+  }
+ ],
+ "a21rows": [
+  {
+   "mode": "frozen",
+   "unfreezeAfterStealMs": 4500,
+   "stealGrantMs": 1,
+   "aEvents": "granted@-1 fetch1-start@-1 fetch1-done@4916 rejected:AbortError@4917 effect2-done@4918",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3003,
+   "serverEffectArriveMs": 4917,
+   "stealAtMs": 610,
+   "unfreezeAtMs": 4914,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "frozen",
+   "unfreezeAfterStealMs": 4500,
+   "stealGrantMs": 0,
+   "aEvents": "granted@0 fetch1-start@0 fetch1-done@4914 rejected:AbortError@4914 effect2-done@4916",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3003,
+   "serverEffectArriveMs": 4916,
+   "stealAtMs": 608,
+   "unfreezeAtMs": 4913,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "frozen",
+   "unfreezeAfterStealMs": 4500,
+   "stealGrantMs": 1,
+   "aEvents": "granted@0 fetch1-start@0 fetch1-done@4936 rejected:AbortError@4937 effect2-done@4939",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3000,
+   "serverEffectArriveMs": 4939,
+   "stealAtMs": 624,
+   "unfreezeAtMs": 4934,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "frozen",
+   "unfreezeAfterStealMs": 1500,
+   "stealGrantMs": 1,
+   "aEvents": "granted@0 fetch1-start@0 rejected:AbortError@1939 fetch1-done@3003 effect2-done@3005",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3003,
+   "serverEffectArriveMs": 3004,
+   "stealAtMs": 630,
+   "unfreezeAtMs": 1938,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "frozen",
+   "unfreezeAfterStealMs": 1500,
+   "stealGrantMs": 0,
+   "aEvents": "granted@0 fetch1-start@0 rejected:AbortError@1915 fetch1-done@3002 effect2-done@3003",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3001,
+   "serverEffectArriveMs": 3003,
+   "stealAtMs": 611,
+   "unfreezeAtMs": 1914,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "frozen",
+   "unfreezeAfterStealMs": 1500,
+   "stealGrantMs": 1,
+   "aEvents": "granted@0 fetch1-start@0 rejected:AbortError@1916 fetch1-done@3003 effect2-done@3004",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3003,
+   "serverEffectArriveMs": 3004,
+   "stealAtMs": 610,
+   "unfreezeAtMs": 1915,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "control-nofreeze",
+   "unfreezeAfterStealMs": 0,
+   "stealGrantMs": 1,
+   "aEvents": "granted@0 fetch1-start@0 rejected:AbortError@605 fetch1-done@3002 effect2-done@3003",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3002,
+   "serverEffectArriveMs": 3003,
+   "stealAtMs": 603,
+   "unfreezeAtMs": null,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "control-nofreeze",
+   "unfreezeAfterStealMs": 0,
+   "stealGrantMs": 0,
+   "aEvents": "granted@0 fetch1-start@0 rejected:AbortError@604 fetch1-done@3003 effect2-done@3004",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3002,
+   "serverEffectArriveMs": 3004,
+   "stealAtMs": 602,
+   "unfreezeAtMs": null,
+   "effectLandedAfterSteal": true
+  },
+  {
+   "mode": "control-nofreeze",
+   "unfreezeAfterStealMs": 0,
+   "stealGrantMs": 0,
+   "aEvents": "granted@0 fetch1-start@0 rejected:AbortError@603 fetch1-done@3004 effect2-done@3005",
+   "serverSlowArrive": 0,
+   "serverSlowRespondMs": 3003,
+   "serverEffectArriveMs": 3005,
+   "stealAtMs": 601,
+   "unfreezeAtMs": null,
+   "effectLandedAfterSteal": true
+  }
+ ],
+ "summary": {
+  "a29": "{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":5,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+4ms rejected:AbortError@+5ms tick@+110ms tick@+210ms tick@+311ms tick@+410ms tick@+510ms tick@+610ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":2,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+2ms rejected:AbortError@+2ms tick@+33ms tick@+133ms tick@+233ms tick@+333ms tick@+433ms tick@+534ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":1,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+1ms rejected:AbortError@+1ms tick@+33ms tick@+133ms tick@+232ms tick@+333ms tick@+434ms tick@+533ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":1,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+1ms rejected:AbortError@+1ms tick@+36ms tick@+135ms tick@+235ms tick@+334ms tick@+435ms tick@+535ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":2,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+2ms rejected:AbortError@+2ms tick@+35ms tick@+135ms tick@+235ms tick@+335ms tick@+435ms tick@+535ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":1,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+0ms rejected:AbortError@+1ms tick@+29ms tick@+130ms tick@+230ms tick@+329ms tick@+430ms tick@+530ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":0,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+0ms rejected:AbortError@+0ms tick@+35ms tick@+135ms tick@+235ms tick@+335ms tick@+435ms tick@+535ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+1ms rejected:AbortError@+1ms tick@+30ms tick@+131ms tick@+230ms tick@+330ms tick@+430ms tick@+531ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+1ms rejected:AbortError@+1ms tick@+11ms tick@+112ms tick@+213ms tick@+312ms tick@+411ms tick@+513ms\"}\n{\"mode\":\"frozen\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":0,\"ticksBeforeRejectAfterRef\":1,\"ticksLoggedDuringFreeze\":0,\"firstEventsAfter\":\"tick@+0ms rejected:AbortError@+0ms tick@+32ms tick@+132ms tick@+232ms tick@+332ms tick@+432ms tick@+532ms\"}\n{\"mode\":\"control-nofreeze\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":0,\"ticksLoggedDuringFreeze\":null,\"firstEventsAfter\":\"rejected:AbortError@+1ms tick@+46ms tick@+146ms tick@+245ms tick@+344ms tick@+445ms tick@+544ms tick@+646ms\"}\n{\"mode\":\"control-nofreeze\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":0,\"ticksLoggedDuringFreeze\":null,\"firstEventsAfter\":\"rejected:AbortError@+1ms tick@+54ms tick@+154ms tick@+253ms tick@+354ms tick@+454ms tick@+554ms tick@+654ms\"}\n{\"mode\":\"control-nofreeze\",\"state\":{\"grantMs\":0,\"held\":[\"B:exclusive\"],\"pending\":0},\"rejectAt\":\"rejected:AbortError\",\"rejectDtFromUnfreezeOrSteal\":1,\"ticksBeforeRejectAfterRef\":0,\"ticksLoggedDuringFreeze\":null,\"firstEventsAfter\":\"rejected:AbortError@+1ms tick@+50ms tick@+149ms tick@+250ms tick@+351ms tick@+450ms tick@+551ms tick@+650ms\"}",
+  "a21": "{\"mode\":\"frozen\",\"unfreezeAfterStealMs\":4500,\"stealGrantMs\":1,\"aEvents\":\"granted@-1 fetch1-start@-1 fetch1-done@4916 rejected:AbortError@4917 effect2-done@4918\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3003,\"serverEffectArriveMs\":4917,\"stealAtMs\":610,\"unfreezeAtMs\":4914,\"effectLandedAfterSteal\":true}\n{\"mode\":\"frozen\",\"unfreezeAfterStealMs\":4500,\"stealGrantMs\":0,\"aEvents\":\"granted@0 fetch1-start@0 fetch1-done@4914 rejected:AbortError@4914 effect2-done@4916\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3003,\"serverEffectArriveMs\":4916,\"stealAtMs\":608,\"unfreezeAtMs\":4913,\"effectLandedAfterSteal\":true}\n{\"mode\":\"frozen\",\"unfreezeAfterStealMs\":4500,\"stealGrantMs\":1,\"aEvents\":\"granted@0 fetch1-start@0 fetch1-done@4936 rejected:AbortError@4937 effect2-done@4939\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3000,\"serverEffectArriveMs\":4939,\"stealAtMs\":624,\"unfreezeAtMs\":4934,\"effectLandedAfterSteal\":true}\n{\"mode\":\"frozen\",\"unfreezeAfterStealMs\":1500,\"stealGrantMs\":1,\"aEvents\":\"granted@0 fetch1-start@0 rejected:AbortError@1939 fetch1-done@3003 effect2-done@3005\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3003,\"serverEffectArriveMs\":3004,\"stealAtMs\":630,\"unfreezeAtMs\":1938,\"effectLandedAfterSteal\":true}\n{\"mode\":\"frozen\",\"unfreezeAfterStealMs\":1500,\"stealGrantMs\":0,\"aEvents\":\"granted@0 fetch1-start@0 rejected:AbortError@1915 fetch1-done@3002 effect2-done@3003\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3001,\"serverEffectArriveMs\":3003,\"stealAtMs\":611,\"unfreezeAtMs\":1914,\"effectLandedAfterSteal\":true}\n{\"mode\":\"frozen\",\"unfreezeAfterStealMs\":1500,\"stealGrantMs\":1,\"aEvents\":\"granted@0 fetch1-start@0 rejected:AbortError@1916 fetch1-done@3003 effect2-done@3004\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3003,\"serverEffectArriveMs\":3004,\"stealAtMs\":610,\"unfreezeAtMs\":1915,\"effectLandedAfterSteal\":true}\n{\"mode\":\"control-nofreeze\",\"unfreezeAfterStealMs\":0,\"stealGrantMs\":1,\"aEvents\":\"granted@0 fetch1-start@0 rejected:AbortError@605 fetch1-done@3002 effect2-done@3003\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3002,\"serverEffectArriveMs\":3003,\"stealAtMs\":603,\"unfreezeAtMs\":null,\"effectLandedAfterSteal\":true}\n{\"mode\":\"control-nofreeze\",\"unfreezeAfterStealMs\":0,\"stealGrantMs\":0,\"aEvents\":\"granted@0 fetch1-start@0 rejected:AbortError@604 fetch1-done@3003 effect2-done@3004\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3002,\"serverEffectArriveMs\":3004,\"stealAtMs\":602,\"unfreezeAtMs\":null,\"effectLandedAfterSteal\":true}\n{\"mode\":\"control-nofreeze\",\"unfreezeAfterStealMs\":0,\"stealGrantMs\":0,\"aEvents\":\"granted@0 fetch1-start@0 rejected:AbortError@603 fetch1-done@3004 effect2-done@3005\",\"serverSlowArrive\":0,\"serverSlowRespondMs\":3003,\"serverEffectArriveMs\":3005,\"stealAtMs\":601,\"unfreezeAtMs\":null,\"effectLandedAfterSteal\":true}"
+ }
+}

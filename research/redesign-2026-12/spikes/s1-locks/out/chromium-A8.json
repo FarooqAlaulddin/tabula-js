@@ -1,0 +1,18 @@
+{
+ "id": "A8",
+ "project": "chromium",
+ "browserVersion": "145.0.7632.6",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "n": 100,
+  "heldCount": 60,
+  "pendingCount": 20,
+  "minMs": 0,
+  "p50Ms": 0,
+  "p95Ms": 0.10000002384185791,
+  "p99Ms": 0.29999998211860657,
+  "maxMs": 0.29999998211860657,
+  "meanMs": 0.044000000059604645,
+  "p95Under5ms": true
+ }
+}

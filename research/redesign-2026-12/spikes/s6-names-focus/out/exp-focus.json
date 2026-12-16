@@ -1,0 +1,1026 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "args": [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  "--user-data-dir=/var/folders/sw/58kq1_l51_91cltcypr_d_nm0000gn/T/s5-chrome-xIyRs9",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "about:blank"
+ ],
+ "rows": [
+  {
+   "label": "a: genuine click -> w.focus()",
+   "rep": 1,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "ret": "undefined",
+   "activeAtClick": true,
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "bFocused": true,
+   "aHidden": true
+  },
+  {
+   "label": "a: genuine click -> w.focus()",
+   "rep": 2,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "ret": "undefined",
+   "activeAtClick": true,
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "bFocused": true,
+   "aHidden": true
+  },
+  {
+   "label": "a: genuine click -> w.focus()",
+   "rep": 3,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "ret": "undefined",
+   "activeAtClick": true,
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "bFocused": true,
+   "aHidden": true
+  },
+  {
+   "label": "b: no click -> w.focus() (evaluate, no gesture)",
+   "rep": 1,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "b: no click -> w.focus() (evaluate, no gesture)",
+   "rep": 2,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "b: no click -> w.focus() (evaluate, no gesture)",
+   "rep": 3,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "b2: no click -> w.focus() from setTimeout",
+   "rep": 1,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "b2: no click -> w.focus() from setTimeout",
+   "rep": 2,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "b2: no click -> w.focus() from setTimeout",
+   "rep": 3,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "c: genuine click -> postMessage -> SW WindowClient.focus()",
+   "rep": 1,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "swRes": {
+    "seen": [
+     "id=B:hidden:false",
+     "id=A:visible:true",
+     "id=A0:hidden:false"
+    ],
+    "err": "InvalidAccessError: Not allowed to focus a window."
+   },
+   "ret": "{\"seen\":[\"id=B:hidden:false\",\"id=A:visible:true\",\"id=A0:hidden:false\"],\"err\":\"InvalidAccessError: Not allowed to focus a window.\"}",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "c: genuine click -> postMessage -> SW WindowClient.focus()",
+   "rep": 2,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "swRes": {
+    "seen": [
+     "id=B:hidden:false",
+     "id=A:visible:true",
+     "id=A0:hidden:false"
+    ],
+    "err": "InvalidAccessError: Not allowed to focus a window."
+   },
+   "ret": "{\"seen\":[\"id=B:hidden:false\",\"id=A:visible:true\",\"id=A0:hidden:false\"],\"err\":\"InvalidAccessError: Not allowed to focus a window.\"}",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "c: genuine click -> postMessage -> SW WindowClient.focus()",
+   "rep": 3,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "swRes": {
+    "seen": [
+     "id=B:hidden:false",
+     "id=A:visible:true",
+     "id=A0:hidden:false"
+    ],
+    "err": "InvalidAccessError: Not allowed to focus a window."
+   },
+   "ret": "{\"seen\":[\"id=B:hidden:false\",\"id=A:visible:true\",\"id=A0:hidden:false\"],\"err\":\"InvalidAccessError: Not allowed to focus a window.\"}",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "c2: no click -> postMessage -> SW WindowClient.focus()",
+   "rep": 1,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "swRes": {
+    "seen": [
+     "id=B:hidden:false",
+     "id=A:visible:true",
+     "id=A0:hidden:false"
+    ],
+    "err": "InvalidAccessError: Not allowed to focus a window."
+   },
+   "ret": "{\"seen\":[\"id=B:hidden:false\",\"id=A:visible:true\",\"id=A0:hidden:false\"],\"err\":\"InvalidAccessError: Not allowed to focus a window.\"}",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "c2: no click -> postMessage -> SW WindowClient.focus()",
+   "rep": 2,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "swRes": {
+    "seen": [
+     "id=B:hidden:false",
+     "id=A:visible:true",
+     "id=A0:hidden:false"
+    ],
+    "err": "InvalidAccessError: Not allowed to focus a window."
+   },
+   "ret": "{\"seen\":[\"id=B:hidden:false\",\"id=A:visible:true\",\"id=A0:hidden:false\"],\"err\":\"InvalidAccessError: Not allowed to focus a window.\"}",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "c2: no click -> postMessage -> SW WindowClient.focus()",
+   "rep": 3,
+   "features": "tab",
+   "sameWindow": true,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "activationBefore": false,
+   "swRes": {
+    "seen": [
+     "id=B:hidden:false",
+     "id=A:visible:true",
+     "id=A0:hidden:false"
+    ],
+    "err": "InvalidAccessError: Not allowed to focus a window."
+   },
+   "ret": "{\"seen\":[\"id=B:hidden:false\",\"id=A:visible:true\",\"id=A0:hidden:false\"],\"err\":\"InvalidAccessError: Not allowed to focus a window.\"}",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "x1: popup window B, genuine click -> w.focus()",
+   "rep": 1,
+   "features": "popup,width=400,height=300",
+   "sameWindow": false,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": true,
+     "act": false
+    }
+   },
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": true,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "x1: popup window B, genuine click -> w.focus()",
+   "rep": 2,
+   "features": "popup,width=400,height=300",
+   "sameWindow": false,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": true,
+     "act": false
+    }
+   },
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": true,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "x1: popup window B, genuine click -> w.focus()",
+   "rep": 3,
+   "features": "popup,width=400,height=300",
+   "sameWindow": false,
+   "afterOpen": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   },
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": true,
+     "act": false
+    }
+   },
+   "ret": "undefined",
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": true
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": true,
+     "act": false
+    }
+   },
+   "bFocused": false,
+   "aHidden": false
+  },
+  {
+   "label": "control: Target.activateTarget(B)",
+   "before": {
+    "A": {
+     "id": "A",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    }
+   },
+   "after": {
+    "A": {
+     "id": "A",
+     "vs": "hidden",
+     "focus": false,
+     "act": false
+    },
+    "B": {
+     "id": "B",
+     "vs": "visible",
+     "focus": true,
+     "act": false
+    }
+   }
+  }
+ ],
+ "swRegister": {
+  "controller": true
+ }
+}

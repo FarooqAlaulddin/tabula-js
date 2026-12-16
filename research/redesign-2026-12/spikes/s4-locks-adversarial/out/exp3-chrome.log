@@ -1,0 +1,62 @@
+## exp3 chrome 158.0.8127.108
+22.602 trial all-excl false close
+23.183 held done
+23.696 setup done
+23.732 query done
+23.732 dying
+25.633 trial all-excl false crash
+26.171 held done
+26.685 setup done
+26.720 query done
+26.721 dying
+28.622 trial all-excl true close
+29.166 held done
+29.679 setup done
+29.715 query done
+29.736 dying
+34.116 trial all-excl true crash
+34.666 held done
+35.178 setup done
+35.197 query done
+35.205 dying
+39.581 trial all-shared false close
+40.119 held done
+40.631 setup done
+40.659 query done
+40.659 dying
+42.535 trial all-shared false crash
+43.078 held done
+43.590 setup done
+43.608 query done
+43.608 dying
+45.486 trial all-shared true close
+46.060 held done
+46.571 setup done
+46.606 query done
+46.616 dying
+51.020 trial all-shared true crash
+51.572 held done
+52.084 setup done
+52.102 query done
+52.107 dying
+56.489 trial ring false close
+57.024 held done
+57.532 setup done
+57.545 query done
+57.547 dying
+59.434 trial ring false crash
+59.977 held done
+00.486 setup done
+00.499 query done
+00.500 dying
+02.386 trial ring true close
+02.945 held done
+03.455 setup done
+03.465 query done
+03.477 dying
+07.852 trial ring true crash
+08.380 held done
+08.889 setup done
+08.902 query done
+08.914 dying
+"{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-excl\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":513,\"held\":20,\"pending\":380,\"queryP50\":0.3,\"queryP95\":0.5,\"queryMax\":0.9,\"heapBefore\":1048119,\"heapAfter\":3246984,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":3,\"knownDtMedian\":6,\"knownDtMax\":8,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"0\",\"unfreezeErr\":null,\"variant\":\"all-excl\",\"frozenPage2\":false,\"death\":\"crash\",\"setupMs\":514,\"held\":20,\"pending\":380,\"queryP50\":0.3,\"queryP95\":0.6,\"queryMax\":0.7,\"heapBefore\":1048119,\"heapAfter\":3246960,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":246,\"knownDtMedian\":255,\"knownDtMax\":256,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-excl\",\"frozenPage2\":true,\"death\":\"close\",\"setupMs\":513,\"held\":20,\"pending\":380,\"queryP50\":0.3,\"queryP95\":0.6,\"queryMax\":1.1,\"heapBefore\":1048119,\"heapAfter\":3280100,\"unfreezeDt\":2505,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":3,\"knownDtMedian\":2512,\"knownDtMax\":2516,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":2508,\"preUnfreezeKnown\":1}\n{\"crashEvents\":\"0\",\"unfreezeErr\":null,\"variant\":\"all-excl\",\"frozenPage2\":true,\"death\":\"crash\",\"setupMs\":512,\"held\":20,\"pending\":380,\"queryP50\":0.2,\"queryP95\":0.3,\"queryMax\":0.5,\"heapBefore\":1048119,\"heapAfter\":3246996,\"unfreezeDt\":2504,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":256,\"knownDtMedian\":2507,\"knownDtMax\":2509,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":2505,\"preUnfreezeKnown\":1}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-shared\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":512,\"held\":20,\"pending\":380,\"queryP50\":0.2,\"queryP95\":0.4,\"queryMax\":0.9,\"heapBefore\":1048119,\"heapAfter\":3092996,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":3,\"knownDtMedian\":3,\"knownDtMax\":3,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"0\",\"unfreezeErr\":null,\"variant\":\"all-shared\",\"frozenPage2\":false,\"death\":\"crash\",\"setupMs\":512,\"held\":20,\"pending\":380,\"queryP50\":0.2,\"queryP95\":0.3,\"queryMax\":0.5,\"heapBefore\":1048119,\"heapAfter\":3125600,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":276,\"knownDtMedian\":276,\"knownDtMax\":276,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-shared\",\"frozenPage2\":true,\"death\":\"close\",\"setupMs\":511,\"held\":20,\"pending\":380,\"queryP50\":0.3,\"queryP95\":0.6,\"queryMax\":1,\"heapBefore\":1048119,\"heapAfter\":3125708,\"unfreezeDt\":2504,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":4,\"knownDtMedian\":4,\"knownDtMax\":2507,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":2507,\"preUnfreezeKnown\":18}\n{\"crashEvents\":\"0\",\"unfreezeErr\":null,\"variant\":\"all-shared\",\"frozenPage2\":true,\"death\":\"crash\",\"setupMs\":512,\"held\":20,\"pending\":380,\"queryP50\":0.1,\"queryP95\":0.2,\"queryMax\":0.4,\"heapBefore\":1048119,\"heapAfter\":3092972,\"unfreezeDt\":2501,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":240,\"knownDtMedian\":240,\"knownDtMax\":2502,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":2502,\"preUnfreezeKnown\":18}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"ring\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":508,\"held\":20,\"pending\":20,\"queryP50\":0.1,\"queryP95\":0.2,\"queryMax\":0.2,\"heapBefore\":1048119,\"heapAfter\":1374300,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":4,\"knownDtMedian\":6,\"knownDtMax\":7,\"unknown\":[],\"via\":{\"grant\":1,\"nudge+query\":18},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"0\",\"unfreezeErr\":null,\"variant\":\"ring\",\"frozenPage2\":false,\"death\":\"crash\",\"setupMs\":509,\"held\":20,\"pending\":20,\"queryP50\":0.1,\"queryP95\":0.2,\"queryMax\":0.2,\"heapBefore\":1048119,\"heapAfter\":1374264,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":255,\"knownDtMedian\":264,\"knownDtMax\":264,\"unknown\":[],\"via\":{\"grant\":1,\"nudge+query\":18},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"ring\",\"frozenPage2\":true,\"death\":\"close\",\"setupMs\":510,\"held\":20,\"pending\":20,\"queryP50\":0.1,\"queryP95\":0.1,\"queryMax\":0.2,\"heapBefore\":1048119,\"heapAfter\":1374132,\"unfreezeDt\":2504,\"knownCount\":18,\"survivors\":19,\"knownDtMin\":4,\"knownDtMedian\":6,\"knownDtMax\":6,\"unknown\":[2],\"via\":{\"grant\":1,\"nudge+query\":17},\"frozenKnownDt\":null,\"preUnfreezeKnown\":18}\n{\"crashEvents\":\"0\",\"unfreezeErr\":null,\"variant\":\"ring\",\"frozenPage2\":true,\"death\":\"crash\",\"setupMs\":509,\"held\":20,\"pending\":20,\"queryP50\":0.1,\"queryP95\":0.2,\"queryMax\":0.2,\"heapBefore\":1048119,\"heapAfter\":1374312,\"unfreezeDt\":2502,\"knownCount\":18,\"survivors\":19,\"knownDtMin\":235,\"knownDtMedian\":243,\"knownDtMax\":244,\"unknown\":[2],\"via\":{\"grant\":1,\"nudge+query\":17},\"frozenKnownDt\":null,\"preUnfreezeKnown\":18}"

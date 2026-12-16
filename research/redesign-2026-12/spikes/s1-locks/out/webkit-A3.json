@@ -1,0 +1,32 @@
+{
+ "id": "A3",
+ "project": "webkit",
+ "browserVersion": "26.0",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+ "data": {
+  "results": {
+   "a": {
+    "granted": true,
+    "latencyMs": 2,
+    "note": ""
+   },
+   "b": {
+    "granted": true,
+    "latencyMs": 96,
+    "note": ""
+   },
+   "c": {
+    "granted": true,
+    "latencyMs": 258,
+    "note": ""
+   },
+   "d": "UNTESTABLE-HERE: no renderer crash API outside Chromium",
+   "e": {
+    "granted": true,
+    "latencyMs": 3,
+    "note": "popupClosed=true"
+   }
+  },
+  "allWithin1000ms": true
+ }
+}

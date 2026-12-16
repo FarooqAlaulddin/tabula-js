@@ -1,0 +1,41 @@
+{
+ "id": "A3",
+ "project": "chrome-real",
+ "browserVersion": "158.0.8127.108",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "results": {
+   "a": {
+    "granted": true,
+    "latencyMs": 4,
+    "note": ""
+   },
+   "b": {
+    "granted": true,
+    "latencyMs": 6,
+    "note": ""
+   },
+   "c": {
+    "granted": true,
+    "latencyMs": 4,
+    "note": ""
+   },
+   "d": {
+    "granted": true,
+    "latencyMs": 243,
+    "note": "Page.crash sent (not awaited; send never resolves for crashed target)"
+   },
+   "e": {
+    "granted": true,
+    "latencyMs": 4,
+    "note": "popupClosed=true"
+   },
+   "d_chromeCrashUrl": {
+    "granted": true,
+    "latencyMs": 258,
+    "note": "page.goto: net::ERR_ABORTED at chrome://crash\nCall log:\n\u001b[2m  - navigating to \"c"
+   }
+  },
+  "allWithin1000ms": true
+ }
+}

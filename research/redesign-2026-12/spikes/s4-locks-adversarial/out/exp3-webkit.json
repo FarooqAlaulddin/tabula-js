@@ -1,0 +1,91 @@
+{
+ "engine": "webkit",
+ "version": "26.0",
+ "rows": [
+  {
+   "crashEvents": "",
+   "unfreezeErr": null,
+   "variant": "all-excl",
+   "frozenPage2": false,
+   "death": "close",
+   "setupMs": 512,
+   "held": 20,
+   "pending": 380,
+   "queryP50": 0,
+   "queryP95": 1,
+   "queryMax": 11,
+   "heapBefore": null,
+   "heapAfter": null,
+   "unfreezeDt": null,
+   "knownCount": 19,
+   "survivors": 19,
+   "knownDtMin": 2,
+   "knownDtMedian": 4,
+   "knownDtMax": 6,
+   "unknown": [],
+   "via": {
+    "grant": 19,
+    "nudge+query": 0
+   },
+   "frozenKnownDt": null,
+   "preUnfreezeKnown": null
+  },
+  {
+   "crashEvents": "",
+   "unfreezeErr": null,
+   "variant": "all-shared",
+   "frozenPage2": false,
+   "death": "close",
+   "setupMs": 511,
+   "held": 20,
+   "pending": 380,
+   "queryP50": 0,
+   "queryP95": 1,
+   "queryMax": 1,
+   "heapBefore": null,
+   "heapAfter": null,
+   "unfreezeDt": null,
+   "knownCount": 19,
+   "survivors": 19,
+   "knownDtMin": 2,
+   "knownDtMedian": 3,
+   "knownDtMax": 3,
+   "unknown": [],
+   "via": {
+    "grant": 19,
+    "nudge+query": 0
+   },
+   "frozenKnownDt": null,
+   "preUnfreezeKnown": null
+  },
+  {
+   "crashEvents": "",
+   "unfreezeErr": null,
+   "variant": "ring",
+   "frozenPage2": false,
+   "death": "close",
+   "setupMs": 510,
+   "held": 20,
+   "pending": 20,
+   "queryP50": 0,
+   "queryP95": 1,
+   "queryMax": 1,
+   "heapBefore": null,
+   "heapAfter": null,
+   "unfreezeDt": null,
+   "knownCount": 19,
+   "survivors": 19,
+   "knownDtMin": 2,
+   "knownDtMedian": 4,
+   "knownDtMax": 4,
+   "unknown": [],
+   "via": {
+    "grant": 1,
+    "nudge+query": 18
+   },
+   "frozenKnownDt": null,
+   "preUnfreezeKnown": null
+  }
+ ],
+ "summary": "{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-excl\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":512,\"held\":20,\"pending\":380,\"queryP50\":0,\"queryP95\":1,\"queryMax\":11,\"heapBefore\":null,\"heapAfter\":null,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":2,\"knownDtMedian\":4,\"knownDtMax\":6,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-shared\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":511,\"held\":20,\"pending\":380,\"queryP50\":0,\"queryP95\":1,\"queryMax\":1,\"heapBefore\":null,\"heapAfter\":null,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":2,\"knownDtMedian\":3,\"knownDtMax\":3,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"ring\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":510,\"held\":20,\"pending\":20,\"queryP50\":0,\"queryP95\":1,\"queryMax\":1,\"heapBefore\":null,\"heapAfter\":null,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":2,\"knownDtMedian\":4,\"knownDtMax\":4,\"unknown\":[],\"via\":{\"grant\":1,\"nudge+query\":18},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}"
+}

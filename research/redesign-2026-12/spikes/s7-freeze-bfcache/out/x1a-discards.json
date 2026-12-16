@@ -1,0 +1,519 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "args": [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  "--user-data-dir=/var/folders/sw/58kq1_l51_91cltcypr_d_nm0000gn/T/s7-chrome-R7RSjP",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "about:blank"
+ ],
+ "t": "2026-12-06T13:58:31.273Z",
+ "rows": [
+  {
+   "trial": 1,
+   "mode": "discards",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "row": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards1- hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Dis"
+   ],
+   "tSend": 1796565898757,
+   "click": "clicked DIV",
+   "tResumeSend": 1796565901761,
+   "rowAfter": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards1- hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+   ],
+   "A": [
+    {
+     "t": 1796565897507,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565897513,
+     "ev": "held"
+    },
+    {
+     "t": 1796565897624,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565898758,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565898758,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565898758,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565898758,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565898758,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565901768,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565901768,
+     "ev": "vis",
+     "v": "visible"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565897631,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565897631,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565897941,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565898758,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565898759,
+     "ev": "nudge",
+     "sent": 1796565898758
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 20,
+   "freezeDurMs": 3010,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3010,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3009,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 2,
+   "mode": "discards",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "row": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards2- hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Dis"
+   ],
+   "tSend": 1796565904149,
+   "click": "clicked DIV",
+   "tResumeSend": 1796565907153,
+   "rowAfter": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards2- hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+   ],
+   "A": [
+    {
+     "t": 1796565902908,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565902913,
+     "ev": "held"
+    },
+    {
+     "t": 1796565902919,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565907159,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565907159,
+     "ev": "vis",
+     "v": "visible"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565902931,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565902933,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565903336,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565904151,
+     "ev": "nudge",
+     "sent": 1796565904151
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 18,
+   "freezeDurMs": 3008,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3008,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 0,
+   "bNudgeAfterResumeMs": -3008,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 3,
+   "mode": "discards",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "row": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards3- hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Dis"
+   ],
+   "tSend": 1796565909551,
+   "click": "clicked DIV",
+   "tResumeSend": 1796565912554,
+   "rowAfter": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards3- hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+   ],
+   "A": [
+    {
+     "t": 1796565908305,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565908312,
+     "ev": "held"
+    },
+    {
+     "t": 1796565908319,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565909551,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565909551,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565909551,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565909552,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565909552,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565912556,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565912556,
+     "ev": "vis",
+     "v": "visible"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565908332,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565908332,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565908738,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565909552,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565909552,
+     "ev": "nudge",
+     "sent": 1796565909552
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 18,
+   "freezeDurMs": 3005,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3004,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3004,
+   "aResolved": 0,
+   "aRequestThen": 1,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 4,
+   "mode": "discards",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 0,
+   "row": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards4- hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Dis"
+   ],
+   "tSend": 1796565914953,
+   "click": "clicked DIV",
+   "tResumeSend": 1796565917957,
+   "rowAfter": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards4- hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+   ],
+   "A": [
+    {
+     "t": 1796565913695,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565913701,
+     "ev": "held"
+    },
+    {
+     "t": 1796565913708,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565914954,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565914954,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565914954,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565914954,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565914954,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565917959,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565917959,
+     "ev": "vis",
+     "v": "visible"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565913723,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565913723,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565914130,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565914954,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565914955,
+     "ev": "nudge",
+     "sent": 1796565914954
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 18,
+   "freezeDurMs": 3005,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 0,
+   "bGrantAfterResumeMs": -3005,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3004,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  },
+  {
+   "trial": 5,
+   "mode": "discards",
+   "visA": "hidden",
+   "visB": "hidden",
+   "ticksRunningBefore": 1,
+   "row": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards5- hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Dis"
+   ],
+   "tSend": 1796565920358,
+   "click": "clicked DIV",
+   "tResumeSend": 1796565923361,
+   "rowAfter": [
+    "2 15.0 s7 http://127.0.0.1:5308/p.html?role=hold&p=x1adiscards5- hidden loaded frozen ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+   ],
+   "A": [
+    {
+     "t": 1796565919106,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565919113,
+     "ev": "held"
+    },
+    {
+     "t": 1796565919119,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565920358,
+     "ev": "freeze"
+    },
+    {
+     "t": 1796565920358,
+     "ev": "resolved-in-freeze"
+    },
+    {
+     "t": 1796565920358,
+     "ev": "cb-end"
+    },
+    {
+     "t": 1796565920358,
+     "ev": "request-then"
+    },
+    {
+     "t": 1796565920358,
+     "ev": "posted"
+    },
+    {
+     "t": 1796565923366,
+     "ev": "resume"
+    },
+    {
+     "t": 1796565923366,
+     "ev": "vis",
+     "v": "visible"
+    }
+   ],
+   "B": [
+    {
+     "t": 1796565919132,
+     "ev": "load",
+     "vis": "visible"
+    },
+    {
+     "t": 1796565919132,
+     "ev": "requested"
+    },
+    {
+     "t": 1796565919539,
+     "ev": "vis",
+     "v": "hidden"
+    },
+    {
+     "t": 1796565920359,
+     "ev": "granted"
+    },
+    {
+     "t": 1796565920359,
+     "ev": "nudge",
+     "sent": 1796565920358
+    }
+   ],
+   "freezeFired": true,
+   "resumeFired": true,
+   "ticksBetween": 0,
+   "ticksTotal": 19,
+   "freezeDurMs": 3008,
+   "precondition": true,
+   "bGrantedBeforeResume": true,
+   "bGrantLatencyMs": 1,
+   "bGrantAfterResumeMs": -3007,
+   "bNudgeBeforeResume": true,
+   "bNudgeAfterFreezeMs": 1,
+   "bNudgeAfterResumeMs": -3007,
+   "aResolved": 0,
+   "aRequestThen": 0,
+   "aCbEnd": 0
+  }
+ ]
+}

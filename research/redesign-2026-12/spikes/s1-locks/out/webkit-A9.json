@@ -1,0 +1,23 @@
+{
+ "id": "A9",
+ "project": "webkit",
+ "browserVersion": "26.0",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+ "data": {
+  "log": [
+   "1",
+   "2",
+   "3"
+  ],
+  "dispatchThrew": false,
+  "dispatchReturn": true,
+  "onerror": [
+   "onerror:Error: boom"
+  ],
+  "errorEventListener": [
+   "Error: boom"
+  ],
+  "hasReportError": true,
+  "ok": true
+ }
+}

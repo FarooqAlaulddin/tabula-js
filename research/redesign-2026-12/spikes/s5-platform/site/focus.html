@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>focus</title><body>focus page
+<script>
+window.__log = [];
+const role = new URLSearchParams(location.search).get('role') || '?';
+const bc = new BroadcastChannel('s5-focus'); window.__bc = bc;
+bc.onmessage = e => { if (e.data && e.data.type === 'focus-req' && e.data.to === role) { const t = performance.now(); window.focus(); window.__log.push({ got: 'focus-req', hasFocusRightAfter: document.hasFocus(), vis: document.visibilityState }); } };
+window.__st = () => ({ role, hasFocus: document.hasFocus(), vis: document.visibilityState });
+</script>

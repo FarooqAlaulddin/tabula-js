@@ -1,0 +1,13 @@
+<!doctype html><title>opener</title><body>
+<button id="a1">a1</button><button id="a2">a2</button><button id="b">b</button><button id="c1">c1</button><button id="c2">c2</button><button id="c3">c3</button><button id="d">d</button>
+<script>
+window.__r = {}
+const rec = (k, w) => { window.__r[k] = { isNull: w === null, sameAsFirst: w === window.__w1 } }
+a1.onclick = () => { window.__w1 = window.open('/ledger.html', 'ledger'); rec('a1', window.__w1) }
+a2.onclick = () => { const w = window.open('', 'ledger'); rec('a2', w) }
+b.onclick = () => { const w = window.open('/ledger.html?b', 'ledger'); window.__wb = w; rec('b', w) }
+c1.onclick = () => { const w = window.open('/ledger.html?c1', 'ledgerC', 'noopener'); rec('c1', w) }
+c2.onclick = () => { const w = window.open('/ledger.html?c2', 'ledgerC', 'noopener'); rec('c2', w) }
+c3.onclick = () => { const w = window.open('/ledger.html?c3', 'ledgerC'); rec('c3', w) }
+d.onclick = () => { const w1 = window.open('/ledger.html?d1', 'd1'); const w2 = window.open('/ledger.html?d2', 'd2'); window.__r.d = { first: w1 === null ? 'null' : 'win', second: w2 === null ? 'null' : 'win' } }
+</script>

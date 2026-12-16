@@ -1,0 +1,22 @@
+{
+ "id": "A10",
+ "project": "chromium",
+ "browserVersion": "145.0.7632.6",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "hasAbortSignalAny": true,
+  "pendingBeforeAbort": 2,
+  "listenerCountBeforeAbort": 1,
+  "listenerCountAfterAbortDispatch": 1,
+  "pendingRejectedWith": "AbortError",
+  "pendingGranted": false,
+  "anyRejectedWith": "AbortError",
+  "anyGranted": false,
+  "grantedLockStillHeldAfterAbort": true,
+  "grantedLockPromiseSettledEarly": null,
+  "pendingAfterAbort": 0,
+  "timeoutSignalRejectedWith": "TimeoutError",
+  "anyTimeoutRejectedWith": "TimeoutError",
+  "ok": true
+ }
+}

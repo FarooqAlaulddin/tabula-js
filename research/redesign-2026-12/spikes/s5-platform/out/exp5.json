@@ -1,0 +1,242 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "variants": {
+  "V1 independent tabs, same window": {
+   "windowA": 1910501077,
+   "windowB": 1910501077,
+   "before": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": false,
+     "vis": "hidden"
+    }
+   },
+   "afterFocusReq": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": false,
+     "vis": "hidden"
+    }
+   },
+   "bLog": [
+    {
+     "got": "focus-req",
+     "hasFocusRightAfter": false,
+     "vis": "hidden"
+    }
+   ],
+   "afterActivateTargetB_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": false,
+     "vis": "hidden"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "visible"
+    }
+   },
+   "afterActivateTargetA_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": false,
+     "vis": "hidden"
+    }
+   }
+  },
+  "V2 independent, separate windows": {
+   "windowA": 1910501083,
+   "windowB": 1910501085,
+   "before": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "visible"
+    }
+   },
+   "afterFocusReq": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "visible"
+    }
+   },
+   "bLog": [
+    {
+     "got": "focus-req",
+     "hasFocusRightAfter": true,
+     "vis": "visible"
+    }
+   ],
+   "afterActivateTargetB_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "visible"
+    }
+   },
+   "afterActivateTargetA_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "visible"
+    }
+   }
+  },
+  "V3 B opened by A via window.open (_blank, tab)": {
+   "windowA": 1910501077,
+   "windowB": 1910501077,
+   "before": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": false,
+     "vis": "hidden"
+    }
+   },
+   "afterFocusReq": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": false,
+     "vis": "hidden"
+    }
+   },
+   "bLog": [
+    {
+     "got": "focus-req",
+     "hasFocusRightAfter": false,
+     "vis": "hidden"
+    }
+   ],
+   "afterActivateTargetB_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": false,
+     "vis": "hidden"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "visible"
+    }
+   },
+   "afterActivateTargetA_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": false,
+     "vis": "hidden"
+    }
+   }
+  },
+  "V4 B opened by A via window.open (popup features, own window)": {
+   "windowA": 1910501077,
+   "windowB": 1910501095,
+   "before": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "hidden"
+    }
+   },
+   "afterFocusReq": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "hidden"
+    }
+   },
+   "bLog": [
+    {
+     "got": "focus-req",
+     "hasFocusRightAfter": true,
+     "vis": "hidden"
+    }
+   ],
+   "afterActivateTargetB_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "hidden"
+    }
+   },
+   "afterActivateTargetA_control": {
+    "A": {
+     "role": "A",
+     "hasFocus": true,
+     "vis": "visible"
+    },
+    "B": {
+     "role": "B",
+     "hasFocus": true,
+     "vis": "hidden"
+    }
+   }
+  }
+ }
+}

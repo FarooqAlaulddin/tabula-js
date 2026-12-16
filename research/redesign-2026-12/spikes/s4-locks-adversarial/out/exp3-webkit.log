@@ -1,0 +1,17 @@
+## exp3 webkit 26.0
+39.022 trial all-excl false close
+41.081 held done
+41.593 setup done
+41.629 query done
+41.630 dying
+43.310 trial all-shared false close
+45.383 held done
+45.894 setup done
+45.932 query done
+45.933 dying
+47.627 trial ring false close
+49.822 held done
+50.332 setup done
+50.345 query done
+50.346 dying
+"{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-excl\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":512,\"held\":20,\"pending\":380,\"queryP50\":0,\"queryP95\":1,\"queryMax\":11,\"heapBefore\":null,\"heapAfter\":null,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":2,\"knownDtMedian\":4,\"knownDtMax\":6,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"all-shared\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":511,\"held\":20,\"pending\":380,\"queryP50\":0,\"queryP95\":1,\"queryMax\":1,\"heapBefore\":null,\"heapAfter\":null,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":2,\"knownDtMedian\":3,\"knownDtMax\":3,\"unknown\":[],\"via\":{\"grant\":19,\"nudge+query\":0},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}\n{\"crashEvents\":\"\",\"unfreezeErr\":null,\"variant\":\"ring\",\"frozenPage2\":false,\"death\":\"close\",\"setupMs\":510,\"held\":20,\"pending\":20,\"queryP50\":0,\"queryP95\":1,\"queryMax\":1,\"heapBefore\":null,\"heapAfter\":null,\"unfreezeDt\":null,\"knownCount\":19,\"survivors\":19,\"knownDtMin\":2,\"knownDtMedian\":4,\"knownDtMax\":4,\"unknown\":[],\"via\":{\"grant\":1,\"nudge+query\":18},\"frozenKnownDt\":null,\"preUnfreezeKnown\":null}"

@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 
 const demoRoot = path.resolve(__dirname)
 const packageEntry =
-	process.env.TABULA_PACKAGE_ENTRY ?? path.resolve(__dirname, '../packages/tabula/dist/index.js')
+	process.env.TABULA_PACKAGE_ENTRY ?? path.resolve(__dirname, '../packages/tabula/src/index.ts')
 
 export default defineConfig({
 	root: demoRoot,

@@ -1,0 +1,97 @@
+{
+ "id": "A15_A19",
+ "project": "firefox",
+ "browserVersion": "146.0.1",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0.1) Gecko/20100101 Firefox/146.0.1",
+ "data": {
+  "trials": [
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     6,
+     6,
+     8,
+     5
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     6,
+     6,
+     6,
+     5
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     6,
+     5,
+     9,
+     5
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     6,
+     5,
+     5,
+     4
+    ],
+    "fifo": true
+   },
+   {
+    "grantOrder": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "handoverLatenciesMs": [
+     5,
+     6,
+     5,
+     5
+    ],
+    "fifo": true
+   }
+  ],
+  "allFifo": true,
+  "latencyMs": {
+   "n": 20,
+   "min": 4,
+   "median": 6,
+   "max": 9
+  }
+ }
+}

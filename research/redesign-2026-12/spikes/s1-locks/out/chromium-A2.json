@@ -1,0 +1,57 @@
+{
+ "id": "A2",
+ "project": "chromium",
+ "browserVersion": "145.0.7632.6",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "before": {
+   "held": [
+    {
+     "name": "a1",
+     "mode": "exclusive",
+     "clientId": "31fb7d14"
+    },
+    {
+     "name": "a2",
+     "mode": "exclusive",
+     "clientId": "31fb7d14"
+    },
+    {
+     "name": "b1",
+     "mode": "exclusive",
+     "clientId": "2a1745a2"
+    }
+   ],
+   "pending": []
+  },
+  "afterReloadBeforeReacquire": {
+   "held": [
+    {
+     "name": "b1",
+     "mode": "exclusive",
+     "clientId": "2a1745a2"
+    }
+   ],
+   "pending": []
+  },
+  "afterReacquire": {
+   "held": [
+    {
+     "name": "a1",
+     "mode": "exclusive",
+     "clientId": "c7e9dffe"
+    },
+    {
+     "name": "b1",
+     "mode": "exclusive",
+     "clientId": "2a1745a2"
+    }
+   ],
+   "pending": []
+  },
+  "a1EqA2": true,
+  "b1DiffersFromA": true,
+  "idChangedAfterReload": true,
+  "ok": true
+ }
+}

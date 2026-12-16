@@ -74,7 +74,6 @@ try {
 		env: { TABULA_PACKAGE_ENTRY: packageEntry },
 	})
 	run('pnpm', ['demo:test'], { env: { TABULA_PACKAGE_TARBALL: tarball } })
-	run('pnpm', ['compat:test'], { env: { TABULA_PACKAGE_TARBALL: tarball } })
 
 	const artifactDirectory = path.join(root, 'release-artifacts')
 	await mkdir(artifactDirectory, { recursive: true })
@@ -98,7 +97,6 @@ try {
 			documentationSamples: 'passed',
 			e2e: ['chromium', 'firefox', 'webkit'],
 			demo: ['chromium', 'firefox', 'webkit'],
-			compatibility: ['chromium', 'firefox', 'webkit'],
 		},
 	}
 	const evidenceFile = path.join(artifactDirectory, `published-${version}-verification.json`)

@@ -1,0 +1,23 @@
+{
+ "id": "A9",
+ "project": "chrome-real",
+ "browserVersion": "158.0.8127.108",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "log": [
+   "1",
+   "2",
+   "3"
+  ],
+  "dispatchThrew": false,
+  "dispatchReturn": true,
+  "onerror": [
+   "onerror:Uncaught Error: boom"
+  ],
+  "errorEventListener": [
+   "Uncaught Error: boom"
+  ],
+  "hasReportError": true,
+  "ok": true
+ }
+}

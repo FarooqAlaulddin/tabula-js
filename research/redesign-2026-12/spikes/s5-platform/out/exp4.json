@@ -1,0 +1,206 @@
+{
+ "chromium": {
+  "version": "chromium 145.0.7632.6",
+  "top": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "e6e15c6c-ee01-49d0-9681-043eb70c7548"
+    },
+    {
+     "me": "copy-b.js",
+     "status": "duplicate-detected",
+     "prior": "copy-a.js"
+    }
+   ],
+   "regSize": 1,
+   "ns": [
+    "app"
+   ]
+  },
+  "inner": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "4f189813-14f9-434e-9bf0-0564a2844b34"
+    }
+   ],
+   "regSize": 1,
+   "sameMapObject": false,
+   "sameSymbolAcrossRealms": true,
+   "innerGlobalThisIsParent": false,
+   "seesParentRegistryViaOwnGlobalThis": false
+  },
+  "docLocks": [
+   {
+    "clientId": "6ba46f21-dfa2-445f-a283-d288724d05cc",
+    "mode": "exclusive",
+    "name": "tabula:doc:4f189813-14f9-434e-9bf0-0564a2844b34"
+   },
+   {
+    "clientId": "aa3e77c2-7637-4048-85c9-67e28502e296",
+    "mode": "exclusive",
+    "name": "tabula:doc:e6e15c6c-ee01-49d0-9681-043eb70c7548"
+   }
+  ],
+  "parentDocId": "e6e15c6c-ee01-49d0-9681-043eb70c7548",
+  "innerDocId": "4f189813-14f9-434e-9bf0-0564a2844b34",
+  "distinctClientIds": 2,
+  "locksFromIframeRealm": 2
+ },
+ "firefox": {
+  "version": "firefox 146.0.1",
+  "top": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "3ba2b49a-2adb-4190-b310-922ecbb3e0ac"
+    },
+    {
+     "me": "copy-b.js",
+     "status": "duplicate-detected",
+     "prior": "copy-a.js"
+    }
+   ],
+   "regSize": 1,
+   "ns": [
+    "app"
+   ]
+  },
+  "inner": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "68770ea1-956c-470c-8dfa-eb0a031354e0"
+    }
+   ],
+   "regSize": 1,
+   "sameMapObject": false,
+   "sameSymbolAcrossRealms": true,
+   "innerGlobalThisIsParent": false,
+   "seesParentRegistryViaOwnGlobalThis": false
+  },
+  "docLocks": [
+   {
+    "clientId": "d60953b3-f8fb-479c-a186-52d3963d4468",
+    "mode": "exclusive",
+    "name": "tabula:doc:3ba2b49a-2adb-4190-b310-922ecbb3e0ac"
+   },
+   {
+    "clientId": "70ef2a81-326f-45bf-837a-90d186a264f4",
+    "mode": "exclusive",
+    "name": "tabula:doc:68770ea1-956c-470c-8dfa-eb0a031354e0"
+   }
+  ],
+  "parentDocId": "3ba2b49a-2adb-4190-b310-922ecbb3e0ac",
+  "innerDocId": "68770ea1-956c-470c-8dfa-eb0a031354e0",
+  "distinctClientIds": 2,
+  "locksFromIframeRealm": 2
+ },
+ "webkit": {
+  "version": "webkit 26.0",
+  "top": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "b4bf3125-ae40-44b8-ac03-9b7a06f6db47"
+    },
+    {
+     "me": "copy-b.js",
+     "status": "duplicate-detected",
+     "prior": "copy-a.js"
+    }
+   ],
+   "regSize": 1,
+   "ns": [
+    "app"
+   ]
+  },
+  "inner": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "575f80f6-9fa2-45ec-adbf-981b0499ca21"
+    }
+   ],
+   "regSize": 1,
+   "sameMapObject": false,
+   "sameSymbolAcrossRealms": true,
+   "innerGlobalThisIsParent": false,
+   "seesParentRegistryViaOwnGlobalThis": false
+  },
+  "docLocks": [
+   {
+    "clientId": "657239ce-654b-498b-ab3d-1460c65871c0",
+    "mode": "exclusive",
+    "name": "tabula:doc:b4bf3125-ae40-44b8-ac03-9b7a06f6db47"
+   },
+   {
+    "clientId": "db2005c1-b828-4bd4-ac5f-ea3222ca4761",
+    "mode": "exclusive",
+    "name": "tabula:doc:575f80f6-9fa2-45ec-adbf-981b0499ca21"
+   }
+  ],
+  "parentDocId": "b4bf3125-ae40-44b8-ac03-9b7a06f6db47",
+  "innerDocId": "575f80f6-9fa2-45ec-adbf-981b0499ca21",
+  "distinctClientIds": 2,
+  "locksFromIframeRealm": 2
+ },
+ "real-chrome": {
+  "version": "Chrome/158.0.8127.108",
+  "top": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "f6730763-8f40-44d1-b651-d1fb2628015a"
+    },
+    {
+     "me": "copy-b.js",
+     "status": "duplicate-detected",
+     "prior": "copy-a.js"
+    }
+   ],
+   "regSize": 1,
+   "ns": [
+    "app"
+   ]
+  },
+  "inner": {
+   "copies": [
+    {
+     "me": "copy-a.js",
+     "status": "registered",
+     "docId": "710c0cac-90d6-4daf-9ab5-5a7926a65676"
+    }
+   ],
+   "regSize": 1,
+   "sameMapObject": false,
+   "sameSymbolAcrossRealms": true,
+   "innerGlobalThisIsParent": false,
+   "seesParentRegistryViaOwnGlobalThis": false
+  },
+  "docLocks": [
+   {
+    "clientId": "9D4070D5726E648B8C80A09C4795E20F",
+    "mode": "exclusive",
+    "name": "tabula:doc:710c0cac-90d6-4daf-9ab5-5a7926a65676"
+   },
+   {
+    "clientId": "0E127A4665E48B10F1FF451832064227",
+    "mode": "exclusive",
+    "name": "tabula:doc:f6730763-8f40-44d1-b651-d1fb2628015a"
+   }
+  ],
+  "parentDocId": "f6730763-8f40-44d1-b651-d1fb2628015a",
+  "innerDocId": "710c0cac-90d6-4daf-9ab5-5a7926a65676",
+  "distinctClientIds": 2,
+  "locksFromIframeRealm": 2
+ }
+}

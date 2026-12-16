@@ -1,0 +1,4 @@
+== firefox firefox 146.0.1
+marker-first {"roleOnly":643,"markerOnly":0,"both":812,"snaps":18393}
+role-first {"roleOnly":538,"markerOnly":36,"both":754,"snaps":19889}
+a34 {"plain":{"trials":1000,"outOfOrder":0,"staleSeq":null},"churn":{"trials":1000,"outOfOrder":0,"staleSeq":0},"churnCount":4907}

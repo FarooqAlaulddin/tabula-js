@@ -1,0 +1,139 @@
+{
+ "version": "Chrome/158.0.8127.108",
+ "dwellSeconds": 15,
+ "t0reasons": {
+  "urg": [
+   {
+    "txt": "2 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=urg hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible,Tab is currently using DevTools",
+     "recently visible,holding Web Lock"
+    ]
+   },
+   {
+    "txt": "3 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=urg hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible,Tab is currently using DevTools",
+     "recently visible,holding Web Lock,most recently used"
+    ]
+   }
+  ],
+  "ctl": [
+   {
+    "txt": "6 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=X&tag=ctl hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible,Tab is currently using DevTools",
+     "recently visible,loading,most recently used"
+    ]
+   }
+  ]
+ },
+ "reasonsAfterDwell": {
+  "urg": [
+   {
+    "txt": "2 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=urg hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible",
+     "recently visible,holding Web Lock"
+    ]
+   },
+   {
+    "txt": "3 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=urg hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible",
+     "recently visible,holding Web Lock,most recently used"
+    ]
+   }
+  ],
+  "pro": [
+   {
+    "txt": "4 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=pro hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible",
+     "recently visible,holding Web Lock,most recently used"
+    ]
+   },
+   {
+    "txt": "5 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=pro hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible",
+     "recently visible,holding Web Lock,most recently used"
+    ]
+   }
+  ],
+  "ctl": [
+   {
+    "txt": "6 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=X&tag=ctl hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Pr",
+    "tips": [
+     "Tab is recently visible",
+     "recently visible,most recently used"
+    ]
+   }
+  ]
+ },
+ "urgent": {
+  "label": "urgent",
+  "action": "clicked [Urgent Discard]",
+  "tClick": 1796564152240,
+  "rowRightAfterClick": [
+   "2 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=urg hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason]",
+   "8 9.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=urg hidden unloaded discarded (urgent) at 12/6/2026, 5:35:"
+  ],
+  "wFinal": "{\"role\":\"W\",\"wasDiscarded\":false,\"born\":1796564133936,\"event\":[],\"grantedAt\":1796564152257}",
+  "lockQueryAfter": "{\"held\":1,\"pending\":0}",
+  "wGrantedAfterMs": 17,
+  "rowAfter": [
+   "2 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=urg hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [P",
+   "8 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=urg hidden unloaded discarded (urgent) at 12/6/2026, 5:35:52 AM ✘️ [View Reason] ~ [View Reason] 1 ✔ [Toggl"
+  ],
+  "targetsAfter": [
+   "role=W&tag=urg",
+   "role=V&tag=urg"
+  ],
+  "vTargetIdChanged": true,
+  "vEvalWhileHidden": "TIMEOUT",
+  "vAfterReactivate": "{\"wasDiscarded\":true,\"s\":{\"role\":\"V\",\"wasDiscarded\":true,\"born\":1796564157091,\"event\":[]}}"
+ },
+ "proactive": {
+  "label": "proactive",
+  "action": "clicked [Proactive Discard]",
+  "tClick": 1796564160092,
+  "rowRightAfterClick": [
+   "3 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=pro hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason",
+   "8 10.5 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=pro hidden unloaded discarded (proactive) ✘️ [View Reason"
+  ],
+  "wFinal": "{\"role\":\"W\",\"wasDiscarded\":false,\"born\":1796564134084,\"event\":[],\"grantedAt\":1796564160106}",
+  "lockQueryAfter": "{\"held\":1,\"pending\":0}",
+  "wGrantedAfterMs": 14,
+  "rowAfter": [
+   "3 12.0 lockhold http://127.0.0.1:5305/lockhold.html?role=W&tag=pro hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [P",
+   "8 12.0 lockhold http://127.0.0.1:5305/lockhold.html?role=V&tag=pro hidden unloaded discarded (proactive) ✘️ [View Reason] ~ [View Reason] 1 ✔ [Toggle] just now [Load] [Ur"
+  ],
+  "targetsAfter": [
+   "role=W&tag=pro",
+   "role=V&tag=pro"
+  ],
+  "vTargetIdChanged": true,
+  "vEvalWhileHidden": "TIMEOUT",
+  "vAfterReactivate": "{\"wasDiscarded\":true,\"s\":{\"role\":\"V\",\"wasDiscarded\":true,\"born\":1796564164913,\"event\":[]}}"
+ },
+ "urgent-control-no-lock": {
+  "label": "urgent-control-no-lock",
+  "action": "clicked [Urgent Discard]",
+  "tClick": 1796564167918,
+  "rowRightAfterClick": [
+   "8 12.0 lockhold http://127.0.0.1:5305/lockhold.html?role=X&tag=ctl hidden unloaded discarded (urgent) at 12/6/2026, 5:36"
+  ],
+  "lockQueryAfter": "{\"held\":0,\"pending\":0}",
+  "wGrantedAfterMs": null,
+  "rowAfter": [
+   "8 13.5 lockhold http://127.0.0.1:5305/lockhold.html?role=X&tag=ctl hidden unloaded discarded (urgent) at 12/6/2026, 5:36:07 AM ✘️ [View Reason] ~ [View Reason] 1 ✔ [Toggl"
+  ],
+  "targetsAfter": [
+   "role=X&tag=ctl"
+  ],
+  "vTargetIdChanged": true,
+  "vEvalWhileHidden": "TIMEOUT",
+  "vAfterReactivate": "{\"wasDiscarded\":true,\"s\":{\"role\":\"X\",\"wasDiscarded\":true,\"born\":1796564192641,\"event\":[]}}"
+ }
+}

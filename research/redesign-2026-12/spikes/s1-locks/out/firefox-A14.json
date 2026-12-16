@@ -1,0 +1,35 @@
+{
+ "id": "A14",
+ "project": "firefox",
+ "browserVersion": "146.0.1",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0.1) Gecko/20100101 Firefox/146.0.1",
+ "data": {
+  "A": {
+   "lockClientId": "6da6b479",
+   "swSourceId": "6da6b479",
+   "equalToSource": true,
+   "inMatchAll": true,
+   "matchAllCount": 2,
+   "controlled": true
+  },
+  "B": {
+   "lockClientId": "075c4c81",
+   "swSourceId": "075c4c81",
+   "equalToSource": true,
+   "inMatchAll": true,
+   "matchAllCount": 2
+  },
+  "matchAllIds": [
+   "075c4c81",
+   "6da6b479"
+  ],
+  "AafterReload": {
+   "lockClientId": "c42438df",
+   "swSourceId": "c42438df",
+   "equalToSource": true,
+   "inMatchAll": true,
+   "controlled": true
+  },
+  "ok": true
+ }
+}

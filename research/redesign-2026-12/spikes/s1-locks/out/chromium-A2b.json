@@ -1,0 +1,20 @@
+{
+ "id": "A2b",
+ "project": "chromium",
+ "browserVersion": "145.0.7632.6",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.7632.6 Safari/537.36",
+ "data": {
+  "seq": {
+   "initial": "bc06d685",
+   "afterPlaywrightReload": "92f0596f",
+   "afterLocationReload": "f09c1dcf",
+   "afterGotoSameUrl": "be7128ba",
+   "afterGotoOtherSameOriginPage": "80f37853",
+   "afterGotoCrossOrigin": "68e89948",
+   "afterBackToOrigin": "82a6ffd6",
+   "afterSecondReload": "48de4957"
+  },
+  "distinctIds": 8,
+  "ofTotal": 8
+ }
+}

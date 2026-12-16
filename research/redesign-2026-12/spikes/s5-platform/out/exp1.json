@@ -1,0 +1,667 @@
+{
+ "chromium": {
+  "version": "chromium 145.0.7632.6",
+  "baseline": {
+   "noGesture": "window",
+   "noGesturePopupPageAppeared": true,
+   "relaxed": "YES (no-gesture open succeeded: blocking relaxed/unreliable)"
+  },
+  "rows": {
+   "a": [
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "b": [
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "c": [
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "d": [
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1502,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1501,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1501,
+     "popupPageAppeared": true
+    }
+   ],
+   "e": [
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6001,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6002,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6002,
+     "popupPageAppeared": true
+    }
+   ],
+   "f": [
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ]
+  }
+ },
+ "firefox": {
+  "version": "firefox 146.0.1",
+  "baseline": {
+   "noGesture": "window",
+   "noGesturePopupPageAppeared": true,
+   "relaxed": "YES (no-gesture open succeeded: blocking relaxed/unreliable)"
+  },
+  "rows": {
+   "a": [
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "b": [
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "c": [
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "d": [
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1503,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1504,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1501,
+     "popupPageAppeared": true
+    }
+   ],
+   "e": [
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6005,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6006,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6000,
+     "popupPageAppeared": true
+    }
+   ],
+   "f": [
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    }
+   ]
+  }
+ },
+ "webkit": {
+  "version": "webkit 26.0",
+  "baseline": {
+   "noGesture": "window",
+   "noGesturePopupPageAppeared": true,
+   "relaxed": "YES (no-gesture open succeeded: blocking relaxed/unreliable)"
+  },
+  "rows": {
+   "a": [
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    }
+   ],
+   "b": [
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "c": [
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "d": [
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1502,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1502,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1503,
+     "popupPageAppeared": true
+    }
+   ],
+   "e": [
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6002,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6002,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "e",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6002,
+     "popupPageAppeared": true
+    }
+   ],
+   "f": [
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ]
+  }
+ },
+ "real-chrome": {
+  "version": "Chrome/158.0.8127.108",
+  "baseline": {
+   "noGesture": "null",
+   "noGesturePopupPageAppeared": false,
+   "evalWithUserGesture": "window",
+   "relaxed": "no (no-gesture open blocked)"
+  },
+  "rows": {
+   "a": [
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "a",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "b": [
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "b",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 0,
+     "popupPageAppeared": true
+    }
+   ],
+   "c": [
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 18,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 18,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "c",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 9,
+     "popupPageAppeared": true
+    }
+   ],
+   "d": [
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1501,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1503,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "d",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 1503,
+     "popupPageAppeared": true
+    }
+   ],
+   "e": [
+    {
+     "mode": "e",
+     "popup": "null",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6003,
+     "popupPageAppeared": false
+    },
+    {
+     "mode": "e",
+     "popup": "null",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6001,
+     "popupPageAppeared": false
+    },
+    {
+     "mode": "e",
+     "popup": "null",
+     "activeBefore": true,
+     "activeAtOpen": false,
+     "delayMs": 6003,
+     "popupPageAppeared": false
+    }
+   ],
+   "f": [
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 6,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 5,
+     "popupPageAppeared": true
+    },
+    {
+     "mode": "f",
+     "popup": "window",
+     "activeBefore": true,
+     "activeAtOpen": true,
+     "delayMs": 5,
+     "popupPageAppeared": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,372 @@
+{
+ "chromium": {
+  "version": "chromium 145.0.7632.6",
+  "policies": {
+   "claimP1 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP1 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP2 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   },
+   "claimP2 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   }
+  },
+  "env": {
+   "http127": {
+    "origin": "http://127.0.0.1:5305",
+    "isSecureContext": true,
+    "hasLocks": true,
+    "hasBC": "function",
+    "query": "ok held=0",
+    "request": "granted=true",
+    "bcCtor": "ok"
+   },
+   "insecureLAN": {
+    "url": "http://<lan-ip>:5306",
+    "origin": "http://<lan-ip>:5306",
+    "isSecureContext": false,
+    "hasLocks": false,
+    "hasBC": "function",
+    "bcCtor": "ok"
+   },
+   "frames": [
+    {
+     "origin": "null",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "throws SecurityError",
+     "request": "throws SecurityError",
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "null",
+     "isSecureContext": false,
+     "hasLocks": false,
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "http://127.0.0.1:5305",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "ok held=0",
+     "request": "granted=true",
+     "bcCtor": "ok"
+    }
+   ]
+  }
+ },
+ "firefox": {
+  "version": "firefox 146.0.1",
+  "policies": {
+   "claimP1 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP1 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP2 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   },
+   "claimP2 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   }
+  },
+  "env": {
+   "http127": {
+    "origin": "http://127.0.0.1:5305",
+    "isSecureContext": true,
+    "hasLocks": true,
+    "hasBC": "function",
+    "query": "ok held=0",
+    "request": "granted=true",
+    "bcCtor": "ok"
+   },
+   "insecureLAN": {
+    "url": "http://<lan-ip>:5306",
+    "origin": "http://<lan-ip>:5306",
+    "isSecureContext": false,
+    "hasLocks": false,
+    "hasBC": "function",
+    "bcCtor": "ok"
+   },
+   "frames": [
+    {
+     "origin": "null",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "query": "throws SecurityError",
+     "request": "throws SecurityError",
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "null",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "throws SecurityError",
+     "request": "throws SecurityError",
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "http://127.0.0.1:5305",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "ok held=0",
+     "request": "granted=true",
+     "bcCtor": "ok"
+    }
+   ]
+  }
+ },
+ "webkit": {
+  "version": "webkit 26.0",
+  "policies": {
+   "claimP1 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP1 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP2 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   },
+   "claimP2 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   }
+  },
+  "env": {
+   "http127": {
+    "origin": "http://127.0.0.1:5305",
+    "isSecureContext": true,
+    "hasLocks": true,
+    "hasBC": "function",
+    "query": "ok held=0",
+    "request": "granted=true",
+    "bcCtor": "ok"
+   },
+   "insecureLAN": {
+    "url": "http://<lan-ip>:5306",
+    "origin": "http://<lan-ip>:5306",
+    "isSecureContext": false,
+    "hasLocks": false,
+    "hasBC": "function",
+    "bcCtor": "ok"
+   },
+   "frames": [
+    {
+     "origin": "null",
+     "isSecureContext": false,
+     "hasLocks": false,
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "null",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "throws SecurityError",
+     "request": "throws SecurityError",
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "http://127.0.0.1:5305",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "ok held=0",
+     "request": "granted=true",
+     "bcCtor": "ok"
+    }
+   ]
+  }
+ },
+ "real-chrome": {
+  "version": "Chrome/158.0.8127.108",
+  "policies": {
+   "claimP1 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP1 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "owner",
+     "via": "fallback"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 2
+   },
+   "claimP2 N-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   },
+   "claimP2 L-first": {
+    "navigatorLocksInN": "undefined",
+    "N": {
+     "status": "unsupported"
+    },
+    "L": {
+     "status": "owner"
+    },
+    "simultaneousOwnersOfEditor": 1
+   }
+  },
+  "env": {
+   "http127": {
+    "origin": "http://127.0.0.1:5305",
+    "isSecureContext": true,
+    "hasLocks": true,
+    "hasBC": "function",
+    "query": "ok held=0",
+    "request": "granted=true",
+    "bcCtor": "ok"
+   },
+   "insecureLAN": {
+    "url": "http://<lan-ip>:5306",
+    "origin": "http://<lan-ip>:5306",
+    "isSecureContext": false,
+    "hasLocks": false,
+    "hasBC": "function",
+    "bcCtor": "ok"
+   },
+   "frames": [
+    {
+     "origin": "null",
+     "isSecureContext": false,
+     "hasLocks": false,
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "http://127.0.0.1:5305",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "ok held=0",
+     "request": "granted=true",
+     "bcCtor": "ok"
+    },
+    {
+     "origin": "null",
+     "isSecureContext": true,
+     "hasLocks": true,
+     "hasBC": "function",
+     "query": "throws SecurityError",
+     "request": "throws SecurityError",
+     "bcCtor": "ok"
+    }
+   ]
+  }
+ }
+}
