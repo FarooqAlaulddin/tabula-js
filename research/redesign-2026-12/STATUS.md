@@ -110,7 +110,7 @@ The critic labels them F1-F16; they are H1-H16 here to keep them apart from the 
 | Firefox freeze absence and hidden throttling | HOLDS | no `freeze`/`resume`, `visibilitychange` 5/5, hidden timers about 1 tick/s. G3 and G11 limits updated |
 | A2 Firefox (one `clientId` per document) | HOLDS | 60/60 same across a document's locks, 60/60 distinct per tab, 40/40 new per document |
 | Firefox tab unloading (A23-like) | NOT MEASURED -> L5 | BiDi cannot open `about:unloads` and has no discard command; owner checklist |
-| Real Safari (lane 4: A1, A3, A12, A20, A27, bfcache) | OWNER ACTION | needs Safari remote automation enabled; G9, G10, G17 Safari limits stay recorded as L4 |
+| Real Safari (lane 4: A1, A3, A12, A20, A27, bfcache) | PASS (2026-12-16) | `node lane4/run.mjs` on Safari 27.2 -> 14 passed, 0 failed; results in `docs/SAFARI-CHECKLIST.md`; popup blocking and private windows stay manual (lane 5) |
 | Exit: no guarantee rests on gate evidence | PASS | every Firefox/Safari dependency is either HOLDS evidence (S8) or a named limit with its lane (L4, L5) in `docs/CONTRACT-v2.md` section 3 and the section 5 table |
 
 Note: at the first S8 launches Firefox's own updater moved the installed Firefox from 158.0.1 to 161.0.1; the harness then disabled updates in every temporary profile.
@@ -433,7 +433,7 @@ Lane 3 runs the real core, unbundled from `packages/tabula/src`, in real Chrome 
 | Barrier test on the real core | PASS | `lane3/run.mjs barrier` | each cell pauses the real core at its barrier (grant, nudge, release) and fires its event (freeze, bfcache, destroy, crash), channel on and off, under both freeze policies; every cell samples the lock table (at most one leader holder in any sample); the freeze cells check who holds the leader lock while A is frozen (keep: A, no abort; release-leader: B, one abort `frozen`) | 48 of 48 on the final core; no message from an epoch after it died, no tab ever reads the leader or a role vacant while it is held (no slack, no waiver; see R10) |
 | Insecure origin (G2, peer request) | PASS | `insecure-origin` | `isSecureContext === false`, no `navigator.locks`, `crypto.randomUUID` undefined, host `insecure.test` mapped to 127.0.0.1 | `createTabula` did not throw; locks and query unsupported; claim and leader `unsupported`; reads unknown; send `sent`; destroy resolved |
 | Consumer T5f, harness and recipe consumers | PASS | `t5f-handover`, `t5f-recipe` | `freeze` event fired, ticks unchanged for 6 s while the server went from event 15 to 74 | the frozen leader's stream closed 0 ms after the freeze; B took it 2-3 ms later from cursor 15; A, B and C each applied ids 1..150, no gap, no duplicate |
-| Lane 4 run | OWNER ACTION | Safari | see Owner actions 4 | not run: remote automation must be enabled by the owner |
+| Lane 4 run | PASS (2026-12-16) | Safari 27.2 | `node lane4/run.mjs` | `SUMMARY 14 passed, 0 failed, 3 recorded, 1 manual` |
 
 Lane 2 on the same core also covers the insecure origin on all three engines (each engine launched with a proxy on 127.0.0.1 that sends `insecure.test` to the vite server; `isSecureContext === false` asserted first): `pnpm test:conformance` -> `63 passed`.
 
@@ -449,7 +449,7 @@ A read-only audit (haiku) mapped G1-G22 against every test in lanes 1-3: every l
 | Lane 3 T5f on the recipe | PASS | `node lane3/run.mjs suite t5f` -> `SUITE 2 passed, 0 failed, 0 not produced of 2` |
 | Lane 2 browsers | PASS | `pnpm test:conformance` -> `63 passed` |
 | Coverage | PASS | G1-G22: no gap in any named lane (audit above) |
-| Lane 4 | OWNER ACTION | Safari remote automation |
+| Lane 4 | PASS (2026-12-16) | `node lane4/run.mjs`, Safari 27.2 |
 
 ## Phase 6: modules the consumer needs
 
@@ -538,7 +538,7 @@ Lane 3 now also runs in CI on pull requests into `main` (job `lane3`, `macos-lat
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
 2. DONE (2026-12-07): Codex was replaced by agy `gemini-4-carbon-high` by owner decision; its findings are resolved under "Third critic".
 3. Contract and consumer sign-off for Thread (`CONSUMER-THREAD.md`, `docs/CONTRACT-v2.md`).
-4. Lane 4: enable Safari remote automation (`safaridriver --enable`) and run the Safari checks (A1, A3, A12, A20, A27, bfcache release); it runs visible.
+4. DONE (2026-12-16): lane 4 ran on Safari 27.2, macOS 27.2.1, through `node lane4/run.mjs` (remote automation enabled by the owner): 14 passed, 0 failed. Recorded: Safari restored from the bfcache, fired no `freeze` or `resume` in 8 hidden minutes, and brought the popup to the front on `focused`. Popup blocking outside a click (the automation session does not block popups) and private windows move to the lane 5 checklist. Results in `docs/SAFARI-CHECKLIST.md`.
 5. Lane 5 manual checklist: real Firefox tab unloading (`about:unloads`), real-click popups in Firefox and Safari, OS sleep, PWA window, private windows, notification-click focus, headed hidden tabs.
 6. Accept the recorded Firefox bfcache risk (G10: a Tabula page is never bfcached in Firefox).
 7. DONE (2026-12-07, owner decision): every 0.5 suite is ported or retired. `compat/` (the 0.2-0.5 cross-version suite) is retired, since 0.7 does not speak the 0.5 wire protocol and the Phase 8 mixed-deployment test covers the 0.5/0.7 boundary; the published 0.2.0-0.5.0 tarballs and their manifest stay (the mixed-deployment test, the 0.5 docs check and the API baselines use them). `e2e/` is ported to 0.7.0: shared-state tests and the 0.5 protocol-version test are removed, a channel spec is added, and it still runs against a packed or published entry. Evidence: `pnpm exec playwright test --config e2e/playwright.config.ts` -> `126 passed` (the four Chromium CDP freeze tests, which always skipped because Playwright pages do not freeze (S4/S6), are removed by owner decision; lane 3 `freeze` proves real freeze); the same suite against a packed 0.7.0 entry -> `126 passed`. DONE (2026-12-07, owner decision): `demo/` and `packages/example-excalidraw` are ported to 0.7.0. `scripts/build-demo.mjs` packs `packages/tabula` again; 0.7 has no shared state, so the demo keeps a per-tab store over `channel` (`demo/shared.js`); the five demo scenarios keep their assertions (one status string changed to the 0.7 wording). Evidence: `pnpm demo:test` -> `15 passed` (Chromium, Firefox, WebKit); `pnpm --filter example-excalidraw build` exit 0; `tsc -p packages/example-excalidraw/tsconfig.json --noEmit` exit 0 (a missing Vite type reference fixed); lint, typecheck, `pnpm test` (885) and `pnpm docs:check` exit 0.
