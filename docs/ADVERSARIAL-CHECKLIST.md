@@ -26,14 +26,14 @@ same namespace, and `await navigator.locks.query()` in a console shows the lock 
 ## Windows, popups and focus (G17, G18)
 
 - [ ] Firefox and Safari: call `roles.open` from a real click. The window opens and the result is `opened` once it claims the role.
-- [ ] Call `roles.open` outside a click. The result is `blocked` and nothing is left pending.
+- [ ] Firefox and Safari (a Safari automation session does not block popups, so lane 4 cannot check this): call `roles.open` outside a click. The result is `blocked` and nothing is left pending.
 - [ ] Move a window the tab opened with `roles.open` to another monitor or virtual desktop, then call `roles.open` again from a click in the opener. Record whether the result is `focused` and, separately, whether the browser brought the window to the front. From any other tab the result is `already-open`.
 - [ ] Open a role from a notification click. Record whether the window is focused.
 - [ ] Run the app as an installed PWA window next to browser tabs. Both kinds of window are members of the same namespace and share one leader.
 
 ## Domains
 
-- [ ] Open tabs in a private window next to tabs in a normal window. The two sets never see each other (a private window is a separate coordination domain), and each set has its own leader.
+- [ ] In each browser, Safari included (lane 4 cannot open a private window): open tabs in a private window next to tabs in a normal window. The two sets never see each other (a private window is a separate coordination domain), and each set has its own leader.
 
 ## Result
 
