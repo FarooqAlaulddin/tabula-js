@@ -520,6 +520,19 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 | Artifact | PASS | `node scripts/release.mjs prepare --tag next` and `verify --tag next` on 0.7.0; not published |
 | Consumer | PASS | Thread re-vendored the `d1f6019` artifact (integrity pinned in the lockfile; installed `dist` identical to the tarball): `npm test` -> `tests 1037`, `pass 1037`; `npm run test:tabs` -> T1-T9 and T5f PASS, 10 of 10 |
 
+## Re-verification (2026-12-16, commit `d2ce4aa`, after the docs, test-name and metadata commits)
+
+| Gate | State | Command and result |
+|---|---|---|
+| Typecheck, lint | PASS | `pnpm typecheck` exit 0; `pnpm lint` no fixes; `pnpm lint:platform` 5 files, no violations |
+| Unit and lane 1 | PASS | `pnpm test` -> `Tests 887 passed (887)` |
+| Lane 2 browsers | PASS | `pnpm test:conformance` -> `78 passed`; memory runtime `Tests 18 passed (18)` |
+| e2e | PASS | `pnpm test:e2e` -> `126 passed` |
+| Docs, package, API | PASS | `pnpm docs:check` exit 0 (`"samples":8`, `"recipes":3`, `"contractTypes":18`, `"relativeLinks":501`); `pnpm package:check` 8,265 B of 8,265 B; `pnpm api:check` exit 0 |
+| Lane 3 | PASS | Chrome 159: `node lane3/run.mjs all` -> `SUITE 10 passed`, `SUMMARY 48 passed, 0 failed of 48`, exit 0. Four earlier runs while the machine was at load average 40-115 (other processes) failed 2-4 of the 48 barrier cells, a different set each run, all timing-bound; the suite stayed 10/10 |
+
+Lane 3 now also runs in CI on pull requests into `main` (job `lane3`, `macos-latest`, which ships Google Chrome at the path `lane3/lib.mjs` uses).
+
 ## Owner actions
 
 1. Phase 0b: the same job on GitHub runs only after a push, which this run does not do.
