@@ -49,7 +49,7 @@ jobs:
   version-pr:
     name: Version pull request
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       pull-requests: write
@@ -75,7 +75,7 @@ jobs:
   candidate:
     name: Validated release candidate
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.release.outputs.version }}
       git_tag: ${{ steps.release.outputs.git_tag }}
@@ -129,7 +129,7 @@ jobs:
     name: Trusted publish
     if: github.event_name == 'workflow_dispatch' && !inputs.dry_run && github.ref == 'refs/heads/main'
     needs: candidate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: npm
     permissions:
       contents: write
@@ -188,7 +188,7 @@ jobs:
     name: Verify published npm artifact
     if: github.event_name == 'workflow_dispatch' && !inputs.dry_run && github.ref == 'refs/heads/main'
     needs: [candidate, publish]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

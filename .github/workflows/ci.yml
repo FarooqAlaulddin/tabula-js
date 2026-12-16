@@ -19,9 +19,12 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          # invariants/release.test.ts reads scripts/release.mjs from before 9443bc7.
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
@@ -54,7 +57,7 @@ jobs:
 
   browser:
     name: E2E (${{ matrix.engine }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -126,7 +129,7 @@ jobs:
 
   package:
     name: Packed package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -151,7 +154,7 @@ jobs:
   demo:
     name: Production demo
     if: github.event_name == 'push' || inputs.deploy_demo
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
@@ -179,7 +182,7 @@ jobs:
     name: Deploy demo
     if: github.event_name == 'push' || inputs.deploy_demo
     needs: demo
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
@@ -197,7 +200,7 @@ jobs:
     name: Deployed demo (${{ matrix.engine }})
     if: github.event_name == 'push' || inputs.deploy_demo
     needs: deploy-demo
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
