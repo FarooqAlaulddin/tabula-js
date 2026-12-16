@@ -1,0 +1,90 @@
+{
+	"schemaVersion": 1,
+	"createdBy": "scripts/snapshot-api-baseline.mjs",
+	"package": {
+		"name": "@thinkly/tabula-js",
+		"version": "0.7.0"
+	},
+	"source": {
+		"repository": "https://github.com/FarooqAlaulddin/tabula-js",
+		"packageTree": "b91e28deb7d529d0062531cc28892b415576671d"
+	},
+	"artifact": {
+		"file": "thinkly-tabula-js-0.7.0.tgz",
+		"validatedBy": "scripts/verify-package.mjs"
+	},
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		},
+		"./testing": {
+			"import": {
+				"types": "./dist/testing.d.ts",
+				"default": "./dist/testing.js"
+			},
+			"require": {
+				"types": "./dist/testing.d.cts",
+				"default": "./dist/testing.cjs"
+			}
+		}
+	},
+	"declarations": [
+		{
+			"file": "dist/index.d.ts",
+			"sha256": "5824710d9bb2bf403c1332db15c08f2b61eb9dcd5999193d52d8ecc51360db20",
+			"exports": [
+				"Capabilities",
+				"ClaimResult",
+				"EndReason",
+				"ErrorCode",
+				"LeaderAbortReason",
+				"LeaderEnd",
+				"LeaderRegistration",
+				"ListenOptions",
+				"Member",
+				"OpenOptions",
+				"OpenResult",
+				"Owner",
+				"RoleHandle",
+				"SendResult",
+				"Status",
+				"Support",
+				"Tabula",
+				"TabulaError",
+				"TabulaOptions",
+				"WindowLike",
+				"createTabula"
+			]
+		},
+		{
+			"file": "dist/index.d.cts",
+			"sha256": "5824710d9bb2bf403c1332db15c08f2b61eb9dcd5999193d52d8ecc51360db20"
+		},
+		{
+			"file": "dist/testing.d.ts",
+			"sha256": "a82dd4007ca7e17d2f96742d09534c3f93ad4c5c7b4ec1fb7b0ab436700a8dce",
+			"exports": [
+				"DocumentFaults",
+				"DocumentOptions",
+				"EngineProfile",
+				"MemoryDocument",
+				"MemoryWindow",
+				"TabulaError",
+				"World",
+				"WorldOptions",
+				"createTabula"
+			]
+		},
+		{
+			"file": "dist/testing.d.cts",
+			"sha256": "a82dd4007ca7e17d2f96742d09534c3f93ad4c5c7b4ec1fb7b0ab436700a8dce"
+		}
+	]
+}

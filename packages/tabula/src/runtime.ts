@@ -1,199 +1,125 @@
-export type WorkspaceLifecycle =
-	| 'initializing'
-	| 'ready'
-	| 'bfcache-suspended'
-	| 'failed'
-	| 'destroyed'
+// The only seam between the core and the platform: the browser runtime wraps the globals, memory.ts simulates them.
 
-export type WorkspaceSyncState = 'pending' | 'repairing' | 'complete'
+export type LockMode = 'exclusive' | 'shared'
+export interface LockInfo {
+	readonly name: string
+	readonly mode: LockMode
+	readonly clientId: string
+}
+export interface LockTable {
+	readonly held: readonly LockInfo[]
+	readonly pending: readonly LockInfo[]
+}
+export interface LockOptions {
+	mode?: LockMode
+	ifAvailable?: boolean
+	signal?: AbortSignal
+}
+export interface Locks {
+	request(
+		name: string,
+		options: LockOptions,
+		callback: (lock: { name: string } | null) => unknown,
+	): Promise<unknown>
+	query(): Promise<LockTable>
+}
+export interface Port {
+	onmessage: ((data: unknown) => void) | null
+	post(message: unknown): void
+	close(): void
+}
+export interface WindowLike {
+	readonly closed: boolean
+	focus(): void
+	close(): void
+}
+export type LifecycleEvent =
+	| 'pagehide'
+	| 'pageshow'
+	| 'freeze'
+	| 'resume'
+	| 'visibilitychange'
+	| 'focus'
 
-export interface WorkspaceStatus {
-	readonly lifecycle: WorkspaceLifecycle
-	readonly sync: WorkspaceSyncState
-	readonly missingPeerIds: readonly string[]
+export interface Runtime {
+	readonly locks: Locks | null
+	channel(name: string): Port | null
+	setTimeout(fn: () => void, ms: number): unknown
+	/** Ignores a handle that is null, as the browser's does. */
+	clearTimeout(handle: unknown): void
+	listen(event: LifecycleEvent, fn: (persisted: boolean) => void): () => void
+	hidden(): boolean
+	open(url: string, target: string, features?: string): WindowLike | null
+	location(): string
+	randomUUID(): string
+	registry(): Map<string, unknown>
+	reportError(error: unknown): void
 }
 
-export class CapabilityError extends Error {
-	readonly capability: string
+const g = globalThis as any
 
-	constructor(capability: string, detail: string) {
-		super(`Tabula requires ${capability}. ${detail}`)
-		this.name = 'CapabilityError'
-		this.capability = capability
-	}
+/**
+ * randomUUID exists only in a secure context; getRandomValues exists in every context,
+ * so an insecure page still starts with random ids (G2).
+ */
+function uuid(): string {
+	if (typeof g.crypto?.randomUUID === 'function') return g.crypto.randomUUID()
+	const bytes: Uint8Array = g.crypto.getRandomValues(new Uint8Array(16))
+	bytes[6] = ((bytes[6] as number) & 0x0f) | 0x40
+	bytes[8] = ((bytes[8] as number) & 0x3f) | 0x80
+	const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
-export class StorageOperationError extends Error {
-	readonly storage: 'localStorage' | 'sessionStorage'
-	readonly operation: 'read' | 'write' | 'remove'
-
-	constructor(
-		storage: 'localStorage' | 'sessionStorage',
-		operation: 'read' | 'write' | 'remove',
-		cause?: unknown,
-	) {
-		super(`Tabula could not ${operation} ${storage}; the operation was not committed.`, { cause })
-		this.name = 'StorageOperationError'
-		this.storage = storage
-		this.operation = operation
-	}
-}
-
-export class StorageCorruptionError extends Error {
-	constructor(record: string) {
-		super(`Tabula found a corrupt authoritative storage record for ${record}.`)
-		this.name = 'StorageCorruptionError'
-	}
-}
-
-export class WorkspaceDestroyedError extends Error {
-	constructor() {
-		super('This Tabula workspace has been destroyed.')
-		this.name = 'WorkspaceDestroyedError'
-	}
-}
-
-export class WorkspaceFailedError extends Error {
-	constructor(cause?: unknown) {
-		super('This Tabula workspace failed because coordination could not continue.', { cause })
-		this.name = 'WorkspaceFailedError'
-	}
-}
-
-export class ViewAlreadyClaimedError extends Error {
-	readonly currentView: string
-
-	constructor(currentView: string) {
-		super(`This tab already owns the '${currentView}' view; release it before claiming another.`)
-		this.name = 'ViewAlreadyClaimedError'
-		this.currentView = currentView
-	}
-}
-
-interface DocumentIdentity {
-	instanceId: string
-	startedAt: number
-}
-
-let documentIdentity: DocumentIdentity | undefined
-let documentMessageCounter = 0
-
-export function getDocumentIdentity(): DocumentIdentity {
-	if (!documentIdentity) {
-		documentIdentity = {
-			instanceId: crypto.randomUUID(),
-			startedAt: Date.now(),
-		}
-	}
-	return documentIdentity
-}
-
-export function nextMessageId(instanceId: string): string {
-	return `${instanceId}:${++documentMessageCounter}`
-}
-
-/** @internal Testing support for simulating separate document realms in one process. */
-export function resetDocumentIdentityForTesting(): void {
-	documentIdentity = undefined
-	documentMessageCounter = 0
-}
-
-function requireStorage(name: 'localStorage' | 'sessionStorage'): Storage {
+export function browserRuntime(): Runtime {
+	const win = typeof window === 'undefined' ? null : (window as any)
+	const doc = typeof document === 'undefined' ? null : (document as any)
+	// Reading navigator.locks can throw (sandboxed or opaque origins): that is "no locks" (G2).
+	let nativeLocks: any = null
 	try {
-		const storage = globalThis[name]
-		if (!storage) throw new Error(`${name} is unavailable`)
-		return storage
-	} catch (cause) {
-		throw new CapabilityError(name, `Access is blocked or unavailable. ${String(cause)}`)
-	}
-}
-
-function probeStorage(name: 'localStorage' | 'sessionStorage'): void {
-	const storage = requireStorage(name)
-	const key = `tabula:capability-probe:${crypto.randomUUID()}`
-	const value = crypto.randomUUID()
-	try {
-		storage.setItem(key, value)
-		if (storage.getItem(key) !== value) throw new Error('round-trip verification failed')
-		storage.removeItem(key)
-	} catch (cause) {
-		try {
-			storage.removeItem(key)
-		} catch {
-			// The capability error below is the actionable result.
-		}
-		throw new CapabilityError(
-			name,
-			`Read, write, and remove access must be available. ${String(cause)}`,
-		)
-	}
-}
-
-export function assertBaselineCapabilities(): void {
-	if (typeof window === 'undefined') {
-		throw new CapabilityError('a browser window', 'Server and worker runtimes are unsupported.')
-	}
-	if (window.self !== window.top) {
-		throw new CapabilityError('a top-level browsing context', 'Iframes are unsupported.')
-	}
-	if (globalThis.isSecureContext !== true) {
-		throw new CapabilityError('a secure context', 'Use HTTPS or a secure localhost context.')
-	}
-	if (typeof globalThis.crypto?.randomUUID !== 'function') {
-		throw new CapabilityError('crypto.randomUUID()', 'A modern secure browser is required.')
-	}
-	if (typeof globalThis.structuredClone !== 'function') {
-		throw new CapabilityError(
-			'structuredClone()',
-			'A modern browser with structured cloning is required.',
-		)
-	}
-	if (typeof globalThis.BroadcastChannel !== 'function') {
-		throw new CapabilityError(
-			'BroadcastChannel',
-			'For Node.js tests, use @thinkly/tabula-js/testing.',
-		)
-	}
-	if (typeof globalThis.navigator?.locks?.request !== 'function') {
-		throw new CapabilityError('Web Locks', 'navigator.locks.request() must be available.')
-	}
-	probeStorage('localStorage')
-	probeStorage('sessionStorage')
-}
-
-export function storageGet(
-	storage: Storage,
-	storageName: 'localStorage' | 'sessionStorage',
-	key: string,
-): string | null {
-	try {
-		return storage.getItem(key)
-	} catch (cause) {
-		throw new StorageOperationError(storageName, 'read', cause)
-	}
-}
-
-export function storageSet(
-	storage: Storage,
-	storageName: 'localStorage' | 'sessionStorage',
-	key: string,
-	value: string,
-): void {
-	try {
-		storage.setItem(key, value)
-	} catch (cause) {
-		throw new StorageOperationError(storageName, 'write', cause)
-	}
-}
-
-export function storageRemove(
-	storage: Storage,
-	storageName: 'localStorage' | 'sessionStorage',
-	key: string,
-): void {
-	try {
-		storage.removeItem(key)
-	} catch (cause) {
-		throw new StorageOperationError(storageName, 'remove', cause)
+		nativeLocks = g.navigator?.locks ?? null
+	} catch {}
+	// The native LockManager already has this shape: request() and query() with held and pending arrays.
+	const locks: Locks | null = nativeLocks
+	return {
+		locks,
+		channel(name) {
+			if (typeof g.BroadcastChannel !== 'function') return null
+			try {
+				const native = new g.BroadcastChannel(name)
+				const port: Port = {
+					onmessage: null,
+					post: (message) => native.postMessage(message),
+					close: () => native.close(),
+				}
+				native.onmessage = (event: MessageEvent) => port.onmessage?.(event.data)
+				return port
+			} catch {
+				return null
+			}
+		},
+		setTimeout: g.setTimeout.bind(g), // bound: native timers throw on another `this`
+		clearTimeout: g.clearTimeout.bind(g),
+		listen(event, fn) {
+			const target =
+				event === 'freeze' || event === 'resume' || event === 'visibilitychange' ? doc : win
+			if (!target) return () => {}
+			const handler = (e: any) => fn(e?.persisted === true)
+			target.addEventListener(event, handler)
+			return () => target.removeEventListener(event, handler)
+		},
+		hidden: () => doc?.visibilityState === 'hidden',
+		open: (url, target, features) => win?.open(url, target, features) ?? null,
+		location: () => win?.location?.href ?? '',
+		randomUUID: uuid,
+		registry() {
+			const key = Symbol.for('tabula-js:v2:registry')
+			if (!g[key]) g[key] = new Map()
+			return g[key]
+		},
+		reportError(error) {
+			if (typeof g.reportError === 'function') g.reportError(error)
+			else g.console?.error(error)
+		},
 	}
 }

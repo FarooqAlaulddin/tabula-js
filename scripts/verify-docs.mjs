@@ -20,6 +20,22 @@ const packageDir = path.join(root, 'packages/tabula')
 const packageName = '@thinkly/tabula-js'
 const tempRoot = await mkdtemp(path.join(tmpdir(), 'tabula-docs-gate-'))
 
+// Two documentation sets. The default checks the 0.7 package README against a freshly
+// packed 0.7 tarball. --legacy checks the 0.5 READMEs against the published 0.5.0
+// artifact.
+const legacy = process.argv.includes('--legacy')
+const docSet = legacy
+	? {
+			tarball: path.join(root, 'compat/fixtures/0.5.0/package.tgz'),
+			apiReadme: path.join(root, 'packages/tabula-legacy/README.md'),
+			samples: [path.join(root, 'packages/tabula-legacy/README.md')],
+		}
+	: {
+			tarball: null,
+			apiReadme: path.join(packageDir, 'README.md'),
+			samples: [path.join(packageDir, 'README.md'), path.join(root, 'docs/MIGRATION.md')],
+		}
+
 function run(command, args, options = {}) {
 	const result = spawnSync(command, args, {
 		cwd: options.cwd ?? root,
@@ -76,7 +92,7 @@ function packageArgument() {
 }
 
 async function buildTarball() {
-	const supplied = packageArgument()
+	const supplied = packageArgument() ?? docSet.tarball
 	if (supplied) {
 		await access(supplied)
 		return supplied
@@ -165,6 +181,130 @@ async function compileSample(consumer, sample, index) {
 	return { directory, source }
 }
 
+// The API block of docs/CONTRACT-v2.md, as a module of ambient declarations, must
+// compile against the packed declarations, and each type it names must be mutually
+// assignable with the packed export of the same name: the contract cannot drift from
+// the shipped types in either direction.
+const CONTRACT_TYPES = [
+	'Support',
+	'Capabilities',
+	'Status',
+	'ListenOptions',
+	'Owner',
+	'Member<Meta>',
+	'EndReason',
+	'ClaimResult',
+	'RoleHandle',
+	'LeaderAbortReason',
+	'LeaderRegistration',
+	'OpenOptions',
+	'WindowLike',
+	'OpenResult',
+	'TabulaError',
+	'Tabula<Messages, Meta>',
+]
+
+async function verifyContract(consumer) {
+	const markdown = await readFile(path.join(root, 'docs/CONTRACT-v2.md'), 'utf8')
+	const block = markdown.match(/^```ts\n([\s\S]*?)^```$/m)?.[1]
+	if (!block) throw new Error('docs/CONTRACT-v2.md has no ts API block')
+	const declarations = block
+		.replace(/^(function|class) /gm, 'export declare $1 ')
+		.replace(/^(interface|type) /gm, 'export $1 ')
+	const named = new Set(
+		[...declarations.matchAll(/^export (?:declare )?\w+ (\w+)/gm)].map((m) => m[1]),
+	)
+	for (const entry of CONTRACT_TYPES) {
+		if (!named.has(entry.split('<')[0])) throw new Error(`contract block lacks ${entry}`)
+	}
+	const checks = CONTRACT_TYPES.map(
+		(entry) => `\tAssert<Same<C.${entry}, T.${entry}>>, // ${entry}`,
+	)
+	const check = `import type * as C from './contract'
+import type * as T from '@thinkly/tabula-js'
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+type Assert<V extends true> = V
+type Messages = { ping: { n: number }; note: string }
+type Meta = { name: string }
+type Factory<F> = F extends (options: infer O) => infer R ? [O, R] : never
+export type Checks = [
+${checks.join('\n')}
+	Assert<Same<Factory<typeof C.createTabula<Messages, Meta>>, Factory<typeof T.createTabula<Messages, Meta>>>>,
+	Assert<Same<C.TabulaError['code'], T.ErrorCode>>,
+]
+`
+	const directory = path.join(consumer, 'contract-check')
+	await mkdir(directory)
+	await writeFile(path.join(directory, 'contract.ts'), declarations)
+	await writeFile(path.join(directory, 'index.ts'), check)
+	await writeFile(
+		path.join(directory, 'tsconfig.json'),
+		`${JSON.stringify(
+			{
+				compilerOptions: {
+					target: 'ES2022',
+					module: 'ESNext',
+					moduleResolution: 'Bundler',
+					lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+					strict: true,
+					noEmit: true,
+					skipLibCheck: false,
+				},
+				include: ['contract.ts', 'index.ts'],
+			},
+			null,
+			2,
+		)}\n`,
+	)
+	run(path.join(consumer, 'node_modules/typescript/bin/tsc'), ['-p', 'tsconfig.json'], {
+		capture: true,
+		cwd: directory,
+		env: { NODE_OPTIONS: '' },
+	})
+	return CONTRACT_TYPES.length + 2
+}
+
+// Recipes are source that uses only the public API: each compiles, strict, against the
+// packed declarations, with no path mapping to the package source.
+const RECIPES = ['leader-connection.ts', 'version-skew.ts', 'logout-everywhere.ts']
+
+async function verifyRecipes(consumer) {
+	const directory = path.join(consumer, 'recipes')
+	await mkdir(directory)
+	for (const recipe of RECIPES) {
+		const source = await readFile(path.join(root, 'docs/recipes', recipe), 'utf8')
+		if (/from '(?!@thinkly\/tabula-js')/.test(source)) {
+			throw new Error(`docs/recipes/${recipe} imports something other than the public package`)
+		}
+		await writeFile(path.join(directory, recipe), source)
+	}
+	await writeFile(
+		path.join(directory, 'tsconfig.json'),
+		`${JSON.stringify(
+			{
+				compilerOptions: {
+					target: 'ES2022',
+					module: 'ESNext',
+					moduleResolution: 'Bundler',
+					lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+					strict: true,
+					noEmit: true,
+					skipLibCheck: false,
+				},
+				include: RECIPES,
+			},
+			null,
+			2,
+		)}\n`,
+	)
+	run(path.join(consumer, 'node_modules/typescript/bin/tsc'), ['-p', 'tsconfig.json'], {
+		capture: true,
+		cwd: directory,
+		env: { NODE_OPTIONS: '' },
+	})
+	return RECIPES.length
+}
+
 async function serveBundle(bundle, verify) {
 	const server = createServer((request, response) => {
 		if (request.url === '/bundle.js') {
@@ -240,14 +380,18 @@ try {
 	const linkCount = await verifyLocalLinks(files)
 	const tarball = await buildTarball()
 	const consumer = await installConsumer(tarball)
-	const packageReadme = await readFile(path.join(packageDir, 'README.md'), 'utf8')
+	const packageReadme = await readFile(docSet.apiReadme, 'utf8')
 	await verifyCanonicalApi(packageReadme, consumer)
-	const sampleFiles = [path.join(root, 'README.md'), path.join(packageDir, 'README.md')]
-	const result = await verifySamples(sampleFiles, consumer)
+	const result = await verifySamples(docSet.samples, consumer)
+	const contractTypes = legacy ? 0 : await verifyContract(consumer)
+	const recipes = legacy ? 0 : await verifyRecipes(consumer)
 	console.log(
 		JSON.stringify({
 			browserSamples: result.browserCount,
+			contractTypes,
+			recipes,
 			documentedPackage: packageName,
+			docSet: legacy ? '0.5' : '0.7',
 			markdownFiles: files.length,
 			relativeLinks: linkCount,
 			samples: result.sampleCount,

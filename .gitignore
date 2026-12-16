@@ -89,6 +89,8 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+# API baselines keep their declaration files under dist/; they must be tracked.
+!v1-milestone/api-baselines/*/dist/
 
 # Gatsby files
 .cache/

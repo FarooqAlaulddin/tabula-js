@@ -6,96 +6,127 @@ export function uniqueNs(prefix = 'e2e'): string {
 	return `${prefix}-${Date.now()}-${++nsCounter}`
 }
 
-export async function openTab(page: Page, ns: string, path = '/'): Promise<void> {
-	await page.goto(`${path}?ns=${ns}&heartbeat=200&timeout=1000`)
+export async function openTab(page: Page, ns: string, query = ''): Promise<void> {
+	await page.goto(`/?ns=${ns}${query}`)
+	await waitForReady(page)
+}
+
+export async function waitForReady(page: Page): Promise<void> {
 	await page.waitForFunction(() => document.getElementById('status')?.textContent === 'ready', {
 		timeout: 5000,
 	})
 }
 
-export async function getState(page: Page, key: string): Promise<unknown> {
-	return page.evaluate((k) => (window as any).__tabula.state.get(k), key)
+export interface RoleOwner {
+	kind: 'owned' | 'vacant' | 'unknown'
+	epochId?: string | null
+	self?: boolean
 }
 
-export async function setState(page: Page, key: string, value: unknown): Promise<void> {
-	await page.evaluate(({ k, v }) => (window as any).__tabula.state.set(k, v), { k: key, v: value })
+export interface ClaimOutcome {
+	status: string
+	claimId?: string
+	owner?: RoleOwner
 }
 
-export async function deleteState(page: Page, key: string): Promise<void> {
-	await page.evaluate((k) => (window as any).__tabula.state.delete(k), key)
+/** This tab's instance id: new on every load and on every bfcache restore. */
+export async function getEpochId(page: Page): Promise<string> {
+	return page.evaluate(() => (window as any).__tabula.epochId())
 }
 
-export async function getTabCount(page: Page): Promise<number> {
-	return page.evaluate(() => (window as any).__tabula.tabs.list().length)
+/** The member count, or -1 while the list is unknown (null). */
+export async function getMemberCount(page: Page): Promise<number> {
+	return page.evaluate(() => (window as any).__tabula.members.list()?.length ?? -1)
 }
 
-export async function waitForTabCount(page: Page, count: number, timeoutMs = 5000): Promise<void> {
+export async function waitForMemberCount(
+	page: Page,
+	count: number,
+	timeoutMs = 10000,
+): Promise<void> {
 	await page.waitForFunction(
-		(expected) => (window as any).__tabula.tabs.list().length === expected,
+		(expected) => (window as any).__tabula.members.list()?.length === expected,
 		count,
 		{ timeout: timeoutMs },
 	)
 }
 
+export async function getMemberEpochs(page: Page): Promise<string[]> {
+	return page.evaluate(() =>
+		((window as any).__tabula.members.list() ?? []).map((member: any) => member.epochId),
+	)
+}
+
 export async function isLeader(page: Page): Promise<boolean> {
-	return page.evaluate(() => (window as any).__tabula.isLeader())
+	return page.evaluate(() => {
+		const owner = (window as any).__tabula.leader.owner()
+		return owner.kind === 'owned' && owner.self === true
+	})
 }
 
-export interface BrowserClaimResult {
-	status: 'claimed' | 'conflict'
-	ownerId: string | null
-	token: { generation: number; claimId: string } | null
+/** The leader's epoch id as this tab sees it, or null while vacant or unknown. */
+export async function getLeaderEpoch(page: Page): Promise<string | null> {
+	return page.evaluate(() => {
+		const owner = (window as any).__tabula.leader.owner()
+		return owner.kind === 'owned' ? (owner.epochId ?? null) : null
+	})
 }
 
-export async function claimView(page: Page, viewName: string): Promise<BrowserClaimResult> {
-	return page.evaluate(async (name) => {
-		const result = await (window as any).__tabula.claim(name)
-		if (result.status === 'conflict') {
-			return { status: result.status, ownerId: result.owner?.id ?? null, token: null }
-		}
-		;(window as any).__viewHandles ??= {}
-		;(window as any).__viewHandles[name] = result.handle
-		return {
-			status: result.status,
-			ownerId: result.handle.owner.id,
-			token: result.handle.token,
-		}
-	}, viewName)
+export async function claimRole(page: Page, role: string): Promise<ClaimOutcome> {
+	return page.evaluate((name) => (window as any).__claim(name), role)
 }
 
-export async function hasView(page: Page, viewName: string): Promise<boolean> {
-	return page.evaluate((name) => (window as any).__tabula.views.has(name), viewName)
+export async function roleOwner(page: Page, role: string): Promise<RoleOwner> {
+	return page.evaluate((name) => (window as any).__tabula.roles.owner(name), role)
 }
 
-export async function getViews(page: Page): Promise<Record<string, unknown>> {
-	return page.evaluate(() => (window as any).__tabula.views.list())
+/** True when this tab reads the role as owned by someone. */
+export async function hasOwner(page: Page, role: string): Promise<boolean> {
+	return (await roleOwner(page, role)).kind === 'owned'
 }
 
-export async function destroyWorkspace(page: Page): Promise<void> {
+export async function destroyTabula(page: Page): Promise<void> {
 	await page.evaluate(() => (window as any).__tabula.destroy())
 }
 
 export async function getEvents(
 	page: Page,
 ): Promise<Array<{ type: string; [key: string]: unknown }>> {
-	return page.evaluate(() => (window as any).__tabulaEvents)
+	return page.evaluate(() => (window as any).__events)
 }
 
-export async function waitForEvent(page: Page, eventType: string, timeoutMs = 5000): Promise<void> {
-	await page.waitForFunction(
-		(type) => (window as any).__tabulaEvents.some((e: any) => e.type === type),
-		eventType,
-		{ timeout: timeoutMs },
-	)
+export async function getStatus(page: Page): Promise<string> {
+	return page.evaluate(() => (window as any).__tabula.status())
 }
 
-export async function getTabId(page: Page): Promise<string> {
-	return page.evaluate(() => (window as any).__tabula.tabs.current().id)
-}
-
-export async function getLeaderTabId(page: Page): Promise<string | null> {
-	return page.evaluate(() => {
-		const leader = (window as any).__tabula.tabs.leader()
-		return leader ? leader.id : null
+/** Fires the pagehide a bfcache entry sends, without leaving the page. */
+export async function suspendToBfcache(page: Page): Promise<void> {
+	await page.evaluate(() => {
+		window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
 	})
+}
+
+export async function restoreFromBfcache(page: Page): Promise<void> {
+	await page.evaluate(() => {
+		window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+	})
+}
+
+/** How many held (and pending) locks of this namespace exist, for one lock-name suffix. */
+export async function lockCounts(
+	page: Page,
+	ns: string,
+	suffix: string,
+): Promise<{ held: number; pending: number }> {
+	return page.evaluate(
+		async ({ namespace, tail }) => {
+			const name = `tabula-js:v1:${namespace}:${tail}`
+			const snapshot = await navigator.locks.query()
+			return {
+				held: snapshot.held?.filter((lock) => lock.name === name).length ?? 0,
+				pending: snapshot.pending?.filter((lock) => lock.name === name).length ?? 0,
+			}
+		},
+		{ namespace: ns, tail: suffix },
+	)
 }

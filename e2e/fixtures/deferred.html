@@ -4,29 +4,30 @@
 <body>
 <div id="status">idle</div>
 <script type="module">
-import { createWorkspace } from '@thinkly/tabula-js'
+import { createTabula } from '@thinkly/tabula-js'
 
+const describe = (error) => (error ? { name: error.name, code: error.code } : null)
+const attempt = async (fn) => {
+	try {
+		await fn()
+		return null
+	} catch (error) {
+		return describe(error)
+	}
+}
+
+// Creates an instance and destroys it in the same call stack, before it is ready.
 window.__createAndDestroy = async (namespace) => {
-	const workspace = createWorkspace(namespace, { readyTimeout: 1000 })
-	workspace.state.set('queued', 'must-not-commit')
-	workspace.destroy()
-	let readyError = null
-	try {
-		await workspace.ready
-	} catch (error) {
-		readyError = { name: error.name, message: error.message }
-	}
-	let mutationError = null
-	try {
-		workspace.state.set('after-destroy', true)
-	} catch (error) {
-		mutationError = { name: error.name, message: error.message }
-	}
+	const tabs = createTabula({ namespace })
+	const destroying = tabs.destroy()
+	const readyError = await attempt(() => tabs.ready)
+	await destroying
 	window.__destroyResult = {
-		lifecycle: workspace.status().lifecycle,
-		queued: workspace.state,
+		status: tabs.status(),
 		readyError,
-		mutationError,
+		claimError: await attempt(() => tabs.roles.claim('editor')),
+		runError: await attempt(() => tabs.leader.run(() => {})),
+		destroyAgain: await attempt(() => tabs.destroy()),
 	}
 	document.getElementById('status').textContent = 'done'
 }

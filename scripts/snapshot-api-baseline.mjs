@@ -12,10 +12,11 @@ const packageDir = path.join(root, 'packages/tabula')
 const packageManifest = JSON.parse(await readFile(path.join(packageDir, 'package.json'), 'utf8'))
 const safeVersion = packageManifest.version.replace(/[^0-9A-Za-z.-]/g, '_')
 const baselineDir = path.join(root, 'v1-milestone/api-baselines', safeVersion)
-const artifactDir = path.join(root, 'release-artifacts')
 const tarballName = `${packageManifest.name.slice(1).replace('/', '-')}-${packageManifest.version}.tgz`
-const tarballPath = path.join(artifactDir, tarballName)
+// The snapshot packs into its own temporary folder, never into release-artifacts/,
+// so it cannot replace or remove a prepared release tarball.
 const tempRoot = await mkdtemp(path.join(tmpdir(), 'tabula-api-baseline-'))
+const tarballPath = path.join(tempRoot, tarballName)
 
 function run(executable, args, options = {}) {
 	const result = spawnSync(executable, args, {
@@ -46,8 +47,6 @@ async function declarationEntry(packageRoot, file) {
 try {
 	run('git', ['diff', '--quiet', '--', 'packages/tabula'], { capture: true })
 	run('git', ['diff', '--cached', '--quiet', '--', 'packages/tabula'], { capture: true })
-	await mkdir(artifactDir, { recursive: true })
-	await rm(tarballPath, { force: true })
 	run('node', ['scripts/verify-package.mjs'], {
 		capture: true,
 		env: { TABULA_PACKAGE_OUTPUT: tarballPath },
@@ -96,5 +95,4 @@ try {
 	console.log(JSON.stringify(manifest, null, 2))
 } finally {
 	await rm(tempRoot, { recursive: true, force: true })
-	await rm(tarballPath, { force: true })
 }

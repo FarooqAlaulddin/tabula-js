@@ -1,5 +1,9 @@
 # Tabula V1 Behavioral Contract
 
+> **This contract describes Tabula 0.5.x**, which is superseded and not patched. The
+> 0.8.0 milestone it was written for is stopped. For 0.7, see
+> [CONTRACT-v2.md](./CONTRACT-v2.md) and [MIGRATION.md](./MIGRATION.md).
+
 Status: normative contract for the `0.8.0` v1 feature milestone. This is a feature and
 evidence contract, not the deferred semver `1.0.0` compatibility commitment.
 

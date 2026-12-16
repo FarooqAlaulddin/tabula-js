@@ -1,161 +1,170 @@
 import { expect, test } from '@playwright/test'
 import {
-	destroyWorkspace,
+	claimRole,
+	destroyTabula,
+	getEpochId,
 	getEvents,
-	getState,
-	getTabCount,
-	getTabId,
+	getMemberCount,
+	getMemberEpochs,
+	isLeader,
 	openTab,
-	setState,
 	uniqueNs,
-	waitForEvent,
-	waitForTabCount,
+	waitForMemberCount,
 } from '../helpers/tabula-page'
 
-test.describe('Presence & Tab Discovery', () => {
-	test('two tabs discover each other', async ({ context }) => {
+test.describe('Presence and member discovery', () => {
+	test('two tabs discover each other by instance id', async ({ context }) => {
 		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
-
 		await openTab(pageA, ns)
 		await openTab(pageB, ns)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
 
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
-
-		expect(await getTabCount(pageA)).toBe(2)
-		expect(await getTabCount(pageB)).toBe(2)
+		const [idA, idB] = await Promise.all([getEpochId(pageA), getEpochId(pageB)])
+		expect(idA).not.toBe(idB)
+		expect((await getMemberEpochs(pageA)).sort()).toEqual([idA, idB].sort())
+		expect((await getMemberEpochs(pageB)).sort()).toEqual([idA, idB].sort())
+		// Exactly one member of each list is the reader itself.
+		for (const page of [pageA, pageB]) {
+			const selves = await page.evaluate(
+				() => (window as any).__tabula.members.list().filter((m: any) => m.self).length,
+			)
+			expect(selves).toBe(1)
+		}
 	})
 
-	test('tab:join event fires when second tab connects', async ({ context }) => {
+	test('members change fires when a second tab joins and when it leaves', async ({ context }) => {
 		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		await openTab(pageA, ns)
+		await waitForMemberCount(pageA, 1)
 
 		const pageB = await context.newPage()
 		await openTab(pageB, ns)
+		await waitForMemberCount(pageA, 2)
+		let counts = (await getEvents(pageA)).filter((e) => e.type === 'members').map((e) => e.count)
+		expect(counts).toContain(2)
 
-		await waitForEvent(pageA, 'tab:join')
-		const events = await getEvents(pageA)
-		const joinEvents = events.filter((e) => e.type === 'tab:join')
-		expect(joinEvents.length).toBeGreaterThanOrEqual(1)
+		// Closed without destroy: the browser releases the membership lock.
+		await pageB.close({ runBeforeUnload: false })
+		await waitForMemberCount(pageA, 1)
+		counts = (await getEvents(pageA)).filter((e) => e.type === 'members').map((e) => e.count)
+		expect(counts.at(-1)).toBe(1)
 	})
 
-	test('tab:leave fires when tab is destroyed and closed', async ({ context }) => {
-		const ns = uniqueNs()
-		const pageA = await context.newPage()
-		const pageB = await context.newPage()
-
-		await openTab(pageA, ns)
-		await openTab(pageB, ns)
-		await waitForTabCount(pageA, 2)
-
-		// destroy workspace on B, then close the page
-		await destroyWorkspace(pageB)
-		await pageB.close()
-
-		// A should detect leave via heartbeat timeout
-		await waitForEvent(pageA, 'tab:leave', 10000)
-		await waitForTabCount(pageA, 1, 10000)
-		expect(await getTabCount(pageA)).toBe(1)
-	})
-
-	test('tab ID persists across refresh (sessionStorage)', async ({ context }) => {
-		const ns = uniqueNs()
-		const page = await context.newPage()
-		await openTab(page, ns)
-
-		const idBefore = await getTabId(page)
-
-		// reload page
-		await page.goto(`/?ns=${ns}&heartbeat=200&timeout=1000`)
-		await page.waitForFunction(() => document.getElementById('status')?.textContent === 'ready', {
-			timeout: 5000,
-		})
-
-		const idAfter = await getTabId(page)
-		expect(idAfter).toBe(idBefore)
-	})
-
-	test('three tabs — close middle one, remaining two still see each other', async ({ context }) => {
-		const ns = uniqueNs()
-		const pageA = await context.newPage()
-		const pageB = await context.newPage()
-		const pageC = await context.newPage()
-
-		await openTab(pageA, ns)
-		await openTab(pageB, ns)
-		await openTab(pageC, ns)
-
-		// all three discover each other
-		await waitForTabCount(pageA, 3)
-		await waitForTabCount(pageB, 3)
-		await waitForTabCount(pageC, 3)
-
-		// close the middle tab (B)
-		await destroyWorkspace(pageB)
-		await pageB.close()
-
-		// A and C should both drop to 2 tabs
-		await waitForTabCount(pageA, 2, 10000)
-		await waitForTabCount(pageC, 2, 10000)
-
-		expect(await getTabCount(pageA)).toBe(2)
-		expect(await getTabCount(pageC)).toBe(2)
-
-		// verify A and C still see each other's IDs
-		const idA = await getTabId(pageA)
-		const idC = await getTabId(pageC)
-		expect(idA).not.toBe(idC)
-
-		const tabIdsFromA = await pageA.evaluate(() =>
-			(window as any).__tabula.tabs.list().map((t: any) => t.id),
-		)
-		expect(tabIdsFromA).toContain(idA)
-		expect(tabIdsFromA).toContain(idC)
-	})
-
-	test('destroy and rejoin — tab can create a new workspace in the same page', async ({
+	test('three tabs: closing the middle one leaves the other two seeing each other', async ({
 		context,
 	}) => {
 		const ns = uniqueNs()
 		const pageA = await context.newPage()
 		const pageB = await context.newPage()
-
+		const pageC = await context.newPage()
 		await openTab(pageA, ns)
 		await openTab(pageB, ns)
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
+		await openTab(pageC, ns)
+		await waitForMemberCount(pageA, 3)
+		await waitForMemberCount(pageB, 3)
+		await waitForMemberCount(pageC, 3)
 
-		// Set some state
-		await setState(pageA, 'color', 'blue')
-		await pageB.waitForFunction(() => (window as any).__tabula.state.get('color') === 'blue', {
-			timeout: 5000,
-		})
+		await destroyTabula(pageB)
+		await pageB.close()
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageC, 2)
 
-		// Destroy workspace on A (but don't close the page)
-		await destroyWorkspace(pageA)
+		const idA = await getEpochId(pageA)
+		const idC = await getEpochId(pageC)
+		expect(idA).not.toBe(idC)
+		expect((await getMemberEpochs(pageA)).sort()).toEqual([idA, idC].sort())
+		expect((await getMemberEpochs(pageC)).sort()).toEqual([idA, idC].sort())
+	})
 
-		// B should detect A leaving
-		await waitForTabCount(pageB, 1, 10000)
+	test('destroy and rejoin: the same page can create a new instance for the namespace', async ({
+		context,
+	}) => {
+		const ns = uniqueNs()
+		const pageA = await context.newPage()
+		const pageB = await context.newPage()
+		await openTab(pageA, ns)
+		await openTab(pageB, ns)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
+		const firstId = await getEpochId(pageA)
 
-		// Create a fresh workspace in the same document without navigating or reloading.
+		await destroyTabula(pageA)
+		expect(await pageA.evaluate(() => (window as any).__tabula.status())).toBe('destroyed')
+		await waitForMemberCount(pageB, 1)
+
 		await pageA.evaluate(async (namespace) => {
-			const { createWorkspace } = (window as any).__tabulaModule
-			const nextWorkspace = createWorkspace(namespace, { heartbeat: 200, timeout: 1000 })
-			;(window as any).__tabula = nextWorkspace
-			await nextWorkspace.ready
+			const next = (window as any).__boot(namespace, { leader: false })
+			await next.ready
 		}, ns)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
+		expect(await getEpochId(pageA)).not.toBe(firstId)
+		expect(await getMemberEpochs(pageB)).toContain(await getEpochId(pageA))
+	})
 
-		// A should rejoin and both tabs should discover each other again
-		await waitForTabCount(pageA, 2)
-		await waitForTabCount(pageB, 2)
+	test('announced metadata reaches the other tab, and members report leader and roles', async ({
+		context,
+	}) => {
+		const ns = uniqueNs('member-details')
+		const pageA = await context.newPage()
+		const pageB = await context.newPage()
+		await openTab(pageA, ns)
+		await openTab(pageB, ns)
+		await waitForMemberCount(pageA, 2)
+		await waitForMemberCount(pageB, 2)
+		expect((await claimRole(pageA, 'editor')).status).toBe('claimed')
+		await pageA.evaluate(() => (window as any).__tabula.members.announce({ view: 'inbox' }))
+		const idA = await getEpochId(pageA)
+		await expect
+			.poll(() =>
+				pageB.evaluate(
+					(id) =>
+						(window as any).__tabula.members.list().find((m: any) => m.epochId === id)?.meta ??
+						null,
+					idA,
+				),
+			)
+			.toEqual({ view: 'inbox' })
+		await expect
+			.poll(() =>
+				pageB.evaluate(
+					(id) =>
+						(window as any).__tabula.members.list().find((m: any) => m.epochId === id)?.roles ?? [],
+					idA,
+				),
+			)
+			.toEqual(['editor'])
+		const leaders = await pageB.evaluate(
+			() => (window as any).__tabula.members.list().filter((m: any) => m.isLeader).length,
+		)
+		expect(leaders).toBe(1)
+		expect(await isLeader(pageA)).toBe(
+			await pageB.evaluate(
+				(id) => (window as any).__tabula.members.list().find((m: any) => m.epochId === id).isLeader,
+				idA,
+			),
+		)
+	})
 
-		// State should sync from B to the rejoined A
-		await pageA.waitForFunction(() => (window as any).__tabula.state.get('color') === 'blue', {
-			timeout: 5000,
-		})
-		expect(await getState(pageA, 'color')).toBe('blue')
+	test('namespaces are isolated: tabs of another namespace are not members', async ({
+		context,
+	}) => {
+		const nsA = uniqueNs('iso-a')
+		const nsB = uniqueNs('iso-b')
+		const pageA1 = await context.newPage()
+		const pageA2 = await context.newPage()
+		const pageB = await context.newPage()
+		await openTab(pageA1, nsA)
+		await openTab(pageA2, nsA)
+		await openTab(pageB, nsB)
+		await waitForMemberCount(pageA1, 2)
+		await waitForMemberCount(pageA2, 2)
+		await waitForMemberCount(pageB, 1)
+		expect(await getMemberCount(pageB)).toBe(1)
+		expect(await getMemberEpochs(pageA1)).not.toContain(await getEpochId(pageB))
 	})
 })

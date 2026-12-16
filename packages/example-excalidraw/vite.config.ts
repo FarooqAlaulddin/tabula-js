@@ -10,7 +10,6 @@ export default defineConfig({
 		alias: {
 			'@thinkly/tabula-js':
 				process.env.TABULA_PACKAGE_ENTRY ?? path.resolve(__dirname, '../tabula/src/index.ts'),
-			'@tabula/tabula': path.resolve(__dirname, '../tabula/src/tabula.ts'),
 		},
 	},
 	server: {
