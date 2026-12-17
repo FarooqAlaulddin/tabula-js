@@ -177,9 +177,9 @@ interface Tabula<M extends object = Record<string, unknown>, P = unknown> {
 }
 
 /**
- * chrome-158 and chromium-145 differ in bfcache and query rules (S2, S4); firefox-161 never
- * caches a page that holds or awaits a lock when navigation starts (S8 A4); webkit-26
- * refuses lock names over 1024 characters (S6 A31).
+ * chrome-158 and chromium-145 differ in bfcache and query rules; firefox-161 never
+ * caches a page that holds or awaits a lock when navigation starts; webkit-26
+ * refuses lock names over 1024 characters.
  */
 type EngineProfile = 'chrome-158' | 'chromium-145' | 'firefox-161' | 'webkit-26' | 'unknown';
 interface WorldOptions {
@@ -189,7 +189,7 @@ interface WorldOptions {
     grantOrder?: 'fifo' | 'random';
     /** Delay between a lock change and the waiter's grant callback, in ms. */
     latency?: number;
-    /** Delay before a crashed document's locks are released (S1: about 250 ms). */
+    /** Delay before a crashed document's locks are released (about 250 ms). */
     crashDelay?: number;
     /**
      * A query() round trip takes 1 ms plus up to this many more (seeded); the table is
@@ -214,11 +214,11 @@ interface DocumentOptions {
     query?: boolean;
     channel?: boolean;
     opener?: MemoryDocument;
-    /** The client id; a reload keeps it (S1 A2). Defaults to a fresh one. */
+    /** The client id; a reload keeps it. Defaults to a fresh one. */
     clientId?: string;
     /** False models an insecure origin: no navigator.locks and no crypto.randomUUID. */
     secure?: boolean;
-    /** True: as an opened window, severed from its opener by COOP; its proxy throws (S5 A22). */
+    /** True: as an opened window, severed from its opener by COOP; its proxy throws. */
     coop?: boolean;
 }
 /** Faults a test can switch on in one document's platform. */
@@ -340,7 +340,7 @@ declare class MemoryDocument {
     }>;
     readonly runtime: Runtime;
     constructor(world: World, options: DocumentOptions, clientId: string);
-    /** Hidden-tab throttling: 1 s alignment, 60 s after 5 minutes hidden (S3). */
+    /** Hidden-tab throttling: 1 s alignment, 60 s after 5 minutes hidden. */
     private timerDelay;
     /** The time a timer due at `at` fires: unchanged while visible, else on the throttle grid. */
     private alignedAt;
@@ -357,7 +357,7 @@ declare class MemoryDocument {
     enterCache(): Promise<void>;
     /**
      * Reloads: pagehide (not persisted), the document dies, and a new one takes its place
-     * with the same client id on Chrome (S1 A2), a new one on firefox-161 and webkit-26, and
+     * with the same client id on Chrome, a new one on firefox-161 and webkit-26, and
      * the same named windows. Returns the new document.
      */
     reload(): Promise<MemoryDocument>;
