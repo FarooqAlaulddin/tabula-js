@@ -206,6 +206,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Wait for the registry to serve the published version
+        env:
+          RELEASE_VERSION: ${{ needs.candidate.outputs.version }}
+        run: |
+          name=$(node -p "require('./packages/tabula/package.json').name")
+          for attempt in $(seq 1 40); do
+            if npm view "$name@$RELEASE_VERSION" version >/dev/null 2>&1; then exit 0; fi
+            echo "$name@$RELEASE_VERSION is not on the registry yet (attempt $attempt of 40)"
+            sleep 15
+          done
+          echo "::error::$name@$RELEASE_VERSION did not appear on the registry"
+          exit 1
       - name: Verify exact registry artifact in independent consumers
         run: pnpm published:check "${{ needs.candidate.outputs.version }}"
       - name: Retain published-artifact verification
