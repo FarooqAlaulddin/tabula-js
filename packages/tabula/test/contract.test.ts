@@ -77,7 +77,7 @@ describe('public result unions match docs/CONTRACT-v2.md section 2', () => {
 	})
 })
 
-describe('send works from creation (H10, G19)', () => {
+describe('send works from creation (G19)', () => {
 	it('send right after createTabula, before ready, returns sent and is delivered', async () => {
 		const w = newWorld()
 		const b = await mountActive(w)

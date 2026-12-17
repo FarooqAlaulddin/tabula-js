@@ -1,4 +1,4 @@
-// The composed barrier test (MASTERPLAN section 8, from C2). A owns membership, leadership
+// The composed barrier test. A owns membership, leadership
 // and a role; B observes and waits; C opens the role. A is paused at three barriers by
 // wrapping its Runtime (the lock callback, the channel post), then hit with an event.
 import { type Tabula, createTabulaOn } from '../src/core'

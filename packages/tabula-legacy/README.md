@@ -383,7 +383,7 @@ for exact versions and evidence labels.
 
 Minimum browser floor: Chrome/Edge 98, Firefox 96, Safari 15.4.
 
-New adoption is not recommended until the 0.7 core ships. See [the redesign master plan](https://github.com/FarooqAlaulddin/tabula-js/blob/main/research/redesign-2026-12/MASTERPLAN.md).
+New adoption is not recommended: use 0.7 ([migration guide](https://github.com/FarooqAlaulddin/tabula-js/blob/main/docs/MIGRATION.md)).
 
 ## Security and privacy
 

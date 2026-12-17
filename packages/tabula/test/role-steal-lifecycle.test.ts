@@ -14,9 +14,8 @@ import {
 	tabulaLocks,
 } from './helpers'
 
-// Review finding R10: untested cells. A role stolen by another tab, crossed with the
-// lifecycle events the leader steal already has (C25 in hardening-lifecycle.test.ts):
-// freeze, bfcache round trip, destroy and remount (G11, G12, G13, G15, G16).
+// A role stolen by another tab, crossed with the lifecycle events the leader steal
+// already has (see hardening-lifecycle.test.ts): freeze, bfcache round trip, destroy and remount (G11, G12, G13, G15, G16).
 
 const ROLE = 'one'
 
@@ -97,7 +96,7 @@ async function noLockLeft(r: Awaited<ReturnType<typeof rig>>, extra: Array<Tab['
 	expect(r.w.errors).toEqual([])
 }
 
-describe('R10 role steal x freeze / bfcache / destroy / remount', () => {
+describe('role steal x freeze / bfcache / destroy / remount', () => {
 	it('control: stolen while active, the handle ends once with lost and every tab reads the thief', async () => {
 		const r = await rig()
 		r.steal()

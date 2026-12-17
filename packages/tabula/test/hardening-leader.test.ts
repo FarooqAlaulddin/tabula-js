@@ -1,8 +1,6 @@
 import { createTabulaOn } from '../src/core'
 import { NS, gate, holders, lab, leaderName, mountActive, newWorld, watchSignal } from './helpers'
 
-// Review findings C2, C3, C10, C12 (leader queue), and the leader half of C1/C25.
-
 const never = () => new Promise<void>(() => {})
 const untilAbort = (signal: AbortSignal) =>
 	new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve()))
@@ -14,7 +12,7 @@ async function activeLab(options = {}, docOptions = {}, seed = 1) {
 	return { w, ...L }
 }
 
-describe('C2 the leader lock is idle only by the hold, not by the epoch', () => {
+describe('the leader lock is idle only by the hold, not by the epoch', () => {
 	it('stopping the one running registration releases the lock though an older run is unsettled (G15)', async () => {
 		const { w, t, doc } = await activeLab({ freeze: 'release-leader' })
 		let signal1!: AbortSignal
@@ -79,7 +77,7 @@ function mountThief(w: ReturnType<typeof newWorld>) {
 	return w.document()
 }
 
-describe('C3 releasing while frozen under keep (G11, G15)', () => {
+describe('releasing while frozen under keep (G11, G15)', () => {
 	it('stop() inside a frozen channel listener releases the leader lock before it resolves', async () => {
 		const w = newWorld()
 		const a = await mountActive(w)
@@ -123,7 +121,7 @@ describe('C3 releasing while frozen under keep (G11, G15)', () => {
 	})
 })
 
-describe('C10 tasks start only under the grant that is still live', () => {
+describe('tasks start only under the grant that is still live', () => {
 	it('a leader listener that suspends the page leaves the tasks unstarted', async () => {
 		const w = newWorld()
 		const a = await mountActive(w)
@@ -180,7 +178,7 @@ describe('C10 tasks start only under the grant that is still live', () => {
 	})
 })
 
-describe('C12 a leader request that fails does not wedge the queue', () => {
+describe('a leader request that fails does not wedge the queue', () => {
 	it('the failure is reported, and the next registration asks again', async () => {
 		const { w, t, doc, knobs, requests } = await activeLab()
 		let failed = 0
@@ -224,7 +222,7 @@ describe('C12 a leader request that fails does not wedge the queue', () => {
 	})
 })
 
-describe('C1 leader.run abort listener', () => {
+describe('leader.run abort listener', () => {
 	it('is removed when the registration ends', async () => {
 		const w = newWorld()
 		const a = await mountActive(w)
@@ -256,7 +254,7 @@ describe('C1 leader.run abort listener', () => {
 
 // Barrier-style: the leader grant callback and the first start are paused, then an event hits.
 type Event = 'freeze' | 'bfcache' | 'destroy' | 'crash'
-describe('C25 barriers on leader.run grant and on startup', () => {
+describe('barriers on leader.run grant and on startup', () => {
 	for (const event of ['freeze', 'bfcache', 'destroy', 'crash'] as Event[]) {
 		for (const policy of ['keep', 'release-leader'] as const) {
 			it(`the leader grant is paused, then ${event} (${policy})`, async () => {

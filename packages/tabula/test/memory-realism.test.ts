@@ -1,6 +1,6 @@
 import { newWorld, rawHold, rawPort } from './helpers'
 
-// C22: the in-memory platform models the timing that real browsers show, so that the
+// The in-memory platform models the timing that real browsers show, so that the
 // core is exercised against it by default.
 
 const never = () => new Promise<void>(() => {})

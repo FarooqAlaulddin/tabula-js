@@ -1,15 +1,13 @@
 # Tabula 0.7 contract (v2)
 
-Status: API frozen for 0.7.0; owner and consumer sign-off pending. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 0.7.
-Design and evidence: [MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md),
-[ASSUMPTIONS.md](../research/redesign-2026-12/ASSUMPTIONS.md).
+Status: API frozen for 0.7.0. Replaces [CONTRACT.md](./CONTRACT.md) (0.5.x) for 0.7.
 
 Every guarantee below has an id, the lane whose tests prove it, and its limits.
 Lanes: **L1** simulation (memory runtime), **L2** conformance (memory runtime and
 Playwright Chromium, Firefox, WebKit headless). Behaviour only a real browser shows
 (tabs hidden for minutes, discard, crash, real freeze, bfcache, popup focus, OS sleep,
 Safari beyond Playwright's WebKit) is simulated in L1 and not tested in a real browser;
-where a research spike measured it, the limit cites the spike (S1-S8). A guarantee that
+where it was measured during development, the limit gives the measurement. A guarantee that
 rests on such behaviour says so and names the risk.
 
 ## 1. Scope and terms
@@ -127,7 +125,7 @@ Calls and their failure modes:
 - `namespace`, `role` and message `type` must be non-empty, well-formed strings
   (no lone surrogates) of at most 256 characters once `encodeURIComponent` encoded;
   otherwise `TabulaError('invalid-argument')` is thrown at call time (WebKit refuses
-  lock names over 1024 characters, S6 A31). Data passed to `send` and `announce` must
+  lock names over 1024 characters). Data passed to `send` and `announce` must
   be structured-cloneable; otherwise `TabulaError('invalid-argument')`. `announce`
   also refuses `undefined`, which means "not heard". `openParam` follows the same
   name rules. An `options` argument that is not an object, a `signal` that is not an
@@ -153,7 +151,7 @@ Calls and their failure modes:
   window this call opened, not a claim that its document owns the role; only
   `focused` and `opened` imply that. A reloaded opener has lost its `WindowProxy`
   and gets `already-open` (with a `focus-request` to the owner): recovering the window
-  by name (`window.open('', name)`, S6 A36) would open a blank popup when it is
+  by name (`window.open('', name)`) would open a blank popup when it is
   closed, so it is not used. A `window.open` that
   throws is `blocked` and reported; a `focus()` that throws, or a `closed` that
   throws, marks the window gone.
@@ -255,7 +253,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
     freeze, until it observes its aborted signal. No fairness or grant order (see
     non-guarantees).
 - **G2. Never faked.** Where Web Locks are missing, or `request()` throws in the
-  probe (for example a sandboxed opaque-origin iframe, S5 A24),
+  probe (for example a sandboxed opaque-origin iframe),
   `capabilities().locks` is `unsupported`, `claim` returns `unsupported`,
   `leader.run` ends with `unsupported`, `open` returns `unsupported`, owner reads
   return unknown and `members.list()` returns `null`. A `query()` that throws in the
@@ -275,7 +273,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   - Lane: L1 (throttled profile).
   - Limits: headed browsers, natural memory-pressure discard and OS sleep are
     browser-defined and not tested. Firefox fires no `freeze` and throttles hidden
-    timers to about one tick per second (S8); membership needs no timer, so it
+    timers to about one tick per second; membership needs no timer, so it
     holds there by the lock model. Safari hidden-tab behaviour is not
     tested. A discarded tab leaves the list (its document is gone) while it still
     shows in the tab strip; reloading it makes a new member. A prerendered document
@@ -285,12 +283,12 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   is discarded, the browser releases its locks; every peer's shared watcher on its
   membership lock is granted, and the peer refreshes. No timer decides departure.
   Every member is watched, so N tabs keep N(N-1) shared requests pending; scale was
-  measured up to 20 tabs and 380 pending watchers (S4 A28), and nothing above that is
+  measured up to 20 tabs and 380 pending watchers, and nothing above that is
   measured.
   - Lane: L1, L2 (close, three engines).
-  - Limits: a frozen peer's watcher grant runs only at its resume (S7 X2); every
-    other peer watches independently. Discard was forced through `chrome://discards`
-    (S5 A23), not by memory pressure. Crash and discard are not tested in a real
+  - Limits: a frozen peer's watcher grant runs only at its resume; every
+    other peer watches independently. Discard was forced through `chrome://discards`,
+    not by memory pressure. Crash and discard are not tested in a real
     browser.
 - **G5. Eventual discovery.** Each instance refreshes on a channel nudge, a watcher
   grant, `visibilitychange`, `pageshow`, `resume`, `focus`, and a backstop interval
@@ -345,7 +343,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   reflects `announce` at once whenever `members.list()` is not `null`. `self`, `isLeader` and `roles` come from the lock table.
   - Lane: L1, L2.
   - Limits: a peer that is frozen when a new member appears answers at its resume
-    (Chrome delivers channel messages to frozen pages, S7 X2, but Tabula defers its
+    (Chrome delivers channel messages to frozen pages, but Tabula defers its
     own work while frozen).
 
 ### Lifecycle
@@ -357,7 +355,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   re-claimed (the app decides); `leader.run` registrations rejoin the queue, and a
   task whose previous invocation has not settled is not started again until it does.
   - Lane: L1.
-  - Limits: Firefox never restores a Tabula page from the bfcache (S8 A4: a page
+  - Limits: Firefox never restores a Tabula page from the bfcache (a page
     holding any lock at navigation is not cached, and every member holds its
     membership lock), so there going back is a fresh load and a new instance;
     nothing from the old document survives to act. Chrome and Safari bfcache restores
@@ -369,27 +367,27 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   releases closes its lingering channel at `pagehide`. The app's own resources (an
   open `EventSource`, an unload handler) can still prevent it.
   - Lane: L1.
-  - Limits: narrowed for Firefox by S8 A4 (Firefox 161, raw BiDi, 10/10 trials):
+  - Limits: narrowed for Firefox (measured on Firefox 161, 10 of 10 trials):
     Firefox decides bfcache eligibility before `pagehide`, so a page that holds a
     lock or has a lock request pending when navigation starts is never cached,
     and releasing in `pagehide`, `beforeunload` or on hidden does not change that
     (0/5 each). Every Tabula member holds its membership lock, so in Firefox a
     page using Tabula is not bfcache-eligible: it unloads, `pagehide` has
     `persisted` false, the instance is destroyed and its locks are released by
-    the browser at unload (S8 X1b: the peer was granted 0-2 ms after `pagehide`).
+    the browser at unload (measured: the peer was granted 0-2 ms after `pagehide`).
     The cost is lost back-forward speed in Firefox, not exclusion or liveness.
     Accepted risk: releasing earlier would need the page to know a navigation is
     coming, which it cannot. Chrome and Safari bfcache are not tested in a real
     browser (Playwright's WebKit never caches pages).
   - Limits: a lock the browser granted just before `pagehide`, whose callback has
     not run yet, cannot be released in `pagehide`: Web Locks gives no handle before
-    the callback, and aborting a granted request does nothing (S1 A10). It is
+    the callback, and aborting a granted request does nothing. It is
     released when the callback runs, at restore, or by the browser at eviction.
 - **G11. Freeze.** Default `freeze: 'keep'`: a frozen document keeps every lock, so
   exclusion is kept over availability. With `freeze: 'release-leader'` the leader
   lock is released inside the `freeze` listener, the running tasks' signals abort
   with `frozen`, a pending leader request is withdrawn too (a frozen page could
-  otherwise be granted the lock and hold it unused until resume, S7 X2), and the
+  otherwise be granted the lock and hold it unused until resume), and the
   registrations rejoin the queue on `resume`; a successor can be granted before the
   frozen page resumes. While frozen, Tabula starts no query and
   no lock request (releasing a held lock is not one); channel messages that the browser delivers are recorded and
@@ -402,17 +400,17 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   in flight then resolves `claimed`, or `not-ready` if the instance was suspended or
   destroyed meanwhile).
   - Lane: L1 (simulated freeze). A real freeze is not tested.
-  - Limits: Firefox fires no `freeze` event (S8), so `release-leader` is a no-op
+  - Limits: Firefox fires no `freeze` event, so `release-leader` is a no-op
     there; Safari's behaviour is not measured. A grant the browser made
     just before the freeze, whose callback has not run, cannot be released by
-    `release-leader` (no handle exists before the callback, S1 A10); it is released
+    `release-leader` (no handle exists before the callback); it is released
     when the callback runs at resume. A frozen page's sockets and fetches stay as
     they were: a `release-leader` task that checks its signal only after an `await`
     leaves its connection open through the freeze, next to its successor's. `release-leader` trades exclusion for availability: after resume the
     old task can overlap its successor until it observes its aborted signal, so for
     that moment two tabs may run leader work. That is why it is an option and not the
     default. Choose it only when the leader's effects are idempotent or deduplicated
-    (Thread's are: followers drop events by id), never for work that must not run
+    (for example, followers drop events by id), never for work that must not run
     twice.
 - **G12. A tab's authority ends at the tab.** Loss of a role or of leadership is
   reported asynchronously (`handle.signal`, the task's `signal`); already-scheduled
@@ -422,7 +420,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   accepted as current to reject a stale one; ids carry no order). Roles carry it on the handle; each
   leader task invocation receives one as `lease.claimId`.
   - Lane: L1 (loss by steal, by teardown).
-  - Limits: no browser lane can prove server fencing; S4 A21 showed local fencing
+  - Limits: no browser lane can prove server fencing; measurement showed local fencing
     cannot stop an effect already under way. The rule is stated for apps in
     [MIGRATION.md](./MIGRATION.md) and the root README; no guarded-edit recipe ships
     with 0.7.
@@ -499,16 +497,15 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   before its general nudge.
   - Lane: L1 (every outcome, settle under every barrier). Popup blocking in a real
     browser is not tested.
-  - Limits: Chrome keeps activation for about 5 s across awaits (S5 A26); Firefox
+  - Limits: Chrome keeps activation for about 5 s across awaits; Firefox
     161 allows a popup synchronously and after 1.5 s of awaits, and blocks it after
-    6 s or with no activation (S8 A26, BiDi-synthesised activation, popup blocker
-    forced on); Safari is not measured. Nothing is awaited in any engine. A stale `owned` returns
+    6 s or with no activation (synthesised activation, popup blocker forced on); Safari is not measured. Nothing is awaited in any engine. A stale `owned` returns
     `already-open`; a stale `vacant` opens one extra window whose claim returns
     `held`. A `WindowProxy` whose owner changed, or that a cross-origin-opener policy
-    severed (S5 A22), is dropped instead of focused. `focus-request` reaches the
+    severed, is dropped instead of focused. `focus-request` reaches the
     owner only if it runs 0.7 with a channel and is live and not frozen; a 0.5 owner
     never gets it. Exclusion is never at risk. A click allows one popup: the first
-    `window.open` consumes the activation (S2), so a second `open` in the same
+    `window.open` consumes the activation, so a second `open` in the same
     gesture is `blocked`. An `owned-unverified` window is not bound to its owner, so
     a later `open` returns `already-open` for it, not `focused`. The open token stays
     in the opened document's URL: a copy of that URL loaded in another tab before the
@@ -520,8 +517,8 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   browser foregrounds it. `focus-request` is delivery of a request, not focus.
   - Lane: L1 (`focused` only after `focus()` on the bound window).
   - Limits: whether the browser foregrounds the window is browser policy and is not
-    tested. In S6, Chrome foregrounded a tab opened by the opener on `focus()` inside
-    a real click (A35) and did not foreground a separate popup window (3 of 3
+    tested. In measurements, Chrome foregrounded a tab opened by the opener on `focus()` inside
+    a real click and did not foreground a separate popup window (3 of 3
     trials).
 
 ### Channel, events, errors, reads
@@ -532,9 +529,9 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   and throws `TabulaError('destroyed')` after `destroy()`, and
   `TabulaError('invalid-argument')` for data that cannot be cloned, at call time.
   Messages are hints: order and delivery between live documents were never broken in
-  2,000-message runs on four engines (S2), but delivery to a document that is frozen,
+  2,000-message runs on four engines, but delivery to a document that is frozen,
   cached or dying is not promised. In Chrome a frozen page's `channel.on` listeners
-  can run while it is frozen (S7 X2).
+  can run while it is frozen.
   - Lane: L1 (suspended, initializing), L2 (delivery on three engines).
   - Limits: a peer that is still initializing receives a message only once its
     channel is open; there is no replay.
@@ -603,5 +600,5 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
 | G20, G21 | yes | |
 | G22 | | yes |
 
-The test files and their results are listed in
-[STATUS.md](../research/redesign-2026-12/STATUS.md).
+L1 is `packages/tabula/test/` and `packages/tabula/invariants/` (`pnpm test`); L2 is
+`conformance/` (`pnpm test:conformance`).
