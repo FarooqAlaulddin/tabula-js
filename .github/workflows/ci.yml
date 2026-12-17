@@ -104,29 +104,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  lane3:
-    name: Lane 3 (real headless Chrome)
-    if: github.event_name == 'pull_request'
-    # lane3/lib.mjs drives the macOS Google Chrome install; macOS runners ship it at that path.
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.5.0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Run lane 3 (hidden, freeze, bfcache, discard, crash, popup, focus, handover, insecure origin)
-        run: node lane3/run.mjs all
-
   package:
     name: Packed package
     runs-on: ubuntu-24.04

@@ -10,13 +10,6 @@ export default defineConfig({
 	test: {
 		globals: true,
 		environment: 'node',
-		exclude: [
-			'e2e/**',
-			'demo/**',
-			'conformance/**',
-			'lane3/**',
-			'research/**',
-			'**/node_modules/**',
-		],
+		exclude: ['e2e/**', 'demo/**', 'conformance/**', 'research/**', '**/node_modules/**'],
 	},
 })

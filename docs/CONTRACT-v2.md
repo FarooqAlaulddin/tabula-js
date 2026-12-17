@@ -6,10 +6,11 @@ Design and evidence: [MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md)
 
 Every guarantee below has an id, the lane whose tests prove it, and its limits.
 Lanes: **L1** simulation (memory runtime), **L2** conformance (memory runtime and
-Playwright Chromium, Firefox, WebKit headless), **L3** real Chrome headless over raw
-CDP, **L4** real Safari (`safaridriver`), **L5** manual release checklist. A
-guarantee that rests on an engine the automated lanes cannot reach says so and names
-the risk.
+Playwright Chromium, Firefox, WebKit headless). Behaviour only a real browser shows
+(tabs hidden for minutes, discard, crash, real freeze, bfcache, popup focus, OS sleep,
+Safari beyond Playwright's WebKit) is simulated in L1 and not tested in a real browser;
+where a research spike measured it, the limit cites the spike (S1-S8). A guarantee that
+rests on such behaviour says so and names the risk.
 
 ## 1. Scope and terms
 
@@ -271,13 +272,12 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   table (`query()`, joined by `clientId` within one snapshot). A live document stays
   a member while it holds its membership lock, which nothing times out: no timer,
   heartbeat or visibility state removes it.
-  - Lane: L1 (throttled profile), L3 (a tab hidden 8 minutes or more stays listed;
-    a really frozen tab stays listed).
-  - Limits: headed browsers, natural memory-pressure discard and OS sleep are not
-    reached by automated lanes (L5). Firefox fires no `freeze` and throttles hidden
+  - Lane: L1 (throttled profile).
+  - Limits: headed browsers, natural memory-pressure discard and OS sleep are
+    browser-defined and not tested. Firefox fires no `freeze` and throttles hidden
     timers to about one tick per second (S8); membership needs no timer, so it
-    holds there by the lock model. Safari hidden-tab behaviour is not measured
-    (L4, L5). A discarded tab leaves the list (its document is gone) while it still
+    holds there by the lock model. Safari hidden-tab behaviour is not
+    tested. A discarded tab leaves the list (its document is gone) while it still
     shows in the tab strip; reloading it makes a new member. A prerendered document
     (speculation rules) runs Tabula before activation and is a member then; this is
     not measured.
@@ -287,11 +287,11 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   Every member is watched, so N tabs keep N(N-1) shared requests pending; scale was
   measured up to 20 tabs and 380 pending watchers (S4 A28), and nothing above that is
   measured.
-  - Lane: L1, L2 (close, three engines), L3 (discard, crash; Chrome only).
+  - Lane: L1, L2 (close, three engines).
   - Limits: a frozen peer's watcher grant runs only at its resume (S7 X2); every
     other peer watches independently. Discard was forced through `chrome://discards`
-    (S5 A23), not by memory pressure. Crash and discard in Firefox and Safari are not
-    reached by automated lanes (L5).
+    (S5 A23), not by memory pressure. Crash and discard are not tested in a real
+    browser.
 - **G5. Eventual discovery.** Each instance refreshes on a channel nudge, a watcher
   grant, `visibilitychange`, `pageshow`, `resume`, `focus`, and a backstop interval
   (15 s while visible, about once a minute when hidden, by browser throttling). A
@@ -323,8 +323,8 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   owner, `role` listeners hear every role it shows owned and, after a restore, every
   role last heard as owned that is now vacant (a role vacant all along is not
   announced), and `members` is emitted once, when the list first becomes non-`null`.
-  - Lane: L1. Reads are platform-independent core logic; L2 and L3 scenarios read
-    owners and members throughout.
+  - Lane: L1. Reads are platform-independent core logic; L2 scenarios read owners
+    and members throughout.
   - Limits: a crash or discard releases a document's locks in the browser, not in
     the page's order, so a snapshot taken meanwhile can show its role owned with
     `epochId: null` until the next refresh (see G13).
@@ -356,20 +356,19 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   channel are gone, and its tasks' signals aborted with `suspended`. Roles are not
   re-claimed (the app decides); `leader.run` registrations rejoin the queue, and a
   task whose previous invocation has not settled is not started again until it does.
-  - Lane: L1, L3 (real bfcache round trip).
+  - Lane: L1.
   - Limits: Firefox never restores a Tabula page from the bfcache (S8 A4: a page
     holding any lock at navigation is not cached, and every member holds its
     membership lock), so there going back is a fresh load and a new instance;
-    nothing from the old document survives to act. Safari bfcache is not reached
-    by L2 or L3 (L4, L5).
+    nothing from the old document survives to act. Chrome and Safari bfcache restores
+    are not tested in a real browser.
 - **G10. Tabula keeps nothing into the bfcache.** On `pagehide` every held lock is
   released and every pending request aborted, and the channel is closed, so waiters
   are granted and Tabula does not block caching in Chrome (in Firefox the page is
   not eligible at all: see Limits). A `destroy()` that is still waiting for its
   releases closes its lingering channel at `pagehide`. The app's own resources (an
   open `EventSource`, an unload handler) can still prevent it.
-  - Lane: L1, L3 (Chrome: waiter granted and page restored, with held locks and
-    pending watchers).
+  - Lane: L1.
   - Limits: narrowed for Firefox by S8 A4 (Firefox 161, raw BiDi, 10/10 trials):
     Firefox decides bfcache eligibility before `pagehide`, so a page that holds a
     lock or has a lock request pending when navigation starts is never cached,
@@ -380,8 +379,8 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
     the browser at unload (S8 X1b: the peer was granted 0-2 ms after `pagehide`).
     The cost is lost back-forward speed in Firefox, not exclusion or liveness.
     Accepted risk: releasing earlier would need the page to know a navigation is
-    coming, which it cannot. Safari bfcache is not reachable by L2 (Playwright's
-    WebKit never caches pages); checked by L4 (owner action).
+    coming, which it cannot. Chrome and Safari bfcache are not tested in a real
+    browser (Playwright's WebKit never caches pages).
   - Limits: a lock the browser granted just before `pagehide`, whose callback has
     not run yet, cannot be released in `pagehide`: Web Locks gives no handle before
     the callback, and aborting a granted request does nothing (S1 A10). It is
@@ -402,9 +401,9 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   first; a lock grant the browser made while frozen is delivered at resume (a claim
   in flight then resolves `claimed`, or `not-ready` if the instance was suspended or
   destroyed meanwhile).
-  - Lane: L1, L3 (real freeze in Chrome).
+  - Lane: L1 (simulated freeze). A real freeze is not tested.
   - Limits: Firefox fires no `freeze` event (S8), so `release-leader` is a no-op
-    there; Safari's behaviour is not measured (L4, L5). A grant the browser made
+    there; Safari's behaviour is not measured. A grant the browser made
     just before the freeze, whose callback has not run, cannot be released by
     `release-leader` (no handle exists before the callback, S1 A10); it is released
     when the callback runs at resume. A frozen page's sockets and fetches stay as
@@ -469,7 +468,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   when no other registration remains, also while frozen (a release is not a
   request). A leader request that fails is reported and asked again at the next
   backstop tick.
-  - Lane: L1, L2, L3 (`release-leader` under real freeze).
+  - Lane: L1, L2.
 
 ### Roles and open
 
@@ -498,8 +497,8 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   `superseded`, `suspended`, `destroyed`, `aborted`, `unsupported`, `not-ready`.
   Every call settles. The opened document posts `opened` inside its grant callback,
   before its general nudge.
-  - Lane: L1 (every outcome, settle under every barrier), L3 (popup allowed inside a
-    real gesture, `null` without one, in real Chrome).
+  - Lane: L1 (every outcome, settle under every barrier). Popup blocking in a real
+    browser is not tested.
   - Limits: Chrome keeps activation for about 5 s across awaits (S5 A26); Firefox
     161 allows a popup synchronously and after 1.5 s of awaits, and blocks it after
     6 s or with no activation (S8 A26, BiDi-synthesised activation, popup blocker
@@ -519,12 +518,11 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
 - **G18. Focus.** `focused` is reported only when `focus()` was called on this
   epoch's own `WindowProxy` for that window. Tabula does not promise that the
   browser foregrounds it. `focus-request` is delivery of a request, not focus.
-  - Lane: L1 (`focused` only after `focus()` on the bound window), L3 (a tab opened
-    by the opener is foregrounded by `focus()` inside a real click in real Chrome,
-    S6 A35).
-  - Limits: focus of a separate popup window was inconclusive in S6 (not
-    foregrounded in 3 of 3 trials) and is L5; no
-    automated lane reaches Firefox or Safari focus (L5, owner action).
+  - Lane: L1 (`focused` only after `focus()` on the bound window).
+  - Limits: whether the browser foregrounds the window is browser policy and is not
+    tested. In S6, Chrome foregrounded a tab opened by the opener on `focus()` inside
+    a real click (A35) and did not foreground a separate popup window (3 of 3
+    trials).
 
 ### Channel, events, errors, reads
 
@@ -586,24 +584,24 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
 
 ## 5. Evidence by lane
 
-| Guarantee | L1 | L2 | L3 | L4/L5 |
-|---|---|---|---|---|
-| G1 | yes | yes, mixed | | |
-| G2 | yes | yes | | |
-| G3 | yes | | hidden 8 min, freeze | headed, discard, OS sleep (L5) |
-| G4 | yes | close | discard, crash | Firefox, Safari discard (L5) |
-| G5-G8 | yes | G5, G8 | | |
-| G9 | yes | | bfcache | Safari bfcache (Firefox never restores: narrowed) |
-| G10 | yes | | bfcache with pending watchers | Safari bfcache (Firefox not eligible: narrowed) |
-| G11 | yes | | freeze | |
-| G12-G14 | yes | G13, G14 | | |
-| G15 | yes | yes | freeze | |
-| G16 | yes | yes | | |
-| G17 | yes | | popup | Safari popups; Firefox real click |
-| G18 | yes | | tab focus | popup-window focus; Firefox, Safari focus |
-| G19 | yes | yes | | |
-| G20, G21 | yes | | | |
-| G22 | | yes | | |
+| Guarantee | L1 | L2 |
+|---|---|---|
+| G1 | yes | yes, mixed |
+| G2 | yes | yes |
+| G3 | yes | |
+| G4 | yes | close |
+| G5-G8 | yes | G5, G8 |
+| G9 | yes | |
+| G10 | yes | |
+| G11 | yes | |
+| G12-G14 | yes | G13, G14 |
+| G15 | yes | yes |
+| G16 | yes | yes |
+| G17 | yes | |
+| G18 | yes | |
+| G19 | yes | yes |
+| G20, G21 | yes | |
+| G22 | | yes |
 
 The test files and their results are listed in
 [STATUS.md](../research/redesign-2026-12/STATUS.md).
