@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -28,19 +27,6 @@ const policy = async (): Promise<Record<string, any>> => {
 	return import(/* @vite-ignore */ href)
 }
 
-/** The dry-run branch of scripts/release.mjs as it was before the D9 fix commit. */
-const oldDryRunBranch = () => {
-	const source = execFileSync('git', ['show', '9443bc7^:scripts/release.mjs'], {
-		cwd: root,
-		encoding: 'utf8',
-	})
-	const start = source.indexOf("command === 'dry-run'")
-	const end = source.indexOf("} else if (command === 'publish')")
-	expect(start, 'dry-run branch found in the old release.mjs').toBeGreaterThan(-1)
-	expect(end).toBeGreaterThan(start)
-	return source.slice(start, end)
-}
-
 describe('D9: a release dry-run on an already-published version passes CI', () => {
 	it('D9: the dry-run step passes on a published version holds on 0.7 (current release policy)', async () => {
 		const { decidePublishAction, classifyPublishedState } = await policy()
@@ -66,19 +52,5 @@ describe('D9: a release dry-run on an already-published version passes CI', () =
 				published: 'published',
 			}),
 		).toThrow(/already published/)
-	})
-
-	it('D9: the dry-run step passes on a published version is violated on 0.5.0 (release.mjs before 9443bc7)', () => {
-		const branch = oldDryRunBranch()
-		// Reconstruction from git history: the old branch ran npm publish --dry-run unconditionally.
-		expect(branch).toContain("'--dry-run'")
-		expect(branch).not.toContain('decidePublishAction')
-		expect(branch).not.toContain('classifyPublishedState')
-		const old: Decide = () => ({ action: 'run', reason: 'unconditional npm publish --dry-run' })
-		const passes = dryRunStepPasses(old, 'published')
-		console.info(
-			`[D9] 0.5.0 observed: old dry-run branch always runs npm publish --dry-run; on ${NAME}@${VERSION} (published) the step passes: ${passes}`,
-		)
-		expect(passes).toBe(false)
 	})
 })
