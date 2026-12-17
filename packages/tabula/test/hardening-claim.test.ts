@@ -14,8 +14,6 @@ import {
 	watchSignal,
 } from './helpers'
 
-// Review findings C1 (claim), C13, C15, C17, C18, C21.
-
 const URL1 = 'https://app.test/popup'
 
 async function activeLab(options = {}, docOptions = {}) {
@@ -25,7 +23,7 @@ async function activeLab(options = {}, docOptions = {}) {
 	return { w, ...L }
 }
 
-describe('C1 claim and its signal (G16)', () => {
+describe('claim and its signal (G16)', () => {
 	it('aborted before the grant callback runs: the lock is released and the result is aborted', async () => {
 		const { w, t, granted, requests } = await activeLab()
 		const c = new AbortController()
@@ -91,7 +89,7 @@ describe('C1 claim and its signal (G16)', () => {
 	})
 })
 
-describe('C21 precedence and arguments', () => {
+describe('precedence and arguments', () => {
 	it('every on() after destroy throws destroyed, before any argument check', async () => {
 		const w = newWorld()
 		const { t } = await mountActive(w)
@@ -157,7 +155,7 @@ describe('C21 precedence and arguments', () => {
 	})
 })
 
-describe('C17 locks supported, query unsupported (G2)', () => {
+describe('locks supported, query unsupported (G2)', () => {
 	it('claim works, open answers unsupported, observation stays unknown', async () => {
 		const w = newWorld()
 		const a = await mountActive(w, {}, { query: false })
@@ -172,7 +170,7 @@ describe('C17 locks supported, query unsupported (G2)', () => {
 	})
 })
 
-describe('C18 open arguments and platform failures (G21)', () => {
+describe('open arguments and platform failures (G21)', () => {
 	it('url must be a string or a URL', async () => {
 		const { t } = await activeLab()
 		for (const bad of [null, 5, undefined, {}, ['a']])
@@ -244,7 +242,7 @@ describe('C18 open arguments and platform failures (G21)', () => {
 	})
 })
 
-describe('C15 the unverified grace restarts when the role goes vacant', () => {
+describe('the unverified grace restarts when the role goes vacant', () => {
 	it('a later unverified owner is reported after one grace period, not the open timeout', async () => {
 		const w = newWorld()
 		popups(w, null) // the opened window never claims
@@ -274,7 +272,7 @@ describe('C15 the unverified grace restarts when the role goes vacant', () => {
 	})
 })
 
-describe('C13 open confirmation across freeze (G11, G17)', () => {
+describe('open confirmation across freeze (G11, G17)', () => {
 	it('an overdue open timeout waits for the snapshot taken at resume', async () => {
 		const w = newWorld()
 		popups(w, 'r')

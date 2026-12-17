@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { baselineProblems } from './api-baseline-policy.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const baselineRoot = 'v1-milestone/api-baselines'
+const baselineRoot = 'etc/api-baselines'
 
 const listed = spawnSync('git', ['ls-files', '-z', '--', baselineRoot], {
 	cwd: root,

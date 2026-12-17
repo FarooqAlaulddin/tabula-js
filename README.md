@@ -65,27 +65,10 @@ the [0.5 README](./packages/tabula-legacy/README.md). Its operational guide is
 A 0.5 tab and a 0.7 tab of one namespace exclude each other on the leader and on
 roles. Nothing else crosses between versions.
 
-## Development
+## Contributing
 
-The repository uses the pnpm version pinned in `packageManager`. The lanes are those of
-[CONTRACT-v2.md](./docs/CONTRACT-v2.md):
-
-- lane 1 simulates browsers in memory (`pnpm test`);
-- lane 2 runs the conformance suite on the memory runtime and on headless Chromium,
-  Firefox and WebKit through Playwright (`pnpm test:conformance`; the browser suite
-  in `e2e/` is `pnpm test:e2e`);
-- behaviour only a real browser shows (discard, crash, real freeze, bfcache, popup focus,
-  OS sleep, real Safari) is simulated in lane 1 and not tested in a real browser.
-
-```bash
-pnpm install --frozen-lockfile
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm docs:check
-pnpm package:check
-pnpm api:check
-```
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the development setup and the test suites.
+Security issues: [SECURITY.md](./SECURITY.md).
 
 ## License
 

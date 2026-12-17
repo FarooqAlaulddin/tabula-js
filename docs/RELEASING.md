@@ -20,7 +20,7 @@ Do not combine unrelated consumer changes in one summary.
 ## Dist-tags
 
 All prereleases and normal `0.x` checkpoints use `next`. `latest` still serves 0.5.0;
-moving it is a separate owner decision, made together with deprecating 0.5.x. Until then, install documentation must use explicit tags such as
+moving it is a separate maintainer decision, made together with deprecating 0.5.x. Until then, install documentation must use explicit tags such as
 `@next`, not untagged installs. The repository-pinned publish command consumes an
 already validated tarball:
 
@@ -44,8 +44,7 @@ npm view @thinkly/tabula-js dist-tags --json
 ```
 
 The placeholder must contain only package identity and repository metadata. Keep it
-outside the workspace release train, and record its version, tag, and registry URL
-in P4-002. If npm permits the package to be claimed without publishing a version,
+outside the workspace release train, and record its version, tag, and registry URL. If npm permits the package to be claimed without publishing a version,
 prefer that path and omit the placeholder.
 
 For the `@thinkly/tabula-js` first release, `pnpm release:bootstrap-placeholder`
@@ -113,7 +112,7 @@ was retired with the 0.7 core (see `compat/README.md`). The resulting
 `published-<version>-verification.json` artifact is retained for 90 days.
 
 A dry run does not prove the OIDC exchange or registry provenance attestation;
-P4-002's `0.2.0-alpha.0` publish is that first integration proof. A failed publish or
+the `0.2.0-alpha.0` publish was that first integration proof. A failed publish or
 registry verification is corrected with a new immutable prerelease version, never by
 rewriting an existing package version.
 
@@ -152,8 +151,7 @@ merely to preserve the nominal sequence.
 
 There is no `0.6.0`. It was reserved for a production burn-in evidence checkpoint, and
 that gate was dropped on 2026-08-30 because Tabula collects no telemetry and its one
-consumer has no user base to measure. `DECISIONS.md` and
-`v1-milestone/backlog/P5-003-burn-in-evidence-gate.md` record the reasoning. The version
+consumer has no user base to measure. `DECISIONS.md` records the reasoning. The version
 number is deliberately skipped rather than reused, so the published sequence matches the
 frozen fixtures and release evidence already archived under each version.
 
@@ -161,8 +159,7 @@ frozen fixtures and release evidence already archived under each version.
 
 `0.7.0` is the 2026-12 redesign: a new API on a new core, with Web Locks as the only
 authority (`docs/CONTRACT-v2.md`, `docs/MIGRATION.md`). It replaces the old plan's
-`0.7.x` readiness candidate and `0.8.0` milestone release, which are superseded
-(backlog items P6-001, P6-002 and P7-001 are dropped). It is published under `next`
+`0.7.x` readiness candidate and `0.8.0` milestone release, which are superseded. It is published under `next`
 from a clean checkout of the reviewed branch, with the same workflow:
 
 ```bash
@@ -171,4 +168,4 @@ pnpm release:publish:next
 ```
 
 Post-publish verification must install exact `0.7.0` registry bytes. A future `1.0.0`
-requires a separate owner decision and release plan.
+requires a separate maintainer decision and release plan.

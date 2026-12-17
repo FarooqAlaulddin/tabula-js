@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { baselineProblems } from './api-baseline-policy.mjs'
 
 const sha = (text) => createHash('sha256').update(text).digest('hex')
-const dir = 'v1-milestone/api-baselines/9.9.9'
+const dir = 'etc/api-baselines/9.9.9'
 const baseline = {
 	dir,
 	manifest: { declarations: [{ file: 'dist/index.d.ts', sha256: sha('export {}\n') }] },

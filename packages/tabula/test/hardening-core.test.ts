@@ -13,15 +13,14 @@ import {
 	popups,
 } from './helpers'
 
-// Third critic (agy, Gemini 4 Carbon) findings on the hardened core: reviews/carbon-core.md
-// (R1-R12) and reviews/carbon-contract.md (K1-K13). Each test fails on the core before the fix.
+// Regression tests for edge cases of the core. Each test fails on the core without its fix.
 
 const untilAbort = (signal: AbortSignal) =>
 	new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve()))
 
 const isMemberLock = (name: string) => name.includes(':t:') && !name.endsWith(':probe')
 
-describe('R1 nothing is observed before the epoch holds its membership lock (G3, G6, G13)', () => {
+describe('nothing is observed before the epoch holds its membership lock (G3, G6, G13)', () => {
 	it('a refresh during start does not stand in for the first snapshot: self is listed at active', async () => {
 		const w = newWorld()
 		const doc = w.document()
@@ -77,7 +76,7 @@ describe('R1 nothing is observed before the epoch holds its membership lock (G3,
 	})
 })
 
-describe('R2 a snapshot taken before a freeze decides nothing after it (G6, G8, G11, G17)', () => {
+describe('a snapshot taken before a freeze decides nothing after it (G6, G8, G11, G17)', () => {
 	it('a query answered while frozen requests no lock', async () => {
 		const w = newWorld()
 		const A = lab(w)
@@ -151,7 +150,7 @@ describe('R2 a snapshot taken before a freeze decides nothing after it (G6, G8, 
 	})
 })
 
-describe('R3 resume decides on a snapshot taken after it (G1, G15)', () => {
+describe('resume decides on a snapshot taken after it (G1, G15)', () => {
 	it('a task registered while frozen does not start under a lock stolen meanwhile', async () => {
 		const w = newWorld()
 		const A = lab(w, { freeze: 'keep' })
@@ -176,7 +175,7 @@ describe('R3 resume decides on a snapshot taken after it (G1, G15)', () => {
 	})
 })
 
-describe('R5 a listener is never called after its signal aborted (G20)', () => {
+describe('a listener is never called after its signal aborted (G20)', () => {
 	it('a claim and a listener sharing one signal', async () => {
 		const w = newWorld()
 		const { t } = await mountActive(w)
@@ -191,7 +190,7 @@ describe('R5 a listener is never called after its signal aborted (G20)', () => {
 	})
 })
 
-describe('R6 argument checks throw invalid-argument before anything starts (G16, G17, G21)', () => {
+describe('argument checks throw invalid-argument before anything starts (G16, G17, G21)', () => {
 	it('a signal that is not an AbortSignal', async () => {
 		const w = newWorld()
 		const { t, doc } = await mountActive(w)
@@ -240,7 +239,7 @@ describe('R6 argument checks throw invalid-argument before anything starts (G16,
 	})
 })
 
-describe('R7 a destroy that lingers for its releases still closes its channel at pagehide (G10)', () => {
+describe('a destroy that lingers for its releases still closes its channel at pagehide (G10)', () => {
 	it('destroy, then pagehide(persisted) before the locks are released', async () => {
 		const w = newWorld()
 		const A = lab(w)
@@ -260,7 +259,7 @@ describe('R7 a destroy that lingers for its releases still closes its channel at
 	})
 })
 
-describe('R8 a refused claim answers what is true when it settles (G16)', () => {
+describe('a refused claim answers what is true when it settles (G16)', () => {
 	it('aborted when the signal aborted before the refusal', async () => {
 		const w = newWorld()
 		const A = await mountActive(w)
@@ -284,7 +283,7 @@ describe('R8 a refused claim answers what is true when it settles (G16)', () => 
 	})
 })
 
-describe('R9 restore and query-less peers', () => {
+describe('restore and query-less peers', () => {
 	it('a role that went vacant while suspended is heard as vacant at restore (G6)', async () => {
 		const w = newWorld()
 		const A = await mountActive(w)
@@ -314,7 +313,7 @@ describe('R9 restore and query-less peers', () => {
 	})
 })
 
-describe('R11 a second open of a pending role (G17)', () => {
+describe('a second open of a pending role (G17)', () => {
 	it('keeps its own signal', async () => {
 		const w = newWorld()
 		const { t, doc } = await mountActive(w)
@@ -349,7 +348,7 @@ describe('R11 a second open of a pending role (G17)', () => {
 	})
 })
 
-describe('R12 handle listeners after destroy (G13)', () => {
+describe('handle listeners after destroy (G13)', () => {
 	it('throw destroyed', async () => {
 		const w = newWorld()
 		const { t } = await mountActive(w)
@@ -359,7 +358,7 @@ describe('R12 handle listeners after destroy (G13)', () => {
 	})
 })
 
-describe('K1 a leader invocation aborts its signal however it ends (G15)', () => {
+describe('a leader invocation aborts its signal however it ends (G15)', () => {
 	it('completed and error', async () => {
 		const w = newWorld()
 		const { t } = await mountActive(w)
@@ -396,7 +395,7 @@ describe('K1 a leader invocation aborts its signal however it ends (G15)', () =>
 	})
 })
 
-describe('K2 a frozen instance says so (G11)', () => {
+describe('a frozen instance says so (G11)', () => {
 	it('status is frozen between freeze and resume', async () => {
 		const w = newWorld()
 		const { t, doc } = await mountActive(w)
@@ -410,7 +409,7 @@ describe('K2 a frozen instance says so (G11)', () => {
 	})
 })
 
-describe('K3 open takes same-origin http(s) URLs only (G17)', () => {
+describe('open takes same-origin http(s) URLs only (G17)', () => {
 	it('throws invalid-argument for another origin or scheme', async () => {
 		const w = newWorld()
 		const { t, doc } = await mountActive(w)
@@ -422,7 +421,7 @@ describe('K3 open takes same-origin http(s) URLs only (G17)', () => {
 	})
 })
 
-describe('R10 a lock lost to a steal is never read as vacant (G6)', () => {
+describe('a lock lost to a steal is never read as vacant (G6)', () => {
 	it('the leader: unknown until a snapshot taken after the loss, then the thief', async () => {
 		const w = newWorld()
 		const a = await mountActive(w)
