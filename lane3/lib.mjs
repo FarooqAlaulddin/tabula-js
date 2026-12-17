@@ -20,17 +20,28 @@ export class Chrome {
 		this.ws = null
 	}
 
-	async launch(extraArgs = []) {
-		this.profile = mkdtempSync(join(tmpdir(), 'lane3-chrome-'))
+	/**
+	 * Lane 5 can run Chrome visible (`headless: false`) and relaunches on the same `profile`
+	 * (kept on close). Lane 3 uses the defaults: headless, a fresh profile removed on close.
+	 */
+	async launch(
+		extraArgs = [],
+		{ headless = true, profile = null, startPage = 'about:blank' } = {},
+	) {
+		this.ownProfile = !profile
+		this.profile = profile ?? mkdtempSync(join(tmpdir(), 'lane3-chrome-'))
+		// A reused profile still holds the port file of the previous run.
+		rmSync(join(this.profile, 'DevToolsActivePort'), { force: true })
 		this.args = [
-			'--headless=new',
+			...(headless ? ['--headless=new'] : []),
 			'--remote-debugging-port=0',
 			'--remote-debugging-address=127.0.0.1',
 			`--user-data-dir=${this.profile}`,
 			'--no-first-run',
 			'--no-default-browser-check',
 			...extraArgs,
-			'about:blank',
+			// A start URL makes Chrome skip session restore: a restore launch passes null.
+			...(startPage ? [startPage] : []),
 		]
 		this.proc = spawn(CHROME, this.args, { stdio: 'ignore', detached: true })
 		this.pid = this.proc.pid
@@ -255,6 +266,6 @@ export class Chrome {
 		try {
 			this.ws?.close()
 		} catch {}
-		if (this.profile) rmSync(this.profile, { recursive: true, force: true })
+		if (this.profile && this.ownProfile) rmSync(this.profile, { recursive: true, force: true })
 	}
 }
