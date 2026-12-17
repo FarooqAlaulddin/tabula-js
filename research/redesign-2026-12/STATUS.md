@@ -533,6 +533,10 @@ Tabula defects or contract gaps found by the consumer: none. Harness limits reco
 
 Lane 3 ran in CI on pull requests into `main` until it was removed (owner decision, 2026-12-16) (job `lane3`, `macos-latest`, which ships Google Chrome at the path `lane3/lib.mjs` uses).
 
+## WebKit conformance failure on PR #6 (2026-12-16)
+
+CI on PR #6 (commit `2c36374`) failed one WebKit lane 2 scenario, "destroy releases every lock and a waiter is granted" (G13, G15): right after `destroy()` settled, the peer's `locks.query()` still listed the destroyed instance's membership lock (`1 !== 0`). `main` at `3337250` passed with the same library and test code, and 40 local WebKit repeats passed. Cause: the documented G5 limit, WebKit settles a release before `query()` stops listing the lock; `destroy()` itself waited for every lock request to settle, so this is not a return of C4. Fix (commit `81730b9`, test only): the destroy scenario and the role-release scenario wait up to 8 s for the lock table to drop the released locks instead of reading it once; a lock that is never released still fails. Proof: conformance `78 passed` on Chromium, Firefox and WebKit, memory runtime `18 passed`, then CI on PR #6 green and merged (`5d56666`).
+
 ## Owner actions
 
 Owner decision (2026-12-16): the release is checked the way popular libraries check theirs, by lint, typecheck, build, unit tests, the Playwright suites on three engines, the package size and API checks, the docs sample check and the demo smoke. Lanes 3, 4 and 5 (`lane3/`, `lane4/`, `lane5/`, the Safari and adversity checklists and the lane 3 CI job) are removed; what only they reached is named in the contract as not tested in a real browser. The results recorded below for those lanes are history. No owner sign-off gates the release.
