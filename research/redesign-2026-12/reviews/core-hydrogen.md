@@ -47,10 +47,10 @@
 ---
 ### 2. Untested Interleavings
 
-Missing from [packages/tabula/test/*.test.ts](../../../packages/tabula/test), [scenarios.ts](../../../conformance/scenarios.ts), and [barrier.mjs](../../../lane3/barrier.mjs):
+Missing from [packages/tabula/test/*.test.ts](../../../packages/tabula/test), [scenarios.ts](../../../conformance/scenarios.ts), and barrier.mjs (`lane3/barrier.mjs`, removed 2026-12-16):
 - **Break:** `pagehide(persisted)` -> `destroy()`/`remount` before `holds` settle (**F1**); `destroy()` -> synchronous `remount` inside `'abort'`/`'status'` listener (**F2**); `remount` -> `pagehide`/`pageshow` behind slow predecessor (**F7**); `freeze` during `runEpoch` -> `resume` (**F4**); `release-leader` freeze or `release`/`steal` while frozen -> `resume` -> read/`open` before `query()` resolves (**F3** — [local-overlay.test.ts](../../../packages/tabula/test/local-overlay.test.ts#L144) calls `await w.advance(0)` before checking reads, draining 0 ms `query()` first); `claim` + `signal.abort()` while `ifAvailable` is pending (**F5**); sibling `abort()`/`off()`/`destroy()` inside `emit()` (**F6**); `reg1` unsettled across `release-leader`/`lost` + `reg2` completing on new `leaderHold`, and `reg.stop()` while frozen (**F8**); `'o'` + dirty `refresh()` + `freeze` (**F11**); refused `claim` + `pagehide`/`destroy` during `await this.refresh()` (**F12**); `open` -> unverified owner -> release -> second unverified owner (**F12**).
 - **Hold by inspection (untested):** two synchronous `claim(role)` calls in one epoch before grant; synchronous `reg.stop()` inside `leader.on('change')` during grant.
-- **Suite gaps:** [scenarios.ts](../../../conformance/scenarios.ts) omits `open`, `freeze`/`resume`, `bfcache`, `steal`, `on('change')`, `AbortSignal`, `query: 'unsupported'`, and frozen copies (`m.meta`); [barrier.mjs](../../../lane3/barrier.mjs) and [barrier.test.ts](../../../packages/tabula/test/barrier.test.ts) only barrier `roles.claim`, not `runEpoch`, `leader.run` grant/stop, or `'o'`/`'n'` arrival.
+- **Suite gaps:** [scenarios.ts](../../../conformance/scenarios.ts) omits `open`, `freeze`/`resume`, `bfcache`, `steal`, `on('change')`, `AbortSignal`, `query: 'unsupported'`, and frozen copies (`m.meta`); barrier.mjs (`lane3/barrier.mjs`, removed 2026-12-16) and [barrier.test.ts](../../../packages/tabula/test/barrier.test.ts) only barrier `roles.claim`, not `runEpoch`, `leader.run` grant/stop, or `'o'`/`'n'` arrival.
 
 ---
 ### 3. Contract Disagreements ([CONTRACT-v2.md](../../../docs/CONTRACT-v2.md))

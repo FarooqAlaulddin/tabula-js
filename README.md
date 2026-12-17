@@ -74,11 +74,8 @@ The repository uses the pnpm version pinned in `packageManager`. The lanes are t
 - lane 2 runs the conformance suite on the memory runtime and on headless Chromium,
   Firefox and WebKit through Playwright (`pnpm test:conformance`; the browser suite
   in `e2e/` is `pnpm test:e2e`);
-- lane 3 drives real headless Chrome over raw CDP, for hidden tabs, freeze, bfcache,
-  discard, crash, popups and focus (`node lane3/run.mjs all`; CI runs it on pull requests into `main`);
-- lane 4 is real Safari through `safaridriver` (`node lane4/run.mjs`; [SAFARI-CHECKLIST.md](./docs/SAFARI-CHECKLIST.md)) and lane 5
-  the release checklist ([ADVERSARIAL-CHECKLIST.md](./docs/ADVERSARIAL-CHECKLIST.md)): its scripted part
-  is `node lane5/run.mjs` (headless Chrome and Firefox), the rest is run by hand; both run by the owner.
+- behaviour only a real browser shows (discard, crash, real freeze, bfcache, popup focus,
+  OS sleep, real Safari) is simulated in lane 1 and not tested in a real browser.
 
 ```bash
 pnpm install --frozen-lockfile

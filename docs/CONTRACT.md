@@ -578,7 +578,7 @@ silently treated as proven.
 | Chromium | Chrome for Testing 145.0.7632.6 (Playwright build 1208) | 56/56 passed | Portable suite plus Chromium lifecycle controls |
 | Firefox | Firefox 146.0.1 (Playwright build 1509) | 53/53 passed | Portable suite |
 | WebKit | Playwright WebKit 26.0 (build 2248) | 53/53 passed | Portable suite; not Safari proof |
-| Safari on macOS | Pending | See [manual checklist](./SAFARI-CHECKLIST.md) | Required before the 0.7.0 release-readiness candidate |
+| Safari on macOS | Not tested | n/a | Playwright WebKit only |
 
 The expanded matrix was repeated three consecutive times with retries disabled: 162/162 each
 run. Normative immediacy is limited to local reads after an accepted local commit,

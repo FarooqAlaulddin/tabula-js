@@ -38,7 +38,7 @@ The final expanded matrix was run on 2026-08-14 with retries disabled.
 | Chromium | Chrome for Testing 145.0.7632.6, build 1208 | 56/56 | Portable suite plus Chromium-only lifecycle controls |
 | Firefox | Firefox 146.0.1, build 1509 | 53/53 | Portable suite |
 | WebKit | Playwright WebKit 26.0, build 2248 | 53/53 | Portable suite; not Safari proof |
-| Safari on macOS | Pending | [Manual checklist](./SAFARI-CHECKLIST.md) | Required before the 0.7.0 release-readiness candidate |
+| Safari on macOS | Not tested | n/a | Playwright WebKit only |
 
 **Automated:** the complete 162-test matrix passed three consecutive times; see the
 [adversarial task evidence](../v1-milestone/backlog/P1-003-edge-case-e2e.md). These
@@ -65,10 +65,8 @@ Chromium lifecycle tests (removed in the 0.7 port) froze nothing
 hidden page in real Chrome headless over raw CDP (spike S7). Version 0.5.x has no
 automated freeze proof.
 
-**Manual pending:** real browser memory discard, operating-system sleep/wake, low-power
-mode, multi-monitor focus, and recovery after a wall-clock change remain checks in the
-[adversity checklist](./ADVERSARIAL-CHECKLIST.md) and
-[Safari checklist](./SAFARI-CHECKLIST.md). Tabula promises eventual repair when the
+**Not tested:** real browser memory discard, operating-system sleep/wake, low-power
+mode, multi-monitor focus, and recovery after a wall-clock change. Tabula promises eventual repair when the
 browser runs the page again, not progress while JavaScript is suspended.
 
 **Automated:** state operation clocks remain monotonic when `Date.now()` moves backward
@@ -94,8 +92,7 @@ and retained authority is checked before callbacks resume. The portable test dis
 page-transition events; actual browser bfcache eligibility remains browser policy. See
 [lifecycle browser tests](../e2e/tests/lifecycle.spec.ts).
 
-**Manual pending:** force-quit and full browser restart are covered by the
-[adversity checklist](./ADVERSARIAL-CHECKLIST.md). Tabula state is memory-only and it
+**Not tested:** force-quit and full browser restart. Tabula state is memory-only and it
 does not promise state, ownership continuity, or cleanup callbacks after process death.
 
 ## Storage and privacy modes
@@ -108,11 +105,9 @@ records are not reset. See [lifecycle storage tests](../packages/tabula-legacy/s
 [registry tests](../packages/tabula-legacy/src/__tests__/registry.test.ts), and
 [authority storage tests](../packages/tabula-legacy/src/__tests__/leader.test.ts).
 
-**Manual pending:** private browsing, browser-specific storage partitioning, user-disabled
+**Not tested:** private browsing, browser-specific storage partitioning, user-disabled
 storage, and real post-readiness access/quota failures during state, claim, and open
-operations vary by browser/profile and must pass the
-[adversity checklist](./ADVERSARIAL-CHECKLIST.md) plus the dedicated
-[Safari checklist](./SAFARI-CHECKLIST.md). A context that cannot pass Tabula's probes
+operations vary by browser/profile. A context that cannot pass Tabula's probes
 cannot join; Tabula does not silently downgrade its feature set.
 
 ## Tabs, windows, popups, and focus
@@ -121,10 +116,9 @@ cannot join; Tabula does not silently downgrade its feature set.
 same namespace. A child receives a distinct tab identity even if the browser copies
 opener session storage. See [lifecycle browser tests](../e2e/tests/lifecycle.spec.ts).
 
-**Manual pending:** separate browser windows are expected to participate when the
-browser places them in the same storage partition, but normal/private-window and
-multi-window combinations remain checks in the
-[adversity checklist](./ADVERSARIAL-CHECKLIST.md).
+**Not tested:** separate browser windows are expected to participate when the
+browser places them in the same storage partition; normal/private-window and
+multi-window combinations are not tested.
 
 **Standard:** `window.open()` may return `null` when the browser blocks a popup, and
 transient user activation is consumed according to browser policy. Call `open()` from
@@ -140,8 +134,7 @@ intent metadata expires after `openTimeout`, 10 seconds by default. See
 owner and invokes `window.focus()` there. Whether the browser foregrounds that tab is
 not guaranteed. See [view tests](../e2e/tests/views.spec.ts) and the
 [HTML focus method](https://html.spec.whatwg.org/multipage/interaction.html#dom-window-focus).
-Real cross-window/desktop behavior remains **manual pending** in the
-[adversity checklist](./ADVERSARIAL-CHECKLIST.md).
+Real cross-window/desktop behavior is **not tested**.
 
 ## Mixed deployments and recovery
 
