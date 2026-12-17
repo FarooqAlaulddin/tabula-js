@@ -31,8 +31,11 @@ async function listen(server, from, to) {
 	throw new Error(`no free port in ${from}-${to}`)
 }
 
-/** Serves the lane 3 harness on one origin, and a plain page on a second origin. */
-export async function startServers() {
+/**
+ * Serves the lane 3 harness on one origin, and a plain page on a second origin.
+ * `routes` adds paths to the first origin: { '/path': { type, body } } (lane 5 pages).
+ */
+export async function startServers(routes = {}) {
 	const bundle = await build({
 		entryPoints: [join(harnessDir, 'entry.ts')],
 		bundle: true,
@@ -44,7 +47,11 @@ export async function startServers() {
 	const html = readFileSync(join(harnessDir, 'harness.html'), 'utf8')
 	const main = createServer((req, res) => {
 		const url = new URL(req.url, 'http://127.0.0.1')
-		if (url.pathname === '/harness.js') {
+		const extra = routes[url.pathname]
+		if (extra) {
+			res.setHeader('content-type', extra.type)
+			res.end(extra.body)
+		} else if (url.pathname === '/harness.js') {
 			res.setHeader('content-type', 'text/javascript')
 			res.end(js)
 		} else if (url.pathname === '/harness.html') {

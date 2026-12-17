@@ -150,7 +150,11 @@ export const scenarios: Scenario[] = [
 			assert.deepEqual(await b.agent.claim(ns, 'viewer'), { status: 'claimed' })
 			await a.agent.release(ns, 'editor')
 			assert.equal(await a.agent.handleEnd(ns, 'editor'), 'released')
-			assert.equal(named((await b.locks()).held, roleName(ns, 'editor')).length, 0)
+			// WebKit can settle a release before query() stops listing the lock (G5 limit).
+			await d.until(
+				'the lock table drops the role',
+				async () => named((await b.locks()).held, roleName(ns, 'editor')).length === 0,
+			)
 			await d.until(
 				'b sees it vacant',
 				async () => kindOf(await b.agent.roleOwner(ns, 'editor')) === 'vacant',
@@ -271,10 +275,15 @@ export const scenarios: Scenario[] = [
 			assert.ok(named(before, roleName(ns, 'editor')).length === 1)
 			assert.ok(before.some((l) => l.name === `${memberPrefix(ns)}${enc(ea)}`))
 			assert.deepEqual(await a.agent.destroy(ns), { ok: true })
-			// destroy() settles only when every lock is released: no waiting needed
-			const after = await b.locks()
-			assert.equal(after.held.filter((l) => l.name.includes(enc(ea))).length, 0)
-			assert.equal(named(after.held, roleName(ns, 'editor')).length, 0)
+			// destroy() settles once every lock request has settled, but WebKit can settle a release
+			// before query() stops listing the lock (G5 limit): the table drains, it is not read once.
+			await d.until('the lock table drops every lock of a', async () => {
+				const after = await b.locks()
+				return (
+					after.held.filter((l) => l.name.includes(enc(ea))).length === 0 &&
+					named(after.held, roleName(ns, 'editor')).length === 0
+				)
+			})
 			await d.until('the waiter is granted', async () =>
 				(await b.agent.leaderLog(ns)).includes('start'),
 			)
