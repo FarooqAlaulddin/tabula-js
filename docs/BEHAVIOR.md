@@ -40,8 +40,7 @@ The final expanded matrix was run on 2026-08-14 with retries disabled.
 | WebKit | Playwright WebKit 26.0, build 2248 | 53/53 | Portable suite; not Safari proof |
 | Safari on macOS | Not tested | n/a | Playwright WebKit only |
 
-**Automated:** the complete 162-test matrix passed three consecutive times; see the
-[adversarial task evidence](../v1-milestone/backlog/P1-003-edge-case-e2e.md). These
+**Automated:** the complete 162-test matrix passed three consecutive times. These
 versions are evidence floors, not claims that older versions fail.
 
 ## Scheduling, presence, and time
@@ -60,9 +59,8 @@ new tab identity. See [portable adversity tests](../e2e/tests/adversarial.spec.t
 **Not evidence:** earlier versions of this guide claimed that Chromium CDP freeze controls
 proved freeze behavior. They did not. Playwright keeps every page visible through focus
 emulation, so CDP `Page.setWebLifecycleState` freeze is a no-op there and the
-Chromium lifecycle tests (removed in the 0.7 port) froze nothing
-(MASTERPLAN section 1, finding 10; spikes S4 and S5). Real freeze was observed only on a
-hidden page in real Chrome headless over raw CDP (spike S7). Version 0.5.x has no
+Chromium lifecycle tests (removed in the 0.7 port) froze nothing.
+Real freeze was observed only on a hidden page in real Chrome headless over raw CDP. Version 0.5.x has no
 automated freeze proof.
 
 **Not tested:** real browser memory discard, operating-system sleep/wake, low-power

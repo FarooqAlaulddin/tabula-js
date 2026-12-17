@@ -568,7 +568,7 @@ ignoring storage errors, because both make guarantees depend on hidden browser s
 Rationale: capability failures are actionable only when they happen before partial
 startup or atomically at the operation that lost its prerequisite.
 
-The final P1-003/P1-004 matrix established these tested baselines on 2026-08-14.
+The final test matrix established these tested baselines on 2026-08-14.
 They are evidence floors, not claims that older versions fail. Runtime admission
 remains capability-based so an untested engine with the required semantics is not
 silently treated as proven.

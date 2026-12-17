@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packageDir = path.join(root, 'packages/tabula')
 const packageManifest = JSON.parse(await readFile(path.join(packageDir, 'package.json'), 'utf8'))
 const safeVersion = packageManifest.version.replace(/[^0-9A-Za-z.-]/g, '_')
-const baselineDir = path.join(root, 'v1-milestone/api-baselines', safeVersion)
+const baselineDir = path.join(root, 'etc/api-baselines', safeVersion)
 const tarballName = `${packageManifest.name.slice(1).replace('/', '-')}-${packageManifest.version}.tgz`
 // The snapshot packs into its own temporary folder, never into release-artifacts/,
 // so it cannot replace or remove a prepared release tarball.

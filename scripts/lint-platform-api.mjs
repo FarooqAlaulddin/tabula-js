@@ -1,4 +1,4 @@
-// Platform API allowlist (MASTERPLAN section 9, contract G2). The core reaches the
+// Platform API allowlist (contract G2). The core reaches the
 // platform only through the Runtime seam; the browser runtime touches only the APIs
 // inside the documented floor. Exits 1 and lists every violation.
 import path from 'node:path'

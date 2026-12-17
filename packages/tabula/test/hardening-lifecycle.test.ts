@@ -13,8 +13,6 @@ import {
 	newWorld,
 } from './helpers'
 
-// Review findings C4, C5, C6, C7, C11, C14, C19.
-
 const untilAbort = (signal: AbortSignal) =>
 	new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve()))
 
@@ -25,7 +23,7 @@ async function activeLab(options = {}, docOptions = {}) {
 	return { w, ...L }
 }
 
-describe('C4 destroy and restore wait for every release (G13, G14)', () => {
+describe('destroy and restore wait for every release (G13, G14)', () => {
 	it('destroy() after pagehide(persisted) settles only when the locks are released', async () => {
 		const { w, t, doc, knobs } = await activeLab()
 		t.leader.run(untilAbort)
@@ -90,7 +88,7 @@ describe('C4 destroy and restore wait for every release (G13, G14)', () => {
 	})
 })
 
-describe('C5 teardown state is set before any callback runs', () => {
+describe('teardown state is set before any callback runs', () => {
 	it('destroy() from a status listener returns the one teardown', async () => {
 		const w = newWorld()
 		const { t } = await mountActive(w)
@@ -131,7 +129,7 @@ describe('C5 teardown state is set before any callback runs', () => {
 	})
 })
 
-describe('C6 no request and no read without a snapshot (G6, G11)', () => {
+describe('no request and no read without a snapshot (G6, G11)', () => {
 	it('a first snapshot that fails turns query unsupported and publishes nothing empty', async () => {
 		const w = newWorld()
 		const L = lab(w)
@@ -215,7 +213,7 @@ describe('C6 no request and no read without a snapshot (G6, G11)', () => {
 	})
 })
 
-describe('C7 own releases show after resume, before the first refresh (G6)', () => {
+describe('own releases show after resume, before the first refresh (G6)', () => {
 	it('a leader lock released at a release-leader freeze is not read as self at resume', async () => {
 		const w = newWorld()
 		const a = await mountActive(w, { freeze: 'release-leader' })
@@ -254,7 +252,7 @@ describe('C7 own releases show after resume, before the first refresh (G6)', () 
 	})
 })
 
-describe('C11 the probe belongs to the epoch (G9, G13)', () => {
+describe('the probe belongs to the epoch (G9, G13)', () => {
 	it('destroy during the probe query requests nothing afterwards', async () => {
 		const w = newWorld()
 		const L = lab(w)
@@ -293,7 +291,7 @@ describe('C11 the probe belongs to the epoch (G9, G13)', () => {
 	})
 })
 
-describe('C14 a status listener that ends the epoch during activation', () => {
+describe('a status listener that ends the epoch during activation', () => {
 	it('leaves no backstop timer behind', async () => {
 		const w = newWorld()
 		const L = lab(w)
@@ -319,7 +317,7 @@ describe('C14 a status listener that ends the epoch during activation', () => {
 	})
 })
 
-describe('C19 the first snapshot is a change from unknown (G6)', () => {
+describe('the first snapshot is a change from unknown (G6)', () => {
 	it('leader and role listeners hear what the first snapshot shows; members is not emitted when unsupported', async () => {
 		const w = newWorld()
 		const b = await mountActive(w)
@@ -363,8 +361,8 @@ describe('C19 the first snapshot is a change from unknown (G6)', () => {
 	})
 })
 
-// C25: a steal combined with the other lifecycle events (G11, G12, G13, G15).
-describe('C25 steal x freeze / bfcache / remount', () => {
+// A steal combined with the other lifecycle events (G11, G12, G13, G15).
+describe('steal x freeze / bfcache / remount', () => {
 	const hang = () => new Promise<void>(() => {})
 	async function stolen(policy: 'keep' | 'release-leader') {
 		const w = newWorld()

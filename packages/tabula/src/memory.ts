@@ -1,7 +1,7 @@
 // In-memory browser: documents, a Web Locks lock table, BroadcastChannel, a virtual
 // clock and page lifecycle. It implements what the specs permit, not what one engine
 // happened to do: grant order among waiters is a seeded permutation, and the engine
-// profiles switch the behaviours the experiments found to differ (S2, S4, S7).
+// profiles switch the behaviours that differ between browsers.
 import type {
 	LifecycleEvent,
 	LockInfo,
@@ -15,9 +15,9 @@ import type {
 } from './runtime'
 
 /**
- * chrome-158 and chromium-145 differ in bfcache and query rules (S2, S4); firefox-161 never
- * caches a page that holds or awaits a lock when navigation starts (S8 A4); webkit-26
- * refuses lock names over 1024 characters (S6 A31).
+ * chrome-158 and chromium-145 differ in bfcache and query rules; firefox-161 never
+ * caches a page that holds or awaits a lock when navigation starts; webkit-26
+ * refuses lock names over 1024 characters.
  */
 export type EngineProfile = 'chrome-158' | 'chromium-145' | 'firefox-161' | 'webkit-26' | 'unknown'
 
@@ -28,7 +28,7 @@ export interface WorldOptions {
 	grantOrder?: 'fifo' | 'random'
 	/** Delay between a lock change and the waiter's grant callback, in ms. */
 	latency?: number
-	/** Delay before a crashed document's locks are released (S1: about 250 ms). */
+	/** Delay before a crashed document's locks are released (about 250 ms). */
 	crashDelay?: number
 	/**
 	 * A query() round trip takes 1 ms plus up to this many more (seeded); the table is
@@ -54,11 +54,11 @@ export interface DocumentOptions {
 	query?: boolean
 	channel?: boolean
 	opener?: MemoryDocument
-	/** The client id; a reload keeps it (S1 A2). Defaults to a fresh one. */
+	/** The client id; a reload keeps it. Defaults to a fresh one. */
 	clientId?: string
 	/** False models an insecure origin: no navigator.locks and no crypto.randomUUID. */
 	secure?: boolean
-	/** True: as an opened window, severed from its opener by COOP; its proxy throws (S5 A22). */
+	/** True: as an opened window, severed from its opener by COOP; its proxy throws. */
 	coop?: boolean
 }
 
@@ -408,7 +408,7 @@ export class World {
 	}
 
 	query(doc: MemoryDocument): Promise<LockTable> {
-		// Chrome 158: a query evicts any cached page still holding a lock (S4 A5).
+		// Chrome 158: a query evicts any cached page still holding a lock.
 		if (this.profile !== 'chromium-145')
 			for (const other of this.documents)
 				if (other.state === 'cached' && this.holds(other)) other.evict()
@@ -440,7 +440,7 @@ export class World {
 			if (port === from) continue
 			const target = port.doc
 			if (target.state === 'cached') {
-				// Any message evicts a cached page that still listens (S2 A12).
+				// Any message evicts a cached page that still listens.
 				target.evict()
 				continue
 			}
@@ -560,7 +560,7 @@ export class MemoryDocument {
 		}
 	}
 
-	/** Hidden-tab throttling: 1 s alignment, 60 s after 5 minutes hidden (S3). */
+	/** Hidden-tab throttling: 1 s alignment, 60 s after 5 minutes hidden. */
 	private timerDelay(ms: number): number {
 		return this.alignedAt(this.world.now + ms) - this.world.now
 	}
@@ -603,7 +603,7 @@ export class MemoryDocument {
 		// Opening a window consumes the transient activation: a second open is blocked.
 		this.activation = false
 		const existing = this.windows.get(target)
-		// A COOP-severed window cannot be found by name any more (S5 A22).
+		// A COOP-severed window cannot be found by name any more.
 		if (existing && !existing.win.gone && !existing.win.severed) {
 			existing.win.navigate(url)
 			return existing.win
@@ -653,15 +653,15 @@ export class MemoryDocument {
 			this.world.profile === 'chromium-145' ||
 			((this.world.profile === 'unknown' || this.world.profile === 'webkit-26') &&
 				this.world.coin())
-		// A pending request blocks caching as a held lock does (S2 A4).
+		// A pending request blocks caching as a held lock does.
 		if (evicts && busy()) this.evict()
-		// A message already on its way to an open port evicts the page (S2 A12).
+		// A message already on its way to an open port evicts the page.
 		else if (this.world.hasPendingDelivery(this)) this.evict()
 	}
 
 	/**
 	 * Reloads: pagehide (not persisted), the document dies, and a new one takes its place
-	 * with the same client id on Chrome (S1 A2), a new one on firefox-161 and webkit-26, and
+	 * with the same client id on Chrome, a new one on firefox-161 and webkit-26, and
 	 * the same named windows. Returns the new document.
 	 */
 	async reload(): Promise<MemoryDocument> {
@@ -761,7 +761,7 @@ export class MemoryWindow implements WindowLike {
 	focus(): void {
 		if (this.severed) throw domError('SecurityError', 'window severed by COOP')
 		this.focusCount += 1
-		// Only the opener's own proxy inside a gesture moves focus (S5, S6 A35).
+		// Only the opener's own proxy inside a gesture moves focus.
 		if (this.doc && this.opener.activation) this.world.focused = this.doc
 	}
 }

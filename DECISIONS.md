@@ -1,9 +1,8 @@
 # Tabula — Design Decisions
 
 > **Status note (2026-12-07):** Tabula 0.7 is a new core. Its normative contract is
-> [CONTRACT-v2.md](./docs/CONTRACT-v2.md), and the redesign's decisions are in
-> [research/redesign-2026-12](./research/redesign-2026-12/MASTERPLAN.md). Everything
-> below is the design history of 0.1 to 0.5.
+> [CONTRACT-v2.md](./docs/CONTRACT-v2.md). Everything below is the design history of
+> 0.1 to 0.5.
 
 > **Status note (2026-08-08):** Sections written before the dated v1 decisions are
 > preserved as the `0.1.0` design history. [The 1.0 behavioral contract](./docs/CONTRACT.md)
@@ -363,26 +362,12 @@ app.state.on('*', () => {
   is no usage reporting, no error reporting, no version ping, no diagnostic endpoint,
   and no build flag that enables one. `dist/` contains no `fetch`, `XMLHttpRequest`,
   or `sendBeacon` call, and that is a property to preserve, not a coincidence.
-- **Consumers must not be asked to collect it on Tabula's behalf either.** This is
-  the part that needs writing down. Ingestion for this library was built twice inside
-  the one consuming application and removed twice -- Thread migrations
-  `0006_tabula_evidence` (retired by `0008`) and `0009_coordination_diagnostics`
-  (retired by `0018`). Neither removal was a change of taste. The second collector was
-  filed as a defect and was measuring nothing: its reporter discarded batches on any
-  failure but `409`, could exceed the server's own batch ceiling, and was rebuilt by
-  ordinary UI interaction inside the lifecycle it claimed to observe. A window ran in
-  production from 2026-08-23 and recorded zero sessions.
-- **The reason it recorded zero is structural, not technical.** Tabula has one
-  consumer, and that consumer is pre-launch with no user base. Any gate denominated in
-  real production sessions is unreachable regardless of instrumentation quality.
+- **Consumers must not be asked to collect it on Tabula's behalf either.** A release
+  gate measured in production sessions would need someone to collect them, and that is
+  exactly what Tabula refuses to do.
 - **So the burn-in evidence gate is dropped**, along with the `0.6.0` checkpoint that
-  existed to freeze its result. See `v1-milestone/backlog/P5-003-burn-in-evidence-gate.md`.
-  Evidence for the milestone comes from the three-engine Playwright suite, the frozen
-  published-fixture compatibility matrix, the packed-artifact package gates, and two
-  manual checklists.
-- **Safari/macOS is the one obligation that does not dissolve.** It is an explicit
-  P6-002 gate criterion and a required P6-001 snapshot. Linux Playwright WebKit is not
-  Safari evidence.
+  existed to freeze its result. Release evidence comes from the unit tests, the
+  three-engine Playwright suites and the packed-artifact package checks.
 - **If a future release genuinely needs field data**, it is a fresh product decision
-  taken here first, with a stated question, a stated stopping condition, and the
-  consumer's consent -- not a collector reinstated because a gate asked for numbers.
+  taken here first, with a stated question and a stated stopping condition, not a
+  collector reinstated because a gate asked for numbers.

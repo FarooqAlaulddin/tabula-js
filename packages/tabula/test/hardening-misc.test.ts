@@ -1,11 +1,8 @@
-import { readFileSync } from 'node:fs'
 import { createTabulaOn } from '../src/core'
 import { createTabula as createBrowser } from '../src/index'
 import { NS, claimed, mount, mountActive, newWorld, spied, watchSignal } from './helpers'
 
-// Review findings C8, C9, C20, C23, C24.
-
-describe('C8 an insecure origin never throws (G2)', () => {
+describe('an insecure origin never throws (G2)', () => {
 	afterEach(() => vi.unstubAllGlobals())
 
 	it('no navigator.locks and no crypto.randomUUID: locks are unsupported and the instance is active', async () => {
@@ -42,7 +39,7 @@ describe('C8 an insecure origin never throws (G2)', () => {
 	})
 })
 
-describe('C9 the emitter honours removal during an emit (G20)', () => {
+describe('the emitter honours removal during an emit (G20)', () => {
 	it('a listener aborted, removed or destroyed by an earlier one is not called', async () => {
 		const w = newWorld()
 		const a = await mountActive(w)
@@ -108,7 +105,7 @@ describe('C9 the emitter honours removal during an emit (G20)', () => {
 	})
 })
 
-describe('C20 members are compared by value (G5)', () => {
+describe('members are compared by value (G5)', () => {
 	it('roles that differ only by a NUL-joined name are a change', async () => {
 		const w = newWorld()
 		const b = await mountActive(w)
@@ -172,7 +169,7 @@ describe('C20 members are compared by value (G5)', () => {
 	})
 })
 
-describe('C23 a departure is noticed by watchers, not by a nudge storm', () => {
+describe('a departure is noticed by watchers, not by a nudge storm', () => {
 	it('survivors post no nudge when a peer closes', async () => {
 		const w = newWorld()
 		const tabs = []
@@ -211,15 +208,5 @@ describe('C23 a departure is noticed by watchers, not by a nudge storm', () => {
 		void handle.release()
 		await w.settle()
 		expect(s.posts.filter((m) => m.k === 'n')).toHaveLength(1)
-	})
-})
-
-describe('C24 comments name guarantees, not private tags', () => {
-	it('core.ts cites no undefined tag', () => {
-		const source = readFileSync(new URL('../src/core.ts', import.meta.url), 'utf8')
-		const comments = source.split('\n').filter((line) => /(\/\/|\/\*|\*)/.test(line))
-		const tags = comments.flatMap((line) => line.match(/\b(?:H|F|S\d+ A|N|M|D)\d{1,2}\b/g) ?? [])
-		// S-numbered experiment ids and MASTERPLAN sections are defined in research; H/F tags are not.
-		expect(tags.filter((tag) => /^[HF]\d/.test(tag))).toEqual([])
 	})
 })

@@ -290,8 +290,8 @@ function deferred<T>() {
 }
 
 /**
- * A lock held until release(): grants are not abortable (S1 A10) and ifAvailable refuses a
- * signal (S1 A9). `failure` is set when the request itself was rejected; `quiet` keeps that
+ * A lock held until release(): grants are not abortable and ifAvailable refuses a
+ * signal. `failure` is set when the request itself was rejected; `quiet` keeps that
  * from being reported.
  */
 class Hold {
@@ -1455,7 +1455,7 @@ class Engine {
 		const epoch = this.known()
 		if (!epoch) return resolved({ status: 'not-ready' as const })
 		// Decided synchronously from the current snapshot: nothing is awaited before
-		// window.open, so a user gesture is kept (G17, S5 A26).
+		// window.open, so a user gesture is kept (G17).
 		const owner = epoch.roles.get(role) ?? VACANT
 		if (owner.kind === 'owned') {
 			const known = epoch.windows.get(role)
