@@ -7,7 +7,7 @@
 	},
 	"source": {
 		"repository": "https://github.com/FarooqAlaulddin/tabula-js",
-		"packageTree": "b91e28deb7d529d0062531cc28892b415576671d"
+		"packageTree": "033bdcad2f3d55555c859c78316cb4eb0e13cc4e"
 	},
 	"artifact": {
 		"file": "thinkly-tabula-js-0.7.0.tgz",
@@ -69,7 +69,7 @@
 		},
 		{
 			"file": "dist/testing.d.ts",
-			"sha256": "a82dd4007ca7e17d2f96742d09534c3f93ad4c5c7b4ec1fb7b0ab436700a8dce",
+			"sha256": "c5e10b9741d6c6e9daa7c7dca39c65207584c79f3ff239d2de30d99e60bd3aec",
 			"exports": [
 				"DocumentFaults",
 				"DocumentOptions",
@@ -84,7 +84,7 @@
 		},
 		{
 			"file": "dist/testing.d.cts",
-			"sha256": "a82dd4007ca7e17d2f96742d09534c3f93ad4c5c7b4ec1fb7b0ab436700a8dce"
+			"sha256": "c5e10b9741d6c6e9daa7c7dca39c65207584c79f3ff239d2de30d99e60bd3aec"
 		}
 	]
 }
