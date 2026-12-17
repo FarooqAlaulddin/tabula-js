@@ -6,6 +6,16 @@ hidden tabs, real-click popups in Firefox and Safari, focus across windows and
 desktops, PWA windows and private windows. Safari's own checks are in
 [SAFARI-CHECKLIST.md](./SAFARI-CHECKLIST.md).
 
+**Not a release gate (owner decision, 2026-12-16).** Every open item checks browser or OS behaviour
+that Tabula does not control, or records it, and lanes 1-4 plus the scripted run cover the
+lock paths they depend on: sleep pauses a browser without releasing locks and Tabula keeps no
+heartbeat; headed hiding only throttles timers further; Firefox unloading destroys the
+document, the same release path as discard and force-quit; window focus on another desktop or
+from a notification is browser policy; an installed PWA shares the profile's lock manager;
+private-window isolation is the browser's. Safari popup blocking outside a click is the one
+item that would exercise Tabula's reading of `window.open`, which passed in Firefox. The items
+stay below as an optional walkthrough.
+
 Run against a production build from a recorded commit. Record browser and OS versions,
 hardware, profile settings, timestamps, console output, screenshots and issue links. A
 checked item without attached evidence does not satisfy the release gate.
@@ -42,7 +52,8 @@ named in the item.
 
 ## Result
 
-- Status: scripted part PASS (2026-12-16); by-hand part pending (owner action 5)
+- Status: scripted part PASS (2026-12-16); by-hand part not run, dropped as a release gate
+  (owner decision, 2026-12-16)
 - Commit or deployment: `3337250` (main after lane 4), local build served on 127.0.0.1
 - Scripted run: `node lane5/run.mjs`, Chrome 159.0.8154.107 and Firefox 162.0.1, headless,
   macOS 27.2.1, Apple M4 Pro: 14 passed, 0 failed.
