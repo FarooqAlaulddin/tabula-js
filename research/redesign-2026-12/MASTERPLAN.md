@@ -581,7 +581,7 @@ semantics and passes on the new core.
    - Each reads the other's role owner as `owned`, with `epochId` null on the 1.0
      side.
 3. **Docs:** contract v2, floor, coordination domain, fencing rule, recipes.
-4. **Lane 5 release checklist** executed and recorded.
+4. **Lane 5 release checklist** executed and recorded (dropped as a release gate, owner decision, 2026-12-16).
 5. **Publish** 1.0.0, and deprecate 0.5.x with a pointer to the guide.
 6. **Exit:** the packed-artifact checks pass and the release is published.
 

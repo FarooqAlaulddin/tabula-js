@@ -56,7 +56,7 @@ shows the lock table. Tabula's lock names are `tabula-js:v1:<namespace>:leader`,
 
 ## Result
 
-- Status: automated run PASS, `node lane4/run.mjs` -> `SUMMARY 14 passed, 0 failed, 3 recorded, 1 manual`, exit 0. The two manual items go to the lane 5 walkthrough.
+- Status: automated run PASS, `node lane4/run.mjs` -> `SUMMARY 14 passed, 0 failed, 3 recorded, 1 manual`, exit 0. The two manual items are not run: lane 5 was dropped as a release gate (owner decision, 2026-12-16).
 - Run: 2026-12-16, Safari 27.2, macOS 27.2.1, Apple M4 Pro (Mac16,8), commit `836cbaa` (main after the 0.7.0 merge) plus the lane 4 runner; default Safari settings in the automation session.
 - Findings:
   - Lock table (A1): 3 membership locks with distinct non-empty `clientId`s, 1 leader holder, 6 pending shared watchers.

@@ -7,7 +7,9 @@ Design and evidence: [MASTERPLAN.md](../research/redesign-2026-12/MASTERPLAN.md)
 Every guarantee below has an id, the lane whose tests prove it, and its limits.
 Lanes: **L1** simulation (memory runtime), **L2** conformance (memory runtime and
 Playwright Chromium, Firefox, WebKit headless), **L3** real Chrome headless over raw
-CDP, **L4** real Safari (`safaridriver`), **L5** manual release checklist. A
+CDP, **L4** real Safari (`safaridriver`), **L5** an optional scripted run in headless Chrome and Firefox
+(`node lane5/run.mjs`); the manual release checklist was dropped as a release gate
+(owner decision, 2026-12-16), so what only it reached is browser-defined and not tested. A
 guarantee that rests on an engine the automated lanes cannot reach says so and names
 the risk.
 
@@ -273,11 +275,11 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   heartbeat or visibility state removes it.
   - Lane: L1 (throttled profile), L3 (a tab hidden 8 minutes or more stays listed;
     a really frozen tab stays listed).
-  - Limits: headed browsers, natural memory-pressure discard and OS sleep are not
-    reached by automated lanes (L5). Firefox fires no `freeze` and throttles hidden
+  - Limits: headed browsers, natural memory-pressure discard and OS sleep are
+    browser-defined and not tested. Firefox fires no `freeze` and throttles hidden
     timers to about one tick per second (S8); membership needs no timer, so it
-    holds there by the lock model. Safari hidden-tab behaviour is not measured
-    (L4, L5). A discarded tab leaves the list (its document is gone) while it still
+    holds there by the lock model. Safari hidden-tab behaviour is measured
+    by L4 only (8 minutes hidden). A discarded tab leaves the list (its document is gone) while it still
     shows in the tab strip; reloading it makes a new member. A prerendered document
     (speculation rules) runs Tabula before activation and is a member then; this is
     not measured.
@@ -290,8 +292,8 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   - Lane: L1, L2 (close, three engines), L3 (discard, crash; Chrome only).
   - Limits: a frozen peer's watcher grant runs only at its resume (S7 X2); every
     other peer watches independently. Discard was forced through `chrome://discards`
-    (S5 A23), not by memory pressure. Crash and discard in Firefox and Safari are not
-    reached by automated lanes (L5).
+    (S5 A23), not by memory pressure. Crash and discard in Firefox and Safari are
+    browser-defined and not tested.
 - **G5. Eventual discovery.** Each instance refreshes on a channel nudge, a watcher
   grant, `visibilitychange`, `pageshow`, `resume`, `focus`, and a backstop interval
   (15 s while visible, about once a minute when hidden, by browser throttling). A
@@ -361,7 +363,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
     holding any lock at navigation is not cached, and every member holds its
     membership lock), so there going back is a fresh load and a new instance;
     nothing from the old document survives to act. Safari bfcache is not reached
-    by L2 or L3 (L4, L5).
+    by L2 or L3 (L4).
 - **G10. Tabula keeps nothing into the bfcache.** On `pagehide` every held lock is
   released and every pending request aborted, and the channel is closed, so waiters
   are granted and Tabula does not block caching in Chrome (in Firefox the page is
@@ -404,7 +406,7 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
   destroyed meanwhile).
   - Lane: L1, L3 (real freeze in Chrome).
   - Limits: Firefox fires no `freeze` event (S8), so `release-leader` is a no-op
-    there; Safari's behaviour is not measured (L4, L5). A grant the browser made
+    there; Safari's behaviour is not measured. A grant the browser made
     just before the freeze, whose callback has not run, cannot be released by
     `release-leader` (no handle exists before the callback, S1 A10); it is released
     when the callback runs at resume. A frozen page's sockets and fetches stay as
@@ -523,8 +525,9 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
     by the opener is foregrounded by `focus()` inside a real click in real Chrome,
     S6 A35).
   - Limits: focus of a separate popup window was inconclusive in S6 (not
-    foregrounded in 3 of 3 trials) and is L5; no
-    automated lane reaches Firefox or Safari focus (L5, owner action).
+    foregrounded in 3 of 3 trials) and is browser-defined, not tested; no
+    automated lane reaches Firefox focus, and L4 recorded Safari bringing the popup
+    to the front on `focused`.
 
 ### Channel, events, errors, reads
 
@@ -586,12 +589,12 @@ bundles in the same realm keep that shape, so they chain on each other (G14).
 
 ## 5. Evidence by lane
 
-| Guarantee | L1 | L2 | L3 | L4/L5 |
+| Guarantee | L1 | L2 | L3 | L4 |
 |---|---|---|---|---|
 | G1 | yes | yes, mixed | | |
 | G2 | yes | yes | | |
-| G3 | yes | | hidden 8 min, freeze | headed, discard, OS sleep (L5) |
-| G4 | yes | close | discard, crash | Firefox, Safari discard (L5) |
+| G3 | yes | | hidden 8 min, freeze | not tested: headed, natural discard, OS sleep |
+| G4 | yes | close | discard, crash | not tested: Firefox, Safari discard |
 | G5-G8 | yes | G5, G8 | | |
 | G9 | yes | | bfcache | Safari bfcache (Firefox never restores: narrowed) |
 | G10 | yes | | bfcache with pending watchers | Safari bfcache (Firefox not eligible: narrowed) |
